@@ -10,14 +10,17 @@
   --color-cream: #fbf6f1;
   --color-stone: #8a7b72;
 
-  /* Quicksand for headlines, Lora for everything else (both free, bundled) */
-  --font-display: "Quicksand", system-ui, sans-serif;
-  --font-sans: "Lora", Georgia, serif;
+  /* Seravek for headlines, Baskerville for everything else. Seravek is an
+     Apple system font: Macs and iPhones use it directly, other devices get
+     Nunito Sans, a free look-alike bundled with the app. Baskerville uses
+     the Apple copy where present, else the bundled Libre Baskerville. */
+  --font-display: "Seravek", "Nunito Sans", system-ui, sans-serif;
+  --font-sans: "Baskerville", "Libre Baskerville", Georgia, serif;
 }
 
-/* Headlines are always Quicksand SemiBold. */
+/* Headlines are always Seravek Regular (light and airy, like the sample). */
 .font-display {
-  font-weight: 600;
+  font-weight: 400;
 }
 
 body {

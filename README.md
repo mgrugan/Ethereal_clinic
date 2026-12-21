@@ -7,14 +7,14 @@ Built with React, Tailwind CSS and Vite, so existing React components can be dro
 ## How it keeps posts from looking AI-generated
 
 1. **The AI never writes text.** Image and video models only make the background photo or clip. Every word is layered on top by the app in the brand fonts, so there is no garbled lettering.
-2. **One type system, one palette.** Colors come from the logo (blush, muted gold, espresso, cream) and live in `src/index.css`. Headlines are Quicksand, everything else is Lora (both free Google fonts). Change them once and every template follows.
+2. **One type system, one palette.** Colors come from the logo (blush, muted gold, espresso, cream) and live in `src/index.css`. Headlines are Seravek (Nunito Sans off Apple devices), everything else is Baskerville. Change them once and every template follows.
 3. **Three post layouts only** (editorial, split, arch), plus fixed carousel and reel layouts. Variety without clutter.
 4. **Photo prompts ask for a real shoot**: 35mm film look, window light, unretouched skin texture, empty space for text, no text in frame (`src/brand/brand.js`). FLUX Ultra runs in "raw" mode, which is far less glossy.
 5. **Light film grain** over every photo takes off the plastic sheen.
 
 ## Brand fonts
 
-Headlines use Quicksand and everything else uses Lora. Both are free Google fonts, bundled with the app through Fontsource, so there is nothing to buy or upload.
+Headlines use Seravek and everything else uses Baskerville. Seravek is an Apple system font and can't be bundled on a website, so Macs and iPhones use their own copy and other devices get Nunito Sans, a free look-alike. Baskerville uses the Apple copy where there is one, otherwise the bundled Libre Baskerville. Posts exported on an iPhone or Mac will show Seravek; posts exported elsewhere will show Nunito Sans.
 
 ## Setup
 

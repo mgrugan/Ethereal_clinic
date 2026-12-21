@@ -22,7 +22,7 @@ export function Lockup({ tone = 'light', size = 'md' }) {
   )
 }
 
-// Headline in Quicksand SemiBold, paired with Lora for subheads, body text
+// Headline in Seravek, paired with Baskerville for subheads, body text
 // and tracked capital labels. The same pairing everywhere.
 export function Headline({ text, className = '', style }) {
   return (

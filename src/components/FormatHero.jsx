@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
  * "ETHEREAL" runs edge to edge on the app's cream background, and three
  * espresso cards curl like paper over it, one per post type. Clicking a card
  * picks that format. The cards breathe, and the pointer tilts the fan while
- * the shadows slide the other way. Brand fonts (Quicksand, Lora) replace Anton/Inter, and each card
+ * the shadows slide the other way. Brand fonts (Seravek, Baskerville) replace Anton/Inter, and each card
  * carries a photo of that post type.
  */
 
@@ -16,7 +16,7 @@ const CSS =
   '.wch-root *{box-sizing:border-box}' +
     '.wch-mark{position:absolute;left:0;right:0;top:clamp(14px,3cqh,36px);z-index:1;display:flex;flex-direction:column;gap:0;margin:0}' +
   '.wch-line{display:block;width:100%;height:auto;overflow:visible;clip-path:inset(0 0 0 0)}' +
-  '.wch-line text{font-family:var(--font-display);font-weight:700;fill:var(--wch-type)}' +
+  '.wch-line text{font-family:var(--font-display);font-weight:500;fill:var(--wch-type)}' +
   '.wch-slam{animation:wch-slam .8s cubic-bezier(.16,.84,.3,1) both;animation-delay:var(--d,0s)}' +
   '.wch-narrow{display:none}' +
   '.wch-stage{pointer-events:none;position:absolute;left:0;right:0;top:var(--wch-ct);height:var(--wch-ch);z-index:3;perspective:1200px;perspective-origin:50% 30%}' +
@@ -38,7 +38,7 @@ const CSS =
   '.wch-clip{position:absolute;inset:0;overflow:hidden}' +
   '.wch-shadows .wch-face{background:#3a1c0c;box-shadow:none!important}' +
   '.wch-shadows .wch-face>*{display:none}' +
-  '.wch-name{position:absolute;left:8%;right:8%;bottom:15%;font-family:var(--font-display);font-weight:700;font-size:calc(var(--wch-cw) * .14);line-height:1;letter-spacing:-.01em;color:#fbf6f1}' +
+  '.wch-name{position:absolute;left:8%;right:8%;bottom:15%;font-family:var(--font-display);font-weight:500;font-size:calc(var(--wch-cw) * .14);line-height:1;letter-spacing:-.01em;color:#fbf6f1}' +
   '.wch-slot[aria-pressed=true] .wch-name{color:#c6a15b}' +
   '.wch-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(43,33,30,.88) 0%,rgba(43,33,30,.35) 38%,rgba(43,33,30,0) 60%)}' +
   '.wch-role{position:absolute;left:8%;right:8%;bottom:6%;font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .05);line-height:1.35;color:rgba(251,246,241,.78)}' +
@@ -134,8 +134,8 @@ function Fan({ cards, delay, value, onChange, interactive }) {
   )
 }
 
-// The wordmark text is stretched to the full width. Quicksand Bold capitals
-// are roughly 0.66 em wide.
+// The wordmark text is stretched to the full width. Seravek and Nunito Sans
+// capitals are roughly 0.66 em wide.
 function Line({ text, d }) {
   const fs = 200
   const w = Math.round(text.length * fs * 0.66)
