@@ -6,6 +6,9 @@ export default function ReelOverlay({ beat, beatIndex, total, w = 1080, h = 1920
   const last = beatIndex === total - 1
   return (
     <div className="relative" style={{ width: w, height: h }}>
+      {/* soft fades so white text stays readable on any photo */}
+      <div className="absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-espresso/45 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[1100px] bg-gradient-to-t from-espresso/70 via-espresso/30 to-transparent" />
       {showLockup && (
         <div className="absolute left-[64px] top-[150px]">
           <Lockup tone="light" />

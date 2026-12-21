@@ -85,7 +85,7 @@ export default function ResultCard({ result, format, onRegenerate }) {
 
         {format === 'carousel' && <Carousel idea={idea} photo={result.photo} headline={headline} size={size} refs={slideRefs} display={Math.round(boxW * 0.82)} />}
 
-        {format === 'video' && <Reel result={result} size={size} beatRefs={beatRefs} display={Math.min(boxW, 320)} />}
+        {format === 'video' && <Reel result={result} size={size} beatRefs={beatRefs} display={boxW} />}
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-cream/70 backdrop-blur-[2px]">
