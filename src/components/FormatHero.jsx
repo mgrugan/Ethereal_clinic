@@ -19,11 +19,11 @@ const CSS =
   '.wch-line text{font-family:var(--font-display);font-weight:700;fill:var(--wch-type)}' +
   '.wch-slam{animation:wch-slam .8s cubic-bezier(.16,.84,.3,1) both;animation-delay:var(--d,0s)}' +
   '.wch-narrow{display:none}' +
-  '.wch-stage{position:absolute;left:0;right:0;top:var(--wch-ct);height:var(--wch-ch);z-index:3;perspective:1200px;perspective-origin:50% 30%}' +
+  '.wch-stage{pointer-events:none;position:absolute;left:0;right:0;top:var(--wch-ct);height:var(--wch-ch);z-index:3;perspective:1200px;perspective-origin:50% 30%}' +
   '.wch-shadows{position:absolute;inset:0;z-index:2;filter:blur(var(--wch-blur));opacity:.32;mix-blend-mode:multiply;pointer-events:none;transform:translate(calc(var(--wch-px) * -22px + 3cqw),calc(var(--wch-py) * -10px + 4.6cqh)) skewX(-14deg)}' +
-  '.wch-fan{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(calc(18deg + var(--wch-py) * -5deg)) rotateY(calc(var(--wch-px) * 9deg))}' +
+  '.wch-fan{pointer-events:none;position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(calc(18deg + var(--wch-py) * -5deg)) rotateY(calc(var(--wch-px) * 9deg))}' +
   '.wch-shadows .wch-fan{transform:rotateX(18deg)}' +
-  '.wch-slot{position:absolute;left:50%;top:50%;width:var(--wch-cw);height:calc(var(--wch-cw) * 1.32);transform-style:preserve-3d;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;text-align:left}' +
+  '.wch-slot{pointer-events:auto;position:absolute;left:50%;top:50%;width:var(--wch-cw);height:calc(var(--wch-cw) * 1.32);transform-style:preserve-3d;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;text-align:left}' +
   '.wch-slot:focus-visible{outline:none}' +
   '.wch-slot:focus-visible .wch-face{box-shadow:inset 0 0 0 3px #f7d4c7}' +
   '.wch-ghost{position:absolute;inset:0;transform-style:preserve-3d;animation:wch-fly 1.1s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--d,0s)}' +
