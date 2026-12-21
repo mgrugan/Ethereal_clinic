@@ -78,7 +78,7 @@ export default function App() {
       <header className="border-b border-espresso/10 bg-white/70 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo.jpg" alt="" className="h-11 w-11 rounded-full object-cover" />
+            <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="" className="h-11 w-11 rounded-full object-cover" />
             <div className="leading-tight">
               <div className="font-display text-xl">Ethereal Content Studio</div>
               <div className="text-[11px] uppercase tracking-[0.3em] text-stone">Kirkland | Mercer Island</div>
@@ -88,7 +88,13 @@ export default function App() {
             <span
               className={`rounded-full px-3 py-1 text-xs ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}
             >
-              {live ? 'Generators connected' : health.offline ? 'API server not running' : 'Preview mode: add API key'}
+              {live
+                ? 'Generators connected'
+                : health.static
+                  ? 'Preview: layouts only, no AI photos'
+                  : health.offline
+                    ? 'API server not running'
+                    : 'Preview mode: add API key'}
             </span>
           )}
         </div>

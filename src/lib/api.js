@@ -8,7 +8,11 @@ async function call(path, opts) {
 const post = (path, data) =>
   call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
 
-export const getHealth = () => call('/api/health').catch(() => ({ fal: false, offline: true }))
+// The GitHub Pages build has no server, so it always runs in preview mode.
+export const getHealth = () =>
+  import.meta.env.VITE_STATIC
+    ? Promise.resolve({ fal: false, static: true })
+    : call('/api/health').catch(() => ({ fal: false, offline: true }))
 export const generateImage = (prompt, aspect) => post('/api/image', { prompt, aspect })
 
 export async function generateVideo(prompt, imageUrl, onStatus) {

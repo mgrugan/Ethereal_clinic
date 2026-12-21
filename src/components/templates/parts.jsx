@@ -8,7 +8,7 @@ export function Lockup({ tone = 'light', size = 'md' }) {
   return (
     <div className="flex items-center gap-5">
       <div className="overflow-hidden rounded-full shrink-0" style={{ width: s.logo, height: s.logo }}>
-        <img src="/logo.jpg" alt="" className="h-full w-full scale-[1.12] object-cover" />
+        <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="" className="h-full w-full scale-[1.12] object-cover" />
       </div>
       <div className="leading-none">
         <div className={`font-display font-medium ${text}`} style={{ fontSize: s.name }}>
