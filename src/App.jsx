@@ -8,10 +8,11 @@ import Select from './components/Select.jsx'
 import FormatHero from './components/FormatHero.jsx'
 import { POST_VARIANTS } from './components/templates/PostTemplate.jsx'
 
+const card = (name) => `${import.meta.env.BASE_URL}cards/${name}.webp`
 const FORMATS = [
-  { id: 'post', label: 'Post', hint: 'Single image', detail: '4:5 · 1080 × 1350' },
-  { id: 'carousel', label: 'Carousel', hint: 'Swipeable slides', detail: 'Seamless, up to 6 slides' },
-  { id: 'video', label: 'Video', hint: '9:16 reel', detail: '5 to 20 seconds' },
+  { id: 'post', label: 'Post', hint: 'Single image', detail: '4:5', image: card('post') },
+  { id: 'carousel', label: 'Carousel', hint: 'Swipeable', detail: 'up to 6 slides', image: card('carousel') },
+  { id: 'video', label: 'Video', hint: 'Reel', detail: '5 to 20 s', image: card('video') },
 ]
 
 function shuffle(list) {
@@ -26,6 +27,8 @@ function shuffle(list) {
 export default function App() {
   const [health, setHealth] = useState(null)
   const [format, setFormat] = useState('post')
+  // The options panel stays hidden until a card (or Set options) is tapped.
+  const [open, setOpen] = useState(false)
   const [service, setService] = useState('all')
   const [count, setCount] = useState(3)
   const [aiVideo, setAiVideo] = useState(true)
@@ -145,53 +148,20 @@ export default function App() {
     batch.forEach((r) => produce(r, format))
   }
 
-  const badge = !health
-    ? null
-    : locked
-      ? { long: 'Locked: enter the password below', short: 'Locked', tone: 'bg-amber-50 text-amber-800' }
-      : live
-      ? {
-          long: `Connected · $${health.usage.spent.toFixed(2)} of $${health.usage.budget} used this month`,
-          short: `$${health.usage.spent.toFixed(2)} / $${health.usage.budget}`,
-          tone: 'bg-emerald-50 text-emerald-700',
-        }
-      : health.static
-        ? { long: 'Preview: layouts only, no AI photos', short: 'Preview', tone: 'bg-amber-50 text-amber-800' }
-        : health.offline
-          ? { long: 'API server not running', short: 'Offline', tone: 'bg-amber-50 text-amber-800' }
-          : { long: 'Preview mode: add API key', short: 'Preview', tone: 'bg-amber-50 text-amber-800' }
+  // Open the options panel, then scroll it into view once it has rendered.
+  function openOptions(f) {
+    if (f) setFormat(f)
+    setOpen(true)
+    setTimeout(() => document.getElementById('options')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), f ? 380 : 60)
+  }
 
   return (
     <div className="min-h-screen">
-      <FormatHero
-        formats={FORMATS}
-        value={format}
-        onChange={(f) => {
-          setFormat(f)
-          // let the card lift first, then bring the options into view
-          setTimeout(() => document.getElementById('options')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
-        }}
-        topLeft={
-          <div className="flex min-w-0 items-center gap-3">
-            <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11" />
-            <div className="min-w-0 leading-tight">
-              <div className="truncate font-display text-lg sm:text-xl">Ethereal Content Studio</div>
-              <div className="hidden text-[11px] uppercase tracking-[0.3em] text-stone sm:block">Kirkland | Mercer Island</div>
-            </div>
-          </div>
-        }
-        topRight={
-          badge && (
-            <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${badge.tone}`} title={badge.long}>
-              <span className="sm:hidden">{badge.short}</span>
-              <span className="hidden sm:inline">{badge.long}</span>
-            </span>
-          )
-        }
-      />
+      <FormatHero formats={FORMATS} value={open ? format : null} onChange={openOptions} onCta={() => openOptions()} />
 
-      <main className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
-        <section id="options" className={`${panel} scroll-mt-6 p-5 sm:p-8`}>
+      {open && (
+      <main className="mx-auto min-h-svh max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10">
+        <section id="options" className={`${panel} animate-rise scroll-mt-6 p-5 sm:p-8`}>
           {locked ? (
             <form onSubmit={unlock} className="max-w-md">
               <h2 className="font-display text-3xl leading-tight sm:text-4xl">Enter password</h2>
@@ -218,7 +188,7 @@ export default function App() {
               {FORMATS.find((f) => f.id === format).label} options
             </h2>
             <p className="mt-2 text-sm text-stone sm:text-base">
-              Choose a focus and how many options you want. Change the post type with the cards above.
+              Choose a focus and how many options you want. Tap another card above to switch the post type.
             </p>
 
             <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
@@ -302,6 +272,7 @@ export default function App() {
           </section>
         )}
       </main>
+      )}
     </div>
   )
 }

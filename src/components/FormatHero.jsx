@@ -5,7 +5,8 @@ import { useEffect, useRef } from 'react'
  * "ETHEREAL" runs edge to edge on the app's cream background, and three
  * espresso cards curl like paper over it, one per post type. Clicking a card
  * picks that format. The cards breathe, and the pointer tilts the fan while
- * the shadows slide the other way. Brand fonts (Quicksand, Lora) replace Anton/Inter.
+ * the shadows slide the other way. Brand fonts (Quicksand, Lora) replace Anton/Inter, and each card
+ * carries a photo of that post type.
  */
 
 const STRIPS = 7
@@ -13,8 +14,7 @@ const STRIPS = 7
 const CSS =
   '.wch-root{position:relative;width:100%;overflow:hidden;container-type:size;background:var(--wch-field);color:#3a2e2a;isolation:isolate}' +
   '.wch-root *{box-sizing:border-box}' +
-  '.wch-top{position:absolute;top:clamp(12px,2.2cqh,22px);left:var(--wch-g);right:var(--wch-g);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:6}' +
-  '.wch-mark{position:absolute;left:0;right:0;top:calc(clamp(12px,2.2cqh,22px) + 46px);z-index:1;display:flex;flex-direction:column;gap:0;margin:0}' +
+    '.wch-mark{position:absolute;left:0;right:0;top:clamp(14px,3cqh,36px);z-index:1;display:flex;flex-direction:column;gap:0;margin:0}' +
   '.wch-line{display:block;width:100%;height:auto;overflow:visible;clip-path:inset(0 0 0 0)}' +
   '.wch-line text{font-family:var(--font-display);font-weight:700;fill:var(--wch-type)}' +
   '.wch-slam{animation:wch-slam .8s cubic-bezier(.16,.84,.3,1) both;animation-delay:var(--d,0s)}' +
@@ -32,22 +32,22 @@ const CSS =
   '.wch-slot:hover .wch-lift{transform:translate3d(0,-3%,30px)}' +
   '.wch-slot[aria-pressed=true] .wch-lift{transform:translate3d(0,-6%,60px)}' +
   '.wch-bob{position:absolute;inset:0;transform-style:preserve-3d;animation:wch-bob 7s ease-in-out infinite;animation-delay:var(--b,0s)}' +
-  '.wch-strip{position:absolute;top:0;height:100%;width:calc(var(--wch-cw) / ' + STRIPS + ' + .6px);transform-style:preserve-3d;transform-origin:0 50%}' +
+  '.wch-strip{position:absolute;top:0;height:100%;width:calc(var(--wch-cw) / ' + STRIPS + ' + 2px);transform-style:preserve-3d;transform-origin:0 50%}' +
   '.wch-face{position:absolute;top:0;height:100%;width:var(--wch-cw);background:#3a2e2a;color:#fbf6f1;overflow:hidden;backface-visibility:hidden;transition:box-shadow .3s}' +
   '.wch-slot[aria-pressed=true] .wch-face{box-shadow:inset 0 0 0 calc(var(--wch-cw) * .018) #c6a15b}' +
   '.wch-clip{position:absolute;inset:0;overflow:hidden}' +
   '.wch-shadows .wch-face{background:#3a1c0c;box-shadow:none!important}' +
   '.wch-shadows .wch-face>*{display:none}' +
-  '.wch-name{position:absolute;left:9%;top:7%;right:9%;font-family:var(--font-display);font-weight:700;font-size:calc(var(--wch-cw) * .15);line-height:1;letter-spacing:-.01em}' +
+  '.wch-name{position:absolute;left:8%;right:8%;bottom:15%;font-family:var(--font-display);font-weight:700;font-size:calc(var(--wch-cw) * .14);line-height:1;letter-spacing:-.01em;color:#fbf6f1}' +
   '.wch-slot[aria-pressed=true] .wch-name{color:#c6a15b}' +
-  '.wch-rule{position:absolute;left:9%;right:9%;top:47%;height:1px;background:rgba(251,246,241,.2)}' +
-  '.wch-role{position:absolute;left:9%;right:9%;top:27%;font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .055);line-height:1.35;color:rgba(251,246,241,.7)}' +
-  '.wch-role b{display:block;font-weight:500;color:#fbf6f1}' +
-  '.wch-photo{position:absolute;right:9%;top:53%;width:52%;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(150deg,#fbf6f1,#f7d4c7 60%,#e9b8a6)}' +
-  '.wch-idx{position:absolute;left:9%;bottom:6%;font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .05);color:rgba(251,246,241,.55);font-variant-numeric:tabular-nums}' +
-  '.wch-foot{position:absolute;left:var(--wch-g);right:var(--wch-g);bottom:clamp(14px,2.6cqh,26px);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;z-index:6}' +
-  '.wch-note{margin:0;max-width:320px;font-size:clamp(12px,1.6cqh,14px);line-height:1.5;color:#3a2e2a}' +
-  '.wch-cta{display:inline-flex;align-items:center;gap:14px;height:46px;padding:0 10px 0 20px;border-radius:999px;background:#3a2e2a;color:#fbf6f1;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:transform .25s cubic-bezier(.2,.7,.2,1)}' +
+  '.wch-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(43,33,30,.88) 0%,rgba(43,33,30,.35) 38%,rgba(43,33,30,0) 60%)}' +
+  '.wch-role{position:absolute;left:8%;right:8%;bottom:6%;font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .05);line-height:1.35;color:rgba(251,246,241,.78)}' +
+  '.wch-role b{font-weight:500;color:#fbf6f1}' +
+  '.wch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:linear-gradient(150deg,#fbf6f1,#f7d4c7 60%,#e9b8a6)}' +
+  '.wch-idx{position:absolute;right:7%;top:5%;padding:.35em .7em;border-radius:999px;background:rgba(251,246,241,.82);font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .045);color:#3a2e2a;font-variant-numeric:tabular-nums}' +
+  '.wch-foot{position:absolute;left:var(--wch-g);right:var(--wch-g);bottom:clamp(18px,4cqh,44px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;text-align:center}' +
+  '.wch-note{margin:0;font-size:13px;line-height:1.4;color:#8a7b72}' +
+  '.wch-cta{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 10px 0 24px;border:0;border-radius:999px;background:#3a2e2a;color:#fbf6f1;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .25s cubic-bezier(.2,.7,.2,1)}' +
   '.wch-cta i{display:grid;place-items:center;width:28px;height:28px;border:1px solid rgba(251,246,241,.35);border-radius:50%;font-style:normal;transition:transform .25s}' +
   '.wch-cta:hover{transform:translateY(-2px)}' +
   '.wch-cta:hover i{transform:translateY(2px)}' +
@@ -57,10 +57,9 @@ const CSS =
   '@keyframes wch-fly-s{0%{opacity:0;transform:translate3d(0,60%,-500px) rotateZ(-30deg)}100%{opacity:1;transform:none}}' +
   '@keyframes wch-bob{0%,100%{transform:translate3d(0,0,0) rotateZ(0)}50%{transform:translate3d(0,-2.2%,18px) rotateZ(.8deg)}}' +
   '@keyframes wch-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
-  '@container (max-aspect-ratio:1/1){.wch-wide{display:none}.wch-narrow{display:block}.wch-stage{--wch-cw:min(29cqw,25cqh);top:31cqh!important;height:46cqh}}' +
-  // small screens: the fine print is too small to read on a tilted card, so show just the name and picture
-  '@container (max-width:640px){.wch-role,.wch-idx,.wch-rule{display:none}.wch-name{font-size:calc(var(--wch-cw) * .19)}.wch-photo{top:40%;width:72%;right:14%}}' +
-  '@container (max-width:640px){.wch-note{display:none}.wch-foot{justify-content:center}}' +
+  '@container (max-aspect-ratio:1/1){.wch-wide{display:none}.wch-narrow{display:block}.wch-stage{--wch-cw:min(35cqw,29cqh);--wch-spread:.8;top:24cqh!important;height:60cqh}}' +
+  // small screens: the fine print is too small to read on a tilted card, so show just the name and photo
+  '@container (max-width:640px){.wch-role,.wch-idx{display:none}.wch-name{bottom:8%;font-size:calc(var(--wch-cw) * .17)}}' +
   '@media (prefers-reduced-motion:reduce){.wch-slam,.wch-ghost,.wch-bob,.wch-in{animation:none}.wch-lift{transition:none}}'
 
 // how each card sits in the fan: x/y offset (in card widths), turn, tilt, curl per strip (deg)
@@ -69,35 +68,6 @@ const POSE = [
   { x: 0, y: -0.02, z: 0, rz: -4, ry: 4, curl: -6 },
   { x: 1.02, y: -0.16, z: 60, rz: 12, ry: -20, curl: 8 },
 ]
-
-// Small drawings of each format, shown where the original card had a photo.
-function Thumb({ id }) {
-  const box = { background: '#fbf6f1', boxShadow: '0 1px 0 rgba(58,46,42,.15)' }
-  if (id === 'carousel') {
-    return (
-      <div style={{ display: 'flex', gap: '4%', width: '84%' }}>
-        {[0, 1, 2].map((i) => (
-          <div key={i} style={{ ...box, flex: 1, aspectRatio: '4/5', opacity: 1 - i * 0.25 }} />
-        ))}
-      </div>
-    )
-  }
-  if (id === 'video') {
-    return (
-      <div style={{ ...box, width: '42%', aspectRatio: '9/16', display: 'grid', placeItems: 'center' }}>
-        <svg viewBox="0 0 10 10" style={{ width: '38%' }}>
-          <path d="M3 2 8 5 3 8Z" fill="#c6a15b" />
-        </svg>
-      </div>
-    )
-  }
-  return (
-    <div style={{ ...box, width: '56%', aspectRatio: '4/5', position: 'relative' }}>
-      <div style={{ position: 'absolute', left: '14%', right: '30%', bottom: '18%', height: '9%', background: '#3a2e2a' }} />
-      <div style={{ position: 'absolute', left: '14%', right: '50%', bottom: '8%', height: '5%', background: '#c6a15b' }} />
-    </div>
-  )
-}
 
 function Card({ c, i, total }) {
   const sw = 'calc(var(--wch-cw) / ' + STRIPS + ')'
@@ -112,14 +82,11 @@ function Card({ c, i, total }) {
       >
         <div className="wch-clip">
           <div className="wch-face" style={{ left: 'calc(' + sw + ' * ' + -s + ')' }}>
+            {c.image && <img className="wch-photo" src={c.image} alt="" draggable="false" />}
+            <div className="wch-shade" />
             <div className="wch-name">{c.label}</div>
             <div className="wch-role">
-              <b>{c.hint}</b>
-              {c.detail}
-            </div>
-            <div className="wch-rule" />
-            <div className="wch-photo">
-              <Thumb id={c.id} />
+              <b>{c.hint}</b> · {c.detail}
             </div>
             <div className="wch-idx">
               {String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
@@ -148,7 +115,7 @@ function Fan({ cards, delay, value, onChange, interactive }) {
               : { 'aria-pressed': value === c.id })}
             style={{
               transform:
-                'translate(-50%,-50%) translate3d(calc(var(--wch-cw) * ' + p.x + '),calc(var(--wch-cw) * ' + p.y + '),' + p.z + 'px) rotateZ(' + p.rz + 'deg) rotateY(' + p.ry + 'deg)',
+                'translate(-50%,-50%) translate3d(calc(var(--wch-cw) * var(--wch-spread) * ' + p.x + '),calc(var(--wch-cw) * ' + p.y + '),' + p.z + 'px) rotateZ(' + p.rz + 'deg) rotateY(' + p.ry + 'deg)',
             }}
           >
             <div className="wch-ghost" style={{ '--d': delay + i * 0.12 + 's' }}>
@@ -183,16 +150,14 @@ export default function FormatHero({
   formats,
   value,
   onChange,
-  topLeft,
-  topRight,
   word = 'ETHEREAL',
   lines = ['ETHEREAL', 'STUDIO'],
-  note = 'Pick a post type, then generate a few on-brand options, each with a caption ready to paste.',
+  note = 'Tap a card to start',
   ctaLabel = 'Set options',
-  ctaHref = '#options',
+  onCta,
   field = '#fbf6f1',
   type = '#efc7b8',
-  height = 'clamp(520px, 78svh, 820px)',
+  height = '100svh',
 }) {
   const rootRef = useRef(null)
 
@@ -243,9 +208,10 @@ export default function FormatHero({
     '--wch-field': field,
     '--wch-type': type,
     '--wch-g': 'clamp(16px, 2.6cqw, 40px)',
-    '--wch-cw': 'clamp(120px, min(17cqw, 30cqh), 290px)',
-    '--wch-ct': '18cqh',
-    '--wch-ch': '64cqh',
+    '--wch-cw': 'clamp(130px, min(21cqw, 36cqh), 360px)',
+    '--wch-spread': '1',
+    '--wch-ct': '22cqh',
+    '--wch-ch': '58cqh',
     '--wch-blur': 'clamp(6px, 1.2cqw, 16px)',
     '--wch-px': '0',
     '--wch-py': '0',
@@ -254,11 +220,6 @@ export default function FormatHero({
   return (
     <section ref={rootRef} className="wch-root" style={vars} aria-label="Choose a post type">
       <style>{CSS}</style>
-
-      <div className="wch-top wch-in" style={{ '--d': '0.05s' }}>
-        {topLeft}
-        {topRight}
-      </div>
 
       <h1 className="wch-mark">
         <span className="wch-wide">
@@ -281,13 +242,13 @@ export default function FormatHero({
       </div>
 
       <div className="wch-foot">
+        <button type="button" className="wch-cta wch-in" style={{ '--d': '1.45s' }} onClick={onCta}>
+          {ctaLabel}
+          <i aria-hidden>↓</i>
+        </button>
         <p className="wch-note wch-in" style={{ '--d': '1.3s' }}>
           {note}
         </p>
-        <a className="wch-cta wch-in" style={{ '--d': '1.45s' }} href={ctaHref}>
-          {ctaLabel}
-          <i aria-hidden>↓</i>
-        </a>
       </div>
     </section>
   )
