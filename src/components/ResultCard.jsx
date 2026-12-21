@@ -3,6 +3,7 @@ import { SIZES } from '../brand/brand.js'
 import { PILLARS } from '../content/ideas.js'
 import { composeReel, downloadUrl, downloadZip, nodeToPng } from '../lib/exporters.js'
 import Frame from './Frame.jsx'
+import { btn, textField } from './ui.js'
 import PostTemplate from './templates/PostTemplate.jsx'
 import ReelOverlay from './templates/ReelOverlay.jsx'
 import SlideTemplate, { carouselSlides } from './templates/SlideTemplate.jsx'
@@ -24,6 +25,15 @@ export default function ResultCard({ result, format, onRegenerate }) {
   const size = SIZES[format]
   const slug = `ethereal-${idea.id}`
   const loading = Boolean(STATUS_TEXT[result.status])
+
+  // Previews size themselves to the card, so they fit any screen width.
+  const boxRef = useRef(null)
+  const [boxW, setBoxW] = useState(300)
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setBoxW(Math.floor(e.contentRect.width)))
+    ro.observe(boxRef.current)
+    return () => ro.disconnect()
+  }, [])
 
   const postRef = useRef(null)
   const slideRefs = useRef([])
@@ -60,22 +70,22 @@ export default function ResultCard({ result, format, onRegenerate }) {
   }
 
   return (
-    <article className="flex flex-col rounded-2xl bg-white p-5 shadow-[0_1px_0_rgba(58,46,42,0.06),0_12px_40px_-20px_rgba(58,46,42,0.25)]">
-      <div className="mb-3 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-stone">
-        <span>{idea.service}</span>
-        <span>{PILLARS[idea.pillar]}</span>
+    <article className="flex min-w-0 flex-col rounded-2xl bg-white p-4 shadow-[0_1px_0_rgba(58,46,42,0.06),0_12px_40px_-20px_rgba(58,46,42,0.25)] sm:p-5">
+      <div className="mb-4 flex items-center justify-between gap-3 text-xs uppercase tracking-[0.2em] text-stone">
+        <span className="truncate">{idea.service}</span>
+        <span className="shrink-0">{PILLARS[idea.pillar]}</span>
       </div>
 
-      <div className="relative">
+      <div ref={boxRef} className="relative">
         {format === 'post' && (
-          <Frame ref={postRef} w={size.w} h={size.h} display={300} className="mx-auto rounded-lg">
+          <Frame ref={postRef} w={size.w} h={size.h} display={boxW} className="rounded-lg">
             <PostTemplate variant={result.variant} photo={result.photo} eyebrow={idea.service} headline={headline} sub={sub} />
           </Frame>
         )}
 
-        {format === 'carousel' && <Carousel idea={idea} photo={result.photo} headline={headline} size={size} refs={slideRefs} />}
+        {format === 'carousel' && <Carousel idea={idea} photo={result.photo} headline={headline} size={size} refs={slideRefs} display={Math.round(boxW * 0.82)} />}
 
-        {format === 'video' && <Reel result={result} size={size} beatRefs={beatRefs} />}
+        {format === 'video' && <Reel result={result} size={size} beatRefs={beatRefs} display={Math.min(boxW, 320)} />}
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-cream/70 backdrop-blur-[2px]">
@@ -86,22 +96,22 @@ export default function ResultCard({ result, format, onRegenerate }) {
           </div>
         )}
         {result.error && (
-          <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{result.error}</p>
+          <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{result.error}</p>
         )}
       </div>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 space-y-3">
         <input
           value={headline}
           onChange={(e) => setHeadline(e.target.value)}
-          className="w-full rounded-lg border border-espresso/10 bg-cream/60 px-3 py-2 font-display text-lg"
+          className={`${textField} font-display text-lg`}
           aria-label="Headline"
         />
         {format === 'post' && (
           <input
             value={sub}
             onChange={(e) => setSub(e.target.value)}
-            className="w-full rounded-lg border border-espresso/10 bg-cream/60 px-3 py-2 text-sm"
+            className={`${textField} text-sm`}
             aria-label="Subheading"
           />
         )}
@@ -109,28 +119,20 @@ export default function ResultCard({ result, format, onRegenerate }) {
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
           rows={6}
-          className="w-full resize-y rounded-lg border border-espresso/10 bg-cream/60 px-3 py-2 text-sm leading-relaxed"
+          className={`${textField} resize-y text-sm leading-relaxed`}
           aria-label="Caption"
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          onClick={download}
-          disabled={busy || loading}
-          className="flex-1 rounded-full bg-espresso px-4 py-2.5 text-sm font-medium text-cream transition hover:bg-espresso/90 disabled:opacity-40"
-        >
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <button onClick={download} disabled={busy || loading} className={`${btn.primary} col-span-2`}>
           {busy ? (format === 'video' ? 'Rendering…' : 'Preparing…') : format === 'carousel' ? 'Download slides' : 'Download'}
         </button>
-        <button onClick={copy} className="rounded-full border border-espresso/20 px-4 py-2.5 text-sm hover:bg-cream">
+        <button onClick={copy} className={`${btn.secondary} ${onRegenerate ? '' : 'col-span-2'}`}>
           {copied ? 'Copied' : 'Copy caption'}
         </button>
         {onRegenerate && (
-          <button
-            onClick={onRegenerate}
-            disabled={loading}
-            className="rounded-full border border-espresso/20 px-4 py-2.5 text-sm hover:bg-cream disabled:opacity-40"
-          >
+          <button onClick={onRegenerate} disabled={loading} className={btn.secondary}>
             New photo
           </button>
         )}
@@ -139,17 +141,17 @@ export default function ResultCard({ result, format, onRegenerate }) {
   )
 }
 
-function Carousel({ idea, photo, headline, size, refs }) {
+function Carousel({ idea, photo, headline, size, refs, display }) {
   const slides = carouselSlides(idea)
   return (
-    <div className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2">
+    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
       {slides.map((slide, i) => (
         <Frame
           key={i}
           ref={(el) => (refs.current[i] = el)}
           w={size.w}
           h={size.h}
-          display={260}
+          display={display}
           className="shrink-0 snap-start rounded-lg"
         >
           <SlideTemplate slide={slide} idea={idea} photo={photo} headline={headline} index={i} total={slides.length} />
@@ -159,7 +161,7 @@ function Carousel({ idea, photo, headline, size, refs }) {
   )
 }
 
-function Reel({ result, size, beatRefs }) {
+function Reel({ result, size, beatRefs, display }) {
   const beats = result.idea.beats
   const [beat, setBeat] = useState(0)
   const videoRef = useRef(null)
@@ -177,7 +179,6 @@ function Reel({ result, size, beatRefs }) {
     if (v?.duration) setBeat(Math.min(beats.length - 1, Math.floor((v.currentTime / v.duration) * beats.length)))
   }
 
-  const display = 300
   const scale = display / size.w
   return (
     <div className="mx-auto overflow-hidden rounded-lg bg-blush" style={{ width: display, height: size.h * scale }}>
