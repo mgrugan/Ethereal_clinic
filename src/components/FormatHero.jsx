@@ -47,10 +47,12 @@ const CSS =
   '.wch-idx{position:absolute;right:7%;top:5%;padding:.35em .7em;border-radius:999px;background:rgba(251,246,241,.82);font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .045);color:#3a2e2a;font-variant-numeric:tabular-nums}' +
   '.wch-foot{position:absolute;left:var(--wch-g);right:var(--wch-g);bottom:clamp(18px,4cqh,44px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;text-align:center}' +
   '.wch-note{margin:0;font-size:13px;line-height:1.4;color:#8a7b72}' +
-  '.wch-cta{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 10px 0 24px;border:0;border-radius:999px;background:#3a2e2a;color:#fbf6f1;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .25s cubic-bezier(.2,.7,.2,1)}' +
-  '.wch-cta i{display:grid;place-items:center;width:28px;height:28px;border:1px solid rgba(251,246,241,.35);border-radius:50%;font-style:normal;transition:transform .25s}' +
-  '.wch-cta:hover{transform:translateY(-2px)}' +
-  '.wch-cta:hover i{transform:translateY(2px)}' +
+  // Outlined pill. Fills in on hover (mouse), on press (touch) and on keyboard focus.
+  '.wch-cta{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 10px 0 24px;border:1.5px solid #3a2e2a;border-radius:999px;background:transparent;color:#3a2e2a;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,color .25s,transform .25s cubic-bezier(.2,.7,.2,1)}' +
+  '.wch-cta i{display:grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%;font-style:normal;opacity:.7;transition:transform .25s}' +
+  '@media (hover:hover){.wch-cta:hover{background:#3a2e2a;color:#fbf6f1;transform:translateY(-2px)}.wch-cta:hover i{transform:translateY(2px)}}' +
+  '.wch-cta:active{background:#3a2e2a;color:#fbf6f1}' +
+  '.wch-cta:focus-visible{outline:2px solid #c6a15b;outline-offset:3px;background:#3a2e2a;color:#fbf6f1}' +
   '.wch-in{animation:wch-rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}' +
   '@keyframes wch-slam{0%{opacity:0;transform:translateY(34%) scaleY(1.18);clip-path:inset(100% 0 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}' +
   '@keyframes wch-fly{0%{opacity:0;transform:translate3d(0,60%,-500px) rotateZ(-30deg);filter:blur(10px)}45%{opacity:.35;filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}' +

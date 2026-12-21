@@ -177,7 +177,7 @@ export default function App() {
       <FormatHero formats={FORMATS} value={open ? format : null} onChange={openOptions} onCta={() => openOptions()} />
 
       {open && (
-      <main className="mx-auto min-h-svh max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10">
+      <main className="mx-auto min-h-svh max-w-6xl px-4 pb-32 pt-6 sm:px-6 sm:pb-40 sm:pt-10">
         <section id="options" className={`${panel} animate-rise scroll-mt-6 p-5 sm:p-8`}>
           {locked ? (
             <form onSubmit={unlock} className="max-w-md">
@@ -307,6 +307,7 @@ export default function App() {
         )}
       </main>
       )}
+      <div className="bottom-vignette" aria-hidden="true" />
     </div>
   )
 }

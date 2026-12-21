@@ -42,3 +42,14 @@ body {
 }
 .animate-rise { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .animate-rise { animation: none; } }
+
+/* A soft vignette that always sits on the bottom of the screen. It ignores
+   taps, so everything under it still works. */
+.bottom-vignette {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: clamp(90px, 18svh, 200px);
+  pointer-events: none;
+  z-index: 40;
+  background: linear-gradient(to top, rgba(58, 46, 42, 0.22), rgba(58, 46, 42, 0.08) 45%, rgba(58, 46, 42, 0));
+}
