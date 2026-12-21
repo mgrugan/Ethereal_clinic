@@ -9,7 +9,9 @@ import { dirname } from 'node:path'
 import { timingSafeEqual, createHash } from 'node:crypto'
 
 const PORT = process.env.PORT || 8787
-const KEY = process.env.FAL_KEY
+// Strip spaces, line breaks and stray quotes that sneak in when a key is
+// pasted into a dashboard; any of them makes the key an invalid header.
+const KEY = (process.env.FAL_KEY || '').replace(/\s+/g, '').replace(/^["']|["']$/g, '')
 const IMAGE_MODEL = process.env.IMAGE_MODEL || 'fal-ai/flux-pro/v1.1-ultra'
 const VIDEO_MODEL = process.env.VIDEO_MODEL || 'fal-ai/kling-video/v2.5-turbo/pro/image-to-video'
 
@@ -63,6 +65,29 @@ function overBudget(res) {
   })
 }
 const pendingVideos = new Map() // request id -> reserved cost, refunded if the job fails
+
+// ---------- Errors ----------
+// The browser never sees a raw error from fal or Node: those can contain the
+// key (a bad key ends up inside the error text). The full detail is logged on
+// the server, with the key blanked out, and the browser gets a plain message.
+const redact = (text) => {
+  let t = String(text ?? '')
+  if (KEY) t = t.split(KEY).join('[hidden]')
+  return t.replace(/fal_sk_[A-Za-z0-9_-]+/g, '[hidden]').replace(/Key\s+[A-Za-z0-9:_-]{16,}/g, 'Key [hidden]')
+}
+function logError(where, err) {
+  console.error(`[${where}]`, redact(err?.stack || err?.message || err), err?.status ? `status ${err.status}` : '')
+  if (err?.body) console.error(`[${where}] body`, redact(JSON.stringify(err.body)))
+}
+function publicError(err) {
+  const status = err?.status
+  if (status === 401 || status === 403) return 'The image service rejected the API key. Check FAL_KEY on the server.'
+  if (status === 402) return 'The image service account is out of credit.'
+  if (status === 422) return 'The image service could not use that description. Try wording it differently.'
+  if (status === 429) return 'The image service is busy. Try again in a minute.'
+  if (/header/i.test(String(err?.message))) return 'The API key on the server is not valid. Paste it again in the host settings, with no spaces or line breaks.'
+  return 'Something went wrong while generating. Try again; nothing was charged.'
+}
 
 const app = express()
 // Render (and most hosts) put the app behind a proxy. Trust the first hop so
@@ -125,9 +150,9 @@ app.post('/api/image', async (req, res) => {
     if (!url) throw new Error('No image returned')
     res.json({ url, src: `/api/media?u=${encodeURIComponent(url)}`, usage: usageInfo() })
   } catch (err) {
-    console.error(err)
+    logError('image', err)
     refund(COST.image)
-    res.status(500).json({ error: err.body?.detail?.[0]?.msg || err.message })
+    res.status(500).json({ error: publicError(err) })
   }
 })
 
@@ -143,9 +168,9 @@ app.post('/api/video', async (req, res) => {
     pendingVideos.set(request_id, COST.clip)
     res.json({ id: request_id, usage: usageInfo() })
   } catch (err) {
-    console.error(err)
+    logError('video', err)
     refund(COST.clip)
-    res.status(500).json({ error: err.message })
+    res.status(500).json({ error: publicError(err) })
   }
 })
 
@@ -161,13 +186,13 @@ app.get('/api/video/:id', async (req, res) => {
     pendingVideos.delete(id)
     res.json({ status: 'COMPLETED', url, src: `/api/media?u=${encodeURIComponent(url)}` })
   } catch (err) {
-    console.error(err)
+    logError('video', err)
     const cost = pendingVideos.get(req.params.id)
     if (cost) {
       pendingVideos.delete(req.params.id)
       refund(cost)
     }
-    res.status(500).json({ error: err.message })
+    res.status(500).json({ error: publicError(err) })
   }
 })
 
@@ -194,5 +219,11 @@ if (process.env.NODE_ENV === 'production') {
   app.use(express.static(dist))
   app.get(/.*/, (_req, res) => res.sendFile('index.html', { root: dist }))
 }
+
+// Anything uncaught still gets a plain message, never the error text.
+app.use((err, req, res, next) => {
+  logError('server', err)
+  res.status(500).json({ error: 'Something went wrong. Try again.' })
+})
 
 app.listen(PORT, () => console.log(`API on http://localhost:${PORT} (fal key: ${KEY ? 'set' : 'missing'})`))
