@@ -46,11 +46,15 @@ Prices change often. Check https://fal.ai/pricing and update `IMAGE_COST` and `V
 | Format | What it makes | Cost |
 |---|---|---|
 | Post | 1 photo | $0.06 |
-| Carousel | 1 photo (cover and closing slide; text slides are free) | $0.06 |
+| Carousel | 1 wide photo that runs across slides 1 and 2 (text slides are free) | $0.06 |
 | Reel, AI motion | 1 photo + 1 clip per 5 seconds | $0.41 per 5 s, so $1.64 for 20 s |
 | Reel, photo zoom | 1 photo per 5 seconds | $0.06 per 5 s, so $0.24 for 20 s |
 
 Each Generate click makes 1 to 4 options. The app shows the estimated cost before you click.
+
+## Seamless carousels
+
+A carousel is drawn as one wide image and cut into 1080 x 1350 slides on download, so shapes that cross a cut continue on the next slide when someone swipes. The cover photo runs onto slide 2, blush circles sit across the later cuts, and a gold line runs through all of them. Text always stays inside its own slide. The layout is in `src/components/templates/SlideTemplate.jsx`.
 
 ## Reel length
 

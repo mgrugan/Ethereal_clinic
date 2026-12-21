@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { CLIP_SECONDS, SIZES } from '../brand/brand.js'
 import { PILLARS } from '../content/ideas.js'
-import { composeReel, downloadUrl, downloadZip, nodeToPng } from '../lib/exporters.js'
+import { composeReel, downloadUrl, downloadZip, nodeToPng, sliceStrip } from '../lib/exporters.js'
 import Frame from './Frame.jsx'
 import { btn, textField } from './ui.js'
 import PostTemplate from './templates/PostTemplate.jsx'
 import ReelOverlay from './templates/ReelOverlay.jsx'
-import SlideTemplate, { carouselSlides } from './templates/SlideTemplate.jsx'
+import CarouselStrip, { carouselSlides } from './templates/SlideTemplate.jsx'
 
 export default function ResultCard({ result, format, onRegenerate }) {
   const { idea } = result
@@ -29,7 +29,7 @@ export default function ResultCard({ result, format, onRegenerate }) {
   }, [])
 
   const postRef = useRef(null)
-  const slideRefs = useRef([])
+  const stripRef = useRef(null)
   const beatRefs = useRef([])
 
   async function download() {
@@ -38,11 +38,13 @@ export default function ResultCard({ result, format, onRegenerate }) {
       if (format === 'post') {
         downloadUrl(await nodeToPng(postRef.current, size.w, size.h), `${slug}.png`)
       } else if (format === 'carousel') {
-        const files = []
-        for (const [i, node] of slideRefs.current.entries()) {
-          if (node) files.push({ name: `${slug}-${i + 1}.png`, dataUrl: await nodeToPng(node, size.w, size.h) })
-        }
-        await downloadZip(files, `${slug}-carousel.zip`)
+        const n = carouselSlides(idea).length
+        const strip = await nodeToPng(stripRef.current, size.w * n, size.h)
+        const slides = await sliceStrip(strip, n, size.w, size.h)
+        await downloadZip(
+          slides.map((dataUrl, i) => ({ name: `${slug}-${i + 1}.png`, dataUrl })),
+          `${slug}-carousel.zip`,
+        )
       } else {
         const overlays = []
         for (const node of beatRefs.current) overlays.push(await nodeToPng(node, size.w, size.h))
@@ -76,7 +78,7 @@ export default function ResultCard({ result, format, onRegenerate }) {
           </Frame>
         )}
 
-        {format === 'carousel' && <Carousel idea={idea} photo={result.photo} headline={headline} size={size} refs={slideRefs} display={Math.round(boxW * 0.82)} />}
+        {format === 'carousel' && <Carousel idea={idea} photo={result.photo} headline={headline} size={size} stripRef={stripRef} display={Math.round(boxW * 0.82)} />}
 
         {format === 'video' && <Reel result={result} size={size} beatRefs={beatRefs} display={boxW} />}
 
@@ -134,22 +136,35 @@ export default function ResultCard({ result, format, onRegenerate }) {
   )
 }
 
-function Carousel({ idea, photo, headline, size, refs, display }) {
-  const slides = carouselSlides(idea)
+// Preview of the seamless strip. It scrolls and snaps one slide at a time,
+// like Instagram, and the marks underneath show where each slide is cut.
+function Carousel({ idea, photo, headline, size, stripRef, display }) {
+  const n = carouselSlides(idea).length
   return (
-    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
-      {slides.map((slide, i) => (
-        <Frame
-          key={i}
-          ref={(el) => (refs.current[i] = el)}
-          w={size.w}
-          h={size.h}
-          display={display}
-          className="shrink-0 snap-start rounded-lg"
-        >
-          <SlideTemplate slide={slide} idea={idea} photo={photo} headline={headline} index={i} total={slides.length} />
-        </Frame>
-      ))}
+    <div>
+      <div className="snap-x snap-mandatory overflow-x-auto rounded-lg pb-3">
+        <div className="relative" style={{ width: n * display }}>
+          <Frame ref={stripRef} w={size.w * n} h={size.h} display={n * display}>
+            <CarouselStrip idea={idea} photo={photo} headline={headline} w={size.w} h={size.h} />
+          </Frame>
+          {Array.from({ length: n }, (_, i) => (
+            <div key={i} className="absolute top-0 h-full snap-start" style={{ left: i * display, width: display }} />
+          ))}
+          <div className="relative mt-2 h-4">
+            {Array.from({ length: n }, (_, i) => (
+              <span
+                key={i}
+                className="absolute top-0 text-[10px] uppercase tracking-wider text-stone"
+                style={{ left: i * display + 4 }}
+              >
+                {i > 0 && <span className="mr-1 inline-block h-2 w-px bg-stone/60 align-middle" />}
+                {i + 1}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="mt-1 text-xs text-stone">Swipe to preview. One continuous image, cut into {n} slides.</p>
     </div>
   )
 }

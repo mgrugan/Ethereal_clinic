@@ -17,7 +17,8 @@ export const BRAND = {
 
 export const SIZES = {
   post: { w: 1080, h: 1350, aspect: '4:5' },
-  carousel: { w: 1080, h: 1350, aspect: '4:5' },
+  // the carousel photo spans slide 1 and part of slide 2, so it is wide
+  carousel: { w: 1080, h: 1350, aspect: '4:5', photoAspect: '16:9' },
   video: { w: 1080, h: 1920, aspect: '9:16' },
 }
 

@@ -63,7 +63,7 @@ export default function App() {
       const photos = await Promise.all(
         Array.from({ length: n }, async (_, i) => {
           const shot = i ? `, ${EXTRA_SHOTS[(i - 1) % EXTRA_SHOTS.length]}` : ''
-          const img = await generateImage(`${r.idea.scene}${shot}, ${PHOTO_STYLE}`, SIZES[fmt].aspect)
+          const img = await generateImage(`${r.idea.scene}${shot}, ${PHOTO_STYLE}`, SIZES[fmt].photoAspect || SIZES[fmt].aspect)
           if (n > 1) progress(`Creating photos (${++made} of ${n})…`)
           return img
         }),

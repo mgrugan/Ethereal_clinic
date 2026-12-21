@@ -86,7 +86,7 @@ function imageInput(prompt, aspect) {
   if (IMAGE_MODEL.includes('ultra')) {
     return { prompt, aspect_ratio: aspect, raw: true, output_format: 'jpeg', num_images: 1 }
   }
-  const sizes = { '4:5': { width: 1080, height: 1350 }, '9:16': { width: 1080, height: 1920 } }
+  const sizes = { '4:5': { width: 1080, height: 1350 }, '9:16': { width: 1080, height: 1920 }, '16:9': { width: 1920, height: 1080 } }
   return { prompt, image_size: sizes[aspect] || sizes['4:5'], output_format: 'jpeg', num_images: 1 }
 }
 
