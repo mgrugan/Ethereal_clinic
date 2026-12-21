@@ -208,7 +208,7 @@ export default function App() {
               Choose a focus and how many options you want. Tap another card above to switch the post type.
             </p>
 
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
+            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-6 sm:gap-y-4">
               <div className="grid grid-cols-[1fr_auto] gap-3 sm:flex sm:gap-6">
                 <label className="min-w-0 sm:w-56">
                   <span className={label}>Focus</span>
@@ -229,8 +229,8 @@ export default function App() {
                 </label>
               </div>
               {format === 'video' && (
-                <div className="grid gap-3 sm:flex sm:items-end sm:gap-6">
-                  <label className="block sm:w-80">
+                <>
+                  <label className="block sm:w-56 lg:w-64 xl:w-80">
                     <span className={`${label} flex justify-between`}>
                       <span>Reel length</span>
                       <span className="text-espresso">{seconds} seconds</span>
@@ -250,13 +250,15 @@ export default function App() {
                       ))}
                     </span>
                   </label>
-                  <label className="flex min-h-11 items-center gap-3 text-sm">
-                    <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-4 w-4 accent-gold" />
-                    <span>
-                      AI motion video <span className="text-stone">(off = cheaper photo-zoom reel)</span>
+                  {/* sm:pt-6 lines the checkbox up with the controls, below their labels */}
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm sm:mt-6">
+                    <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-5 w-5 shrink-0 accent-gold" />
+                    <span className="leading-snug">
+                      AI motion video
+                      <span className="block text-xs text-stone">Off makes a cheaper photo-zoom reel</span>
                     </span>
                   </label>
-                </div>
+                </>
               )}
             </div>
 

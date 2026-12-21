@@ -44,12 +44,12 @@ const CSS =
   '.wch-role{position:absolute;left:8%;right:8%;bottom:6%;font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .05);line-height:1.35;color:rgba(251,246,241,.78)}' +
   '.wch-role b{font-weight:500;color:#fbf6f1}' +
   '.wch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:linear-gradient(150deg,#fbf6f1,#f7d4c7 60%,#e9b8a6)}' +
-  '.wch-idx{position:absolute;right:7%;top:5%;padding:.35em .7em;border-radius:999px;background:rgba(251,246,241,.82);font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .045);color:#3a2e2a;font-variant-numeric:tabular-nums}' +
+  '.wch-idx{position:absolute;right:7%;top:5%;padding:.35em .7em;border-radius:6px;background:rgba(251,246,241,.82);font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .045);color:#3a2e2a;font-variant-numeric:tabular-nums}' +
   '.wch-foot{position:absolute;left:var(--wch-g);right:var(--wch-g);bottom:clamp(18px,4cqh,44px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;text-align:center}' +
   '.wch-note{margin:0;font-size:13px;line-height:1.4;color:#8a7b72}' +
   // Outlined pill. Fills in on hover (mouse), on press (touch) and on keyboard focus.
-  '.wch-cta{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 10px 0 24px;border:1.5px solid #3a2e2a;border-radius:999px;background:transparent;color:#3a2e2a;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,color .25s,transform .25s cubic-bezier(.2,.7,.2,1)}' +
-  '.wch-cta i{display:grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%;font-style:normal;opacity:.7;transition:transform .25s}' +
+  '.wch-cta{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 10px 0 24px;border:1.5px solid #3a2e2a;border-radius:10px;background:transparent;color:#3a2e2a;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,color .25s,transform .25s cubic-bezier(.2,.7,.2,1)}' +
+  '.wch-cta i{display:grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:6px;font-style:normal;opacity:.7;transition:transform .25s}' +
   '@media (hover:hover){.wch-cta:hover{background:#3a2e2a;color:#fbf6f1;transform:translateY(-2px)}.wch-cta:hover i{transform:translateY(2px)}}' +
   '.wch-cta:active{background:#3a2e2a;color:#fbf6f1}' +
   '.wch-cta:focus-visible{outline:2px solid #c6a15b;outline-offset:3px;background:#3a2e2a;color:#fbf6f1}' +

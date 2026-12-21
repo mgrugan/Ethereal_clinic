@@ -22,7 +22,7 @@ export default function ReelOverlay({ beat, beatIndex, total, w = 1080, h = 1920
             style={{ textShadow: '0 4px 40px rgba(58,46,42,0.55)' }}
           />
           {last && (
-            <div className="mx-auto mt-10 inline-block rounded-full bg-cream/90 px-10 py-4 font-sans text-[30px] uppercase tracking-[0.25em] text-espresso">
+            <div className="mx-auto mt-10 inline-block rounded-[18px] bg-cream/90 px-10 py-4 font-sans text-[30px] uppercase tracking-[0.25em] text-espresso">
               etherealrejuvenation.com
             </div>
           )}

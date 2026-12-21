@@ -84,14 +84,14 @@ export default function ResultCard({ result, format, onRegenerate }) {
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-cream/70 backdrop-blur-[2px]">
-            <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 text-sm text-espresso shadow">
+            <div className="flex items-center gap-3 rounded-[10px] bg-white px-4 py-2 text-sm text-espresso shadow">
               <span className="h-2 w-2 animate-pulse rounded-full bg-gold" />
               {result.progress}
             </div>
           </div>
         )}
         {result.error && (
-          <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{result.error}</p>
+          <p className="mt-3 rounded-[10px] bg-red-50 px-4 py-3 text-sm text-red-700">{result.error}</p>
         )}
       </div>
 
@@ -209,7 +209,7 @@ function Reel({ result, size, beatRefs, display }) {
         <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
           <ReelOverlay beat={beats[beat]} beatIndex={beat} total={beats.length} />
         </div>
-        <span className="absolute bottom-3 right-3 rounded-full bg-espresso/70 px-3 py-1 text-[10px] uppercase tracking-wider text-cream">
+        <span className="absolute bottom-3 right-3 rounded-md bg-espresso/70 px-3 py-1 text-[10px] uppercase tracking-wider text-cream">
           {total}s{current?.type === 'image' ? ' · photo motion' : ''}
         </span>
       </div>
