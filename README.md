@@ -7,19 +7,14 @@ Built with React, Tailwind CSS and Vite, so existing React components can be dro
 ## How it keeps posts from looking AI-generated
 
 1. **The AI never writes text.** Image and video models only make the background photo or clip. Every word is layered on top by the app in the brand fonts, so there is no garbled lettering.
-2. **One type system, one palette.** Colors come from the logo (blush, muted gold, espresso, cream) and live in `src/index.css`. Headlines are Revista Black, everything else is Aromatica Regular (both by Latinotype). Change them once and every template follows.
+2. **One type system, one palette.** Colors come from the logo (blush, muted gold, espresso, cream) and live in `src/index.css`. Headlines are Quicksand, everything else is Lora (both free Google fonts). Change them once and every template follows.
 3. **Three post layouts only** (editorial, split, arch), plus fixed carousel and reel layouts. Variety without clutter.
 4. **Photo prompts ask for a real shoot**: 35mm film look, window light, unretouched skin texture, empty space for text, no text in frame (`src/brand/brand.js`). FLUX Ultra runs in "raw" mode, which is far less glossy.
 5. **Light film grain** over every photo takes off the plastic sheen.
 
 ## Brand fonts
 
-Revista Black and Aromatica are paid fonts, so their files are not in this repo. Buy a license that covers web use (for example from Fontspring, MyFonts or Fontshop), then add:
-
-- `public/fonts/Revista-Black.woff2`
-- `public/fonts/Aromatica-Regular.woff2`
-
-Until those files are there, the app uses close free stand-ins (Playfair Display Black and Montserrat) so everything still works.
+Headlines use Quicksand and everything else uses Lora. Both are free Google fonts, bundled with the app through Fontsource, so there is nothing to buy or upload.
 
 ## Setup
 
@@ -85,6 +80,14 @@ The total is stored in `USAGE_FILE` (default `data/usage.json`). On a host, put 
 | `src/index.css` | Color and font tokens |
 | `src/components/templates/` | Post, carousel slide and reel text layouts |
 | `server/index.js` | Keeps the API key off the browser and talks to fal.ai |
+
+## Keeping the API key safe
+
+- **The key never goes in the repo.** It lives only in `.env` on your own machine (which git ignores) and in your host's environment settings. `.env.example` is the template and stays blank.
+- **The key never reaches the browser.** Only `server/index.js` reads `FAL_KEY`. The build refuses to run if anything named `VITE_*` looks like a secret, because those values are copied into the public site.
+- **The GitHub Pages preview has no key at all.** It is a static build with no server, so there is nothing there to steal.
+- **Set `APP_PASSWORD` on the host.** Without it, anyone who finds the app's URL can generate on your account even without seeing the key. With it, every paid request needs the password, and 10 wrong guesses from one address locks that address out for 15 minutes.
+- **If the key is ever exposed,** revoke it in the fal.ai dashboard, create a new one, and update the host's environment setting.
 
 ## Deploying
 

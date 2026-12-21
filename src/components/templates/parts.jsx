@@ -22,11 +22,11 @@ export function Lockup({ tone = 'light', size = 'md' }) {
   )
 }
 
-// Headline in Revista Black. Paired with Aromatica in tracked capitals for
-// eyebrows and labels, the same "SIMPLE / POLISHED" pairing everywhere.
+// Headline in Quicksand SemiBold, paired with Lora for subheads, body text
+// and tracked capital labels. The same pairing everywhere.
 export function Headline({ text, className = '', style }) {
   return (
-    <h1 className={`font-display leading-[1.02] tracking-[-0.015em] ${className}`} style={style}>
+    <h1 className={`font-display leading-[1.05] tracking-[-0.01em] ${className}`} style={style}>
       {text}
     </h1>
   )

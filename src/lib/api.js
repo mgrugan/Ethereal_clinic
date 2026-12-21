@@ -1,7 +1,11 @@
-async function call(path, opts) {
-  const res = await fetch(path, opts)
+const PASS_KEY = 'ethereal-studio-password'
+export const getPassword = () => localStorage.getItem(PASS_KEY) || ''
+export const setPassword = (p) => (p ? localStorage.setItem(PASS_KEY, p) : localStorage.removeItem(PASS_KEY))
+
+async function call(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), 'x-app-password': getPassword() } })
   const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`)
+  if (!res.ok) throw Object.assign(new Error(body.error || `Request failed (${res.status})`), { status: res.status })
   return body
 }
 

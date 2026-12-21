@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { Readable } from 'node:stream'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { timingSafeEqual, createHash } from 'node:crypto'
 
 const PORT = process.env.PORT || 8787
 const KEY = process.env.FAL_KEY
@@ -66,8 +67,29 @@ const pendingVideos = new Map() // request id -> reserved cost, refunded if the 
 const app = express()
 app.use(express.json({ limit: '20mb' }))
 
+// ---------- Password ----------
+// With APP_PASSWORD set, every request that costs money (or shows spend)
+// needs the password, so someone who finds the URL cannot run up the bill.
+// Repeated wrong guesses from one address are locked out for 15 minutes.
+const PASSWORD = process.env.APP_PASSWORD || ''
+const digest = (v) => createHash('sha256').update(String(v)).digest()
+const failures = new Map() // ip -> { count, until }
+app.use('/api', (req, res, next) => {
+  if (!PASSWORD || req.path === '/health' || req.path === '/media') return next()
+  const ip = req.ip
+  const f = failures.get(ip)
+  if (f && f.until > Date.now()) return res.status(429).json({ error: 'Too many wrong passwords. Try again in 15 minutes.' })
+  if (timingSafeEqual(digest(req.get('x-app-password') || ''), digest(PASSWORD))) {
+    failures.delete(ip)
+    return next()
+  }
+  const count = (f?.count || 0) + 1
+  failures.set(ip, { count, until: count >= 10 ? Date.now() + 15 * 60_000 : 0 })
+  res.status(401).json({ error: 'Wrong password.', needsPassword: true })
+})
+
 app.get('/api/health', (_req, res) => {
-  res.json({ fal: Boolean(KEY), imageModel: IMAGE_MODEL, videoModel: VIDEO_MODEL, usage: usageInfo() })
+  res.json({ fal: Boolean(KEY), locked: Boolean(PASSWORD) })
 })
 
 app.get('/api/usage', (_req, res) => {

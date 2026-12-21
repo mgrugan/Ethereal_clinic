@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { CLIP_SECONDS, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, PHOTO_STYLE, SIZES } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption } from './content/ideas.js'
-import { generateImage, generateVideo, getHealth, getUsage } from './lib/api.js'
+import { generateImage, generateVideo, getHealth, getUsage, setPassword } from './lib/api.js'
 import ResultCard from './components/ResultCard.jsx'
-import { btn, label, panel } from './components/ui.js'
+import { btn, field, label, panel } from './components/ui.js'
 import Select from './components/Select.jsx'
+import FormatHero from './components/FormatHero.jsx'
 import { POST_VARIANTS } from './components/templates/PostTemplate.jsx'
 
 const FORMATS = [
-  { id: 'post', label: 'Post', hint: 'Single 4:5 image' },
-  { id: 'carousel', label: 'Carousel', hint: 'Swipeable slides' },
-  { id: 'video', label: 'Video', hint: '9:16 reel' },
+  { id: 'post', label: 'Post', hint: 'Single image', detail: '4:5 · 1080 × 1350' },
+  { id: 'carousel', label: 'Carousel', hint: 'Swipeable slides', detail: 'Seamless, up to 6 slides' },
+  { id: 'video', label: 'Video', hint: '9:16 reel', detail: '5 to 20 seconds' },
 ]
 
 function shuffle(list) {
@@ -33,14 +34,41 @@ export default function App() {
   const [batchFormat, setBatchFormat] = useState('post')
   const recent = useRef([])
 
+  const [pass, setPass] = useState('')
+  const [passError, setPassError] = useState('')
+
   useEffect(() => {
-    getHealth().then(setHealth)
+    getHealth().then((h) => {
+      setHealth(h)
+      if (h.fal) refreshUsage()
+    })
   }, [])
 
-  const live = Boolean(health?.fal)
+  // Connected and unlocked: the spend total only loads once the password
+  // (if one is set on the server) has been accepted.
+  const live = Boolean(health?.fal && health?.usage)
+  const locked = Boolean(health?.fal && !health?.usage)
+
+  async function unlock(e) {
+    e.preventDefault()
+    setPassword(pass)
+    try {
+      const u = await getUsage()
+      setHealth((h) => ({ ...h, usage: u }))
+      setPassError('')
+      setPass('')
+    } catch (err) {
+      setPassword('')
+      setPassError(err.message)
+    }
+  }
   const update = (key, patch) => setResults((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
-  const refreshUsage = () => getUsage().then((u) => setHealth((h) => ({ ...h, usage: u })), () => {})
+  const refreshUsage = () =>
+    getUsage().then(
+      (u) => setHealth((h) => ({ ...h, usage: u })),
+      (err) => err.status === 401 && setHealth((h) => ({ ...h, usage: null })),
+    )
 
   // What one click of Generate will cost, from the server's price list.
   const costs = health?.usage?.costs
@@ -119,7 +147,9 @@ export default function App() {
 
   const badge = !health
     ? null
-    : live
+    : locked
+      ? { long: 'Locked: enter the password below', short: 'Locked', tone: 'bg-amber-50 text-amber-800' }
+      : live
       ? {
           long: `Connected · $${health.usage.spent.toFixed(2)} of $${health.usage.budget} used this month`,
           short: `$${health.usage.spent.toFixed(2)} / $${health.usage.budget}`,
@@ -133,8 +163,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-espresso/10 bg-white/70 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
+      <FormatHero
+        formats={FORMATS}
+        value={format}
+        onChange={(f) => {
+          setFormat(f)
+          // let the card lift first, then bring the options into view
+          setTimeout(() => document.getElementById('options')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
+        }}
+        topLeft={
           <div className="flex min-w-0 items-center gap-3">
             <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11" />
             <div className="min-w-0 leading-tight">
@@ -142,100 +179,114 @@ export default function App() {
               <div className="hidden text-[11px] uppercase tracking-[0.3em] text-stone sm:block">Kirkland | Mercer Island</div>
             </div>
           </div>
-          {badge && (
+        }
+        topRight={
+          badge && (
             <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${badge.tone}`} title={badge.long}>
               <span className="sm:hidden">{badge.short}</span>
               <span className="hidden sm:inline">{badge.long}</span>
             </span>
-          )}
-        </div>
-      </header>
+          )
+        }
+      />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        <section className={`${panel} p-5 sm:p-8`}>
-          <h2 className="font-display text-3xl leading-tight sm:text-4xl">What are we posting today?</h2>
-          <p className="mt-2 text-sm text-stone sm:text-base">Pick a format and get a few on-brand options to choose from.</p>
-
-          <div className="mt-6 grid grid-cols-3 gap-3">
-            {FORMATS.map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setFormat(f.id)}
-                aria-pressed={format === f.id}
-                className={`rounded-2xl border px-3 py-4 text-center transition sm:px-5 sm:text-left ${
-                  format === f.id ? 'border-espresso bg-espresso text-cream' : 'border-espresso/15 hover:border-espresso/40'
-                }`}
-              >
-                <div className="font-display text-xl sm:text-2xl">{f.label}</div>
-                <div className={`mt-1 hidden text-sm sm:block ${format === f.id ? 'text-cream/70' : 'text-stone'}`}>{f.hint}</div>
+      <main className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
+        <section id="options" className={`${panel} scroll-mt-6 p-5 sm:p-8`}>
+          {locked ? (
+            <form onSubmit={unlock} className="max-w-md">
+              <h2 className="font-display text-3xl leading-tight sm:text-4xl">Enter password</h2>
+              <p className="mt-2 text-sm text-stone sm:text-base">This keeps anyone else from using the generators on your account.</p>
+              <label className="mt-6 block">
+                <span className={label}>Password</span>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
+                  className={field}
+                  required
+                />
+              </label>
+              {passError && <p className="mt-3 text-sm text-red-700">{passError}</p>}
+              <button type="submit" className={`${btn.primary} mt-4 w-full sm:w-auto`}>
+                Unlock
               </button>
-            ))}
-          </div>
+            </form>
+          ) : (
+            <>
+            <h2 className="font-display text-3xl leading-tight sm:text-4xl">
+              {FORMATS.find((f) => f.id === format).label} options
+            </h2>
+            <p className="mt-2 text-sm text-stone sm:text-base">
+              Choose a focus and how many options you want. Change the post type with the cards above.
+            </p>
 
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
-            <div className="grid grid-cols-[1fr_auto] gap-3 sm:flex sm:gap-6">
-              <label className="min-w-0 sm:w-56">
-                <span className={label}>Focus</span>
-                <Select value={service} onChange={(e) => setService(e.target.value)}>
-                  <option value="all">Surprise me</option>
-                  {SERVICES.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </Select>
-              </label>
-              <label className="w-24">
-                <span className={label}>Options</span>
-                <Select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-                  {[1, 2, 3, 4].map((n) => (
-                    <option key={n}>{n}</option>
-                  ))}
-                </Select>
-              </label>
-            </div>
-            {format === 'video' && (
-              <div className="grid gap-3 sm:flex sm:items-end sm:gap-6">
-                <label className="block sm:w-80">
-                  <span className={`${label} flex justify-between`}>
-                    <span>Reel length</span>
-                    <span className="text-espresso">{seconds} seconds</span>
-                  </span>
-                  <input
-                    type="range"
-                    min={CLIP_SECONDS}
-                    max={MAX_REEL_SECONDS}
-                    step={CLIP_SECONDS}
-                    value={seconds}
-                    onChange={(e) => setSeconds(Number(e.target.value))}
-                    className="h-11 w-full accent-gold"
-                  />
-                  <span className="flex justify-between text-xs text-stone">
-                    {Array.from({ length: MAX_REEL_SECONDS / CLIP_SECONDS }, (_, i) => (
-                      <span key={i}>{(i + 1) * CLIP_SECONDS}s</span>
+            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
+              <div className="grid grid-cols-[1fr_auto] gap-3 sm:flex sm:gap-6">
+                <label className="min-w-0 sm:w-56">
+                  <span className={label}>Focus</span>
+                  <Select value={service} onChange={(e) => setService(e.target.value)}>
+                    <option value="all">Surprise me</option>
+                    {SERVICES.map((s) => (
+                      <option key={s}>{s}</option>
                     ))}
-                  </span>
+                  </Select>
                 </label>
-                <label className="flex min-h-11 items-center gap-3 text-sm">
-                  <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-4 w-4 accent-gold" />
-                  <span>
-                    AI motion video <span className="text-stone">(off = cheaper photo-zoom reel)</span>
-                  </span>
+                <label className="w-24">
+                  <span className={label}>Options</span>
+                  <Select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+                    {[1, 2, 3, 4].map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </Select>
                 </label>
               </div>
-            )}
-          </div>
+              {format === 'video' && (
+                <div className="grid gap-3 sm:flex sm:items-end sm:gap-6">
+                  <label className="block sm:w-80">
+                    <span className={`${label} flex justify-between`}>
+                      <span>Reel length</span>
+                      <span className="text-espresso">{seconds} seconds</span>
+                    </span>
+                    <input
+                      type="range"
+                      min={CLIP_SECONDS}
+                      max={MAX_REEL_SECONDS}
+                      step={CLIP_SECONDS}
+                      value={seconds}
+                      onChange={(e) => setSeconds(Number(e.target.value))}
+                      className="h-11 w-full accent-gold"
+                    />
+                    <span className="flex justify-between text-xs text-stone">
+                      {Array.from({ length: MAX_REEL_SECONDS / CLIP_SECONDS }, (_, i) => (
+                        <span key={i}>{(i + 1) * CLIP_SECONDS}s</span>
+                      ))}
+                    </span>
+                  </label>
+                  <label className="flex min-h-11 items-center gap-3 text-sm">
+                    <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-4 w-4 accent-gold" />
+                    <span>
+                      AI motion video <span className="text-stone">(off = cheaper photo-zoom reel)</span>
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
 
-          <div className="mt-6 flex flex-col gap-4 border-t border-espresso/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className={`text-sm ${overBudget ? 'text-red-700' : 'text-stone'}`}>
-              {!live
-                ? 'Preview mode: nothing is charged.'
-                : overBudget
-                  ? `This would cost about $${estimate.toFixed(2)}, but only $${left.toFixed(2)} of this month's $${health.usage.budget} is left. Try fewer options or a shorter reel.`
-                  : `Estimated cost: $${estimate.toFixed(2)}. $${left.toFixed(2)} of $${health.usage.budget} left this month.`}
-            </p>
-            <button onClick={generate} disabled={overBudget} className={`${btn.accent} w-full shrink-0 sm:w-auto`}>
-              Generate
-            </button>
-          </div>
+            <div className="mt-6 flex flex-col gap-4 border-t border-espresso/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className={`text-sm ${overBudget ? 'text-red-700' : 'text-stone'}`}>
+                {!live
+                  ? 'Preview mode: nothing is charged.'
+                  : overBudget
+                    ? `This would cost about $${estimate.toFixed(2)}, but only $${left.toFixed(2)} of this month's $${health.usage.budget} is left. Try fewer options or a shorter reel.`
+                    : `Estimated cost: $${estimate.toFixed(2)}. $${left.toFixed(2)} of $${health.usage.budget} left this month.`}
+              </p>
+              <button onClick={generate} disabled={overBudget} className={`${btn.accent} w-full shrink-0 sm:w-auto`}>
+                Generate
+              </button>
+            </div>
+            </>
+          )}
         </section>
 
         {results.length > 0 && (
