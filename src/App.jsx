@@ -3,7 +3,8 @@ import { CLIP_SECONDS, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYL
 import { IDEAS, SERVICES, buildCaption } from './content/ideas.js'
 import { generateImage, generateVideo, getHealth, getUsage } from './lib/api.js'
 import ResultCard from './components/ResultCard.jsx'
-import { btn, field, label, panel } from './components/ui.js'
+import { btn, label, panel } from './components/ui.js'
+import Select from './components/Select.jsx'
 import { POST_VARIANTS } from './components/templates/PostTemplate.jsx'
 
 const FORMATS = [
@@ -175,20 +176,20 @@ export default function App() {
             <div className="grid grid-cols-[1fr_auto] gap-3 sm:flex sm:gap-6">
               <label className="min-w-0 sm:w-56">
                 <span className={label}>Focus</span>
-                <select value={service} onChange={(e) => setService(e.target.value)} className={field}>
+                <Select value={service} onChange={(e) => setService(e.target.value)}>
                   <option value="all">Surprise me</option>
                   {SERVICES.map((s) => (
                     <option key={s}>{s}</option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label className="w-24">
                 <span className={label}>Options</span>
-                <select value={count} onChange={(e) => setCount(Number(e.target.value))} className={field}>
+                <Select value={count} onChange={(e) => setCount(Number(e.target.value))}>
                   {[1, 2, 3, 4].map((n) => (
                     <option key={n}>{n}</option>
                   ))}
-                </select>
+                </Select>
               </label>
             </div>
             {format === 'video' && (
