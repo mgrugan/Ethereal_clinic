@@ -84,8 +84,8 @@ export default function CarouselStrip({ idea, photo, headline, w = 1080, h = 135
               <div className="absolute bottom-[96px] left-[84px] right-[84px]">
                 <Eyebrow className="text-blush">Swipe</Eyebrow>
                 <Rule className="mt-7" />
-                <Headline text={headline || idea.headline} className="mt-8 text-[118px] text-cream" />
-                <p className="mt-7 max-w-[820px] font-sans text-[36px] font-light text-cream/90">{idea.hook}</p>
+                <Headline text={headline || idea.headline} className="mt-8 text-[100px] text-cream" />
+                <p className="mt-7 max-w-[820px] font-sans text-[32px] text-cream/90">{idea.hook}</p>
               </div>
             </>
           )}
@@ -96,13 +96,13 @@ export default function CarouselStrip({ idea, photo, headline, w = 1080, h = 135
               style={{ paddingLeft: i === 1 ? PHOTO_BLEED + 80 : PAD, paddingRight: PAD }}
             >
               <div className="flex items-baseline justify-between gap-6">
-                <div className="font-display text-[150px] italic leading-none text-gold">{String(slide.n).padStart(2, '0')}</div>
+                <div className="font-display text-[130px] leading-none text-gold">{String(slide.n).padStart(2, '0')}</div>
                 <Eyebrow className="text-right text-stone">{idea.service}</Eyebrow>
               </div>
               <div className="my-auto">
-                <Headline text={slide.title} className={`${i === 1 ? 'text-[92px]' : 'text-[110px]'} text-espresso`} />
+                <Headline text={slide.title} className={`${i === 1 ? 'text-[78px]' : 'text-[92px]'} text-espresso`} />
                 <Rule className="mt-10" />
-                <p className={`mt-10 font-sans font-light leading-[1.4] text-espresso/85 ${i === 1 ? 'text-[38px]' : 'text-[44px]'}`}>
+                <p className={`mt-10 font-sans leading-[1.45] text-espresso/85 ${i === 1 ? 'text-[34px]' : 'text-[40px]'}`}>
                   {slide.body}
                 </p>
               </div>
@@ -119,7 +119,7 @@ export default function CarouselStrip({ idea, photo, headline, w = 1080, h = 135
             <div className="flex h-full flex-col items-center justify-center px-[100px] text-center">
               <Lockup tone="dark" size="lg" />
               <Rule className="mt-16" />
-              <Headline text="Book your consultation" className="mt-12 text-[96px] text-espresso" />
+              <Headline text="Book your consultation" className="mt-12 text-[84px] text-espresso" />
               <div className="mt-14 grid grid-cols-2 gap-16 font-sans text-espresso">
                 <div>
                   <Eyebrow className="text-[20px] text-stone">Kirkland</Eyebrow>

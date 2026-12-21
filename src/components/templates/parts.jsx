@@ -4,14 +4,14 @@
 export function Lockup({ tone = 'light', size = 'md' }) {
   const text = tone === 'light' ? 'text-cream' : 'text-espresso'
   const sub = tone === 'light' ? 'text-cream/80' : 'text-stone'
-  const s = size === 'lg' ? { logo: 120, name: 46, loc: 18 } : { logo: 76, name: 30, loc: 13 }
+  const s = size === 'lg' ? { logo: 120, name: 40, loc: 18 } : { logo: 76, name: 27, loc: 13 }
   return (
     <div className="flex items-center gap-5">
       <div className="overflow-hidden rounded-full shrink-0" style={{ width: s.logo, height: s.logo }}>
         <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="" className="h-full w-full scale-[1.12] object-cover" />
       </div>
       <div className="leading-none">
-        <div className={`font-display font-medium ${text}`} style={{ fontSize: s.name }}>
+        <div className={`font-display ${text}`} style={{ fontSize: s.name }}>
           Ethereal Rejuvenation Clinic
         </div>
         <div className={`mt-2 font-sans uppercase tracking-[0.35em] ${sub}`} style={{ fontSize: s.loc }}>
@@ -22,14 +22,12 @@ export function Lockup({ tone = 'light', size = 'md' }) {
   )
 }
 
-// Headline with the last word set in italic: the one typographic flourish
-// we allow, used the same way everywhere.
+// Headline in Revista Black. Paired with Aromatica in tracked capitals for
+// eyebrows and labels, the same "SIMPLE / POLISHED" pairing everywhere.
 export function Headline({ text, className = '', style }) {
-  const words = text.trim().split(' ')
-  const last = words.pop()
   return (
-    <h1 className={`font-display font-normal leading-[0.98] tracking-[-0.01em] ${className}`} style={style}>
-      {words.join(' ')} <em className="italic">{last}</em>
+    <h1 className={`font-display leading-[1.02] tracking-[-0.015em] ${className}`} style={style}>
+      {text}
     </h1>
   )
 }

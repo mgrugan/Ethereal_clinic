@@ -10,8 +10,15 @@
   --color-cream: #fbf6f1;
   --color-stone: #8a7b72;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Jost", system-ui, sans-serif;
+  /* Revista Black + Aromatica, with free stand-ins until the licensed
+     files are added (see src/brand-fonts.css) */
+  --font-display: "Revista", "Playfair Display", Georgia, serif;
+  --font-sans: "Aromatica", "Montserrat", system-ui, sans-serif;
+}
+
+/* The display face only comes in Black, so it is always used at 900. */
+.font-display {
+  font-weight: 900;
 }
 
 body {

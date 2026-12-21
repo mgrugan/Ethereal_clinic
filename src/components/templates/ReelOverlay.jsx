@@ -18,7 +18,7 @@ export default function ReelOverlay({ beat, beatIndex, total, w = 1080, h = 1920
         <div className="absolute inset-x-[80px] bottom-[560px] text-center">
           <Headline
             text={beat}
-            className="text-[104px] text-cream"
+            className="text-[92px] text-cream"
             style={{ textShadow: '0 4px 40px rgba(58,46,42,0.55)' }}
           />
           {last && (

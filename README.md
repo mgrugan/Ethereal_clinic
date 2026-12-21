@@ -7,10 +7,19 @@ Built with React, Tailwind CSS and Vite, so existing React components can be dro
 ## How it keeps posts from looking AI-generated
 
 1. **The AI never writes text.** Image and video models only make the background photo or clip. Every word is layered on top by the app in the brand fonts, so there is no garbled lettering.
-2. **One type system, one palette.** Colors come from the logo (blush, muted gold, espresso, cream) and live in `src/index.css`. Headlines are Cormorant Garamond, body text is Jost. Change them once and every template follows.
+2. **One type system, one palette.** Colors come from the logo (blush, muted gold, espresso, cream) and live in `src/index.css`. Headlines are Revista Black, everything else is Aromatica Regular (both by Latinotype). Change them once and every template follows.
 3. **Three post layouts only** (editorial, split, arch), plus fixed carousel and reel layouts. Variety without clutter.
 4. **Photo prompts ask for a real shoot**: 35mm film look, window light, unretouched skin texture, empty space for text, no text in frame (`src/brand/brand.js`). FLUX Ultra runs in "raw" mode, which is far less glossy.
 5. **Light film grain** over every photo takes off the plastic sheen.
+
+## Brand fonts
+
+Revista Black and Aromatica are paid fonts, so their files are not in this repo. Buy a license that covers web use (for example from Fontspring, MyFonts or Fontshop), then add:
+
+- `public/fonts/Revista-Black.woff2`
+- `public/fonts/Aromatica-Regular.woff2`
+
+Until those files are there, the app uses close free stand-ins (Playfair Display Black and Montserrat) so everything still works.
 
 ## Setup
 

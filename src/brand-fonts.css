@@ -1,0 +1,21 @@
+/* Brand fonts: Revista Black (headlines) + Aromatica Regular (everything else),
+   both by Latinotype. They are paid fonts, so the files are not in this repo.
+   Buy a license that covers web use, then put the files here:
+     public/fonts/Revista-Black.woff2
+     public/fonts/Aromatica-Regular.woff2
+   Until then, the free stand-ins in index.css (Playfair Display Black and
+   Montserrat) are used automatically. */
+
+@font-face {
+  font-family: "Revista";
+  font-weight: 100 900;
+  font-display: swap;
+  src: local("Revista Black"), local("Revista-Black"), url("/fonts/Revista-Black.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Aromatica";
+  font-weight: 100 900;
+  font-display: swap;
+  src: local("Aromatica Regular"), local("Aromatica-Regular"), url("/fonts/Aromatica-Regular.woff2") format("woff2");
+}

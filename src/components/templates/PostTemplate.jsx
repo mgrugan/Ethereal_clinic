@@ -12,8 +12,8 @@ export default function PostTemplate({ variant = 'editorial', photo, eyebrow, he
         <div className="flex flex-1 flex-col justify-between px-[84px] pb-[70px] pt-[64px]">
           <div>
             <Eyebrow className="text-gold">{eyebrow}</Eyebrow>
-            <Headline text={headline} className="mt-6 text-[104px] text-espresso" />
-            <p className="mt-6 font-sans text-[34px] font-light text-stone">{sub}</p>
+            <Headline text={headline} className="mt-6 text-[88px] text-espresso" />
+            <p className="mt-6 font-sans text-[30px] text-stone">{sub}</p>
           </div>
           <Lockup tone="dark" />
         </div>
@@ -26,8 +26,8 @@ export default function PostTemplate({ variant = 'editorial', photo, eyebrow, he
       <div className="relative flex flex-col items-center bg-blush/60 px-[90px] pt-[80px]" style={{ width: w, height: h }}>
         <Photo src={photo} className="h-[760px] w-[640px] rounded-t-full ring-[3px] ring-gold/70 ring-offset-[14px] ring-offset-transparent" />
         <div className="mt-[52px] text-center">
-          <Headline text={headline} className="text-[92px] text-espresso" />
-          <p className="mt-5 font-sans text-[30px] font-light uppercase tracking-[0.2em] text-espresso/70">{sub}</p>
+          <Headline text={headline} className="text-[78px] text-espresso" />
+          <p className="mt-5 font-sans text-[26px] uppercase tracking-[0.2em] text-espresso/70">{sub}</p>
         </div>
         <div className="absolute bottom-[56px]">
           <Lockup tone="dark" />
@@ -47,8 +47,8 @@ export default function PostTemplate({ variant = 'editorial', photo, eyebrow, he
       <div className="absolute bottom-[96px] left-[84px] right-[84px]">
         <Eyebrow className="text-blush">{eyebrow}</Eyebrow>
         <Rule className="mt-7" />
-        <Headline text={headline} className="mt-8 text-[118px] text-cream" />
-        <p className="mt-7 max-w-[820px] font-sans text-[36px] font-light text-cream/90">{sub}</p>
+        <Headline text={headline} className="mt-8 text-[100px] text-cream" />
+        <p className="mt-7 max-w-[820px] font-sans text-[32px] text-cream/90">{sub}</p>
       </div>
     </div>
   )
