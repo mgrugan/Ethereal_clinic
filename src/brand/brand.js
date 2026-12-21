@@ -48,3 +48,14 @@ export const EXTRA_SHOTS = [
   'detail of hands and textures',
 ]
 export const EXTRA_MOTIONS = ['slow gentle push in', 'slow sideways drift', 'subtle slow pull back']
+
+// Every photo prompt ends with PHOTO_STYLE, so a photo always keeps the
+// realistic film look and never has text in it, whatever the subject is.
+export const BRIEF_MAX = 300
+export function photoPrompt(subject, shot = '') {
+  return `${subject}${shot ? `, ${shot}` : ''}, ${PHOTO_STYLE}`
+}
+// Her own description, tidied: one line, length capped.
+export function cleanBrief(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim().slice(0, BRIEF_MAX)
+}

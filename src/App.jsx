@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { CLIP_SECONDS, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, PHOTO_STYLE, SIZES } from './brand/brand.js'
+import { BRIEF_MAX, CLIP_SECONDS, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, photoPrompt } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption } from './content/ideas.js'
 import { generateImage, generateVideo, getHealth, getUsage, setPassword } from './lib/api.js'
 import ResultCard from './components/ResultCard.jsx'
-import { btn, field, label, panel } from './components/ui.js'
+import { btn, field, label, panel, textField } from './components/ui.js'
 import Select from './components/Select.jsx'
 import FormatHero from './components/FormatHero.jsx'
 import { POST_VARIANTS } from './components/templates/PostTemplate.jsx'
@@ -14,6 +14,16 @@ const FORMATS = [
   { id: 'carousel', label: 'Carousel', hint: 'Swipeable', detail: 'up to 6 slides', image: card('carousel') },
   { id: 'video', label: 'Video', hint: 'Reel', detail: '5 to 20 s', image: card('video') },
 ]
+
+// Ideas whose words overlap her description come first, so the headline
+// and caption match what she asked for. Ties keep their shuffled order.
+function byBrief(ideas, brief) {
+  const words = new Set(brief.toLowerCase().match(/[a-z]{4,}/g) || [])
+  if (!words.size) return ideas
+  const score = (i) =>
+    ([i.service, i.hook, i.headline, i.sub, i.scene, ...i.tags].join(' ').toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => words.has(w)).length
+  return ideas.map((i) => [i, score(i)]).sort((a, b) => b[1] - a[1]).map(([i]) => i)
+}
 
 function shuffle(list) {
   const a = [...list]
@@ -33,6 +43,7 @@ export default function App() {
   const [count, setCount] = useState(3)
   const [aiVideo, setAiVideo] = useState(true)
   const [seconds, setSeconds] = useState(10)
+  const [brief, setBrief] = useState('')
   const [results, setResults] = useState([])
   const [batchFormat, setBatchFormat] = useState('post')
   const recent = useRef([])
@@ -94,8 +105,11 @@ export default function App() {
       let made = 0
       const photos = await Promise.all(
         Array.from({ length: n }, async (_, i) => {
-          const shot = i ? `, ${EXTRA_SHOTS[(i - 1) % EXTRA_SHOTS.length]}` : ''
-          const img = await generateImage(`${r.idea.scene}${shot}, ${PHOTO_STYLE}`, SIZES[fmt].photoAspect || SIZES[fmt].aspect)
+          // Her description (if any) is the subject; otherwise the idea's own scene.
+          // Option 2, 3... of the same description get a different framing.
+          const nth = i + (r.brief ? r.n : 0)
+          const shot = nth ? EXTRA_SHOTS[(nth - 1) % EXTRA_SHOTS.length] : ''
+          const img = await generateImage(photoPrompt(r.brief || r.idea.scene, shot), SIZES[fmt].photoAspect || SIZES[fmt].aspect)
           if (n > 1) progress(`Creating photos (${++made} of ${n})…`)
           return img
         }),
@@ -127,12 +141,15 @@ export default function App() {
     if (overBudget) return
     const pool = IDEAS.filter((i) => service === 'all' || i.service === service)
     const fresh = pool.filter((i) => !recent.current.includes(i.id))
-    const picks = [...shuffle(fresh), ...shuffle(pool.filter((i) => !fresh.includes(i)))].slice(0, count)
+    const want = cleanBrief(brief)
+    const picks = byBrief([...shuffle(fresh), ...shuffle(pool.filter((i) => !fresh.includes(i)))], want).slice(0, count)
     recent.current = [...picks.map((p) => p.id), ...recent.current].slice(0, 12)
 
     const batch = picks.map((idea, n) => ({
       key: `${idea.id}-${Date.now()}-${n}`,
       idea,
+      brief: want,
+      n,
       variant: POST_VARIANTS[n % POST_VARIANTS.length],
       caption: buildCaption(idea),
       status: live ? 'working' : 'ready',
@@ -242,6 +259,23 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            <label className="mt-6 block">
+              <span className={`${label} flex justify-between`}>
+                <span>Describe it (optional)</span>
+                <span>{brief.length} / {BRIEF_MAX}</span>
+              </span>
+              <textarea
+                value={brief}
+                onChange={(e) => setBrief(e.target.value.slice(0, BRIEF_MAX))}
+                rows={3}
+                placeholder="e.g. a woman in her 40s by a window after a facial, glowing skin, soft winter light"
+                className={`${textField} w-full resize-y text-sm sm:text-base`}
+              />
+              <span className="mt-1.5 block text-xs text-stone">
+                Describe the photo you'd like. Leave it blank and we'll pick. Photos always keep the natural film look, and the text is added on top in your fonts.
+              </span>
+            </label>
 
             <div className="mt-6 flex flex-col gap-4 border-t border-espresso/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className={`text-sm ${overBudget ? 'text-red-700' : 'text-stone'}`}>
