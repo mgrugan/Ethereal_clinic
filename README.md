@@ -89,8 +89,16 @@ The total is stored in `USAGE_FILE` (default `data/usage.json`). On a host, put 
 - **Set `APP_PASSWORD` on the host.** Without it, anyone who finds the app's URL can generate on your account even without seeing the key. With it, every paid request needs the password, and 10 wrong guesses from one address locks that address out for 15 minutes.
 - **If the key is ever exposed,** revoke it in the fal.ai dashboard, create a new one, and update the host's environment setting.
 
-## Deploying
+## Deploying on Render
 
-`npm run build` then `npm start` serves the app and API together on one port. Any Node host works (Render, Railway, Fly.io). Set `FAL_KEY` in the host's environment settings, never in the code.
+`render.yaml` sets up everything except the two secrets.
+
+1. In Render: **New > Blueprint**, connect GitHub, pick this repo.
+2. When asked, enter `FAL_KEY` (your fal.ai key) and `APP_PASSWORD` (the password she will type).
+3. Create. Render builds with `npm ci && npm run build`, starts with `npm start`, and mounts a 1 GB disk at `/var/data` for the monthly spend total.
+
+Cost on Render: the cheapest paid instance ($7/month) plus the disk ($0.25 per GB per month). The free instance can't keep a disk, so the $50 cap would reset whenever it restarts.
+
+Do not set `NODE_ENV` in Render's settings: the build needs the dev tools, and `npm start` sets production mode itself.
 
 Videos are exported in the browser. Chrome gives MP4; some other browsers give WebM.

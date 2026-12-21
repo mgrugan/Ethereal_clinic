@@ -65,6 +65,9 @@ function overBudget(res) {
 const pendingVideos = new Map() // request id -> reserved cost, refunded if the job fails
 
 const app = express()
+// Render (and most hosts) put the app behind a proxy. Trust the first hop so
+// req.ip is the visitor's address, not the proxy's, for the password lockout.
+app.set('trust proxy', 1)
 app.use(express.json({ limit: '20mb' }))
 
 // ---------- Password ----------
