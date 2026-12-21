@@ -6,6 +6,7 @@ import ResultCard from './components/ResultCard.jsx'
 import { btn, field, label, panel, textField } from './components/ui.js'
 import Select from './components/Select.jsx'
 import FormatHero from './components/FormatHero.jsx'
+import ShinyButton from './components/ShinyButton.jsx'
 import { POST_VARIANTS } from './components/templates/PostTemplate.jsx'
 
 const card = (name) => `${import.meta.env.BASE_URL}cards/${name}.webp`
@@ -287,9 +288,7 @@ export default function App() {
                     ? `This would cost about $${estimate.toFixed(2)}, but only $${left.toFixed(2)} of this month's $${health.usage.budget} is left. Try fewer options or a shorter reel.`
                     : `Estimated cost: $${estimate.toFixed(2)}. $${left.toFixed(2)} of $${health.usage.budget} left this month.`}
               </p>
-              <button onClick={generate} disabled={overBudget} className={`${btn.accent} w-full shrink-0 sm:w-auto`}>
-                Generate
-              </button>
+              <ShinyButton label="Generate" onClick={generate} disabled={overBudget} className="w-full shrink-0 sm:w-auto" />
             </div>
             </>
           )}
