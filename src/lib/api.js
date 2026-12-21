@@ -13,6 +13,7 @@ export const getHealth = () =>
   import.meta.env.VITE_STATIC
     ? Promise.resolve({ fal: false, static: true })
     : call('/api/health').catch(() => ({ fal: false, offline: true }))
+export const getUsage = () => call('/api/usage')
 export const generateImage = (prompt, aspect) => post('/api/image', { prompt, aspect })
 
 export async function generateVideo(prompt, imageUrl, onStatus) {

@@ -33,27 +33,25 @@ const loadImage = (src) =>
     img.src = src
   })
 
-// Burn the text beats into the reel: draw each frame of the background to a
-// canvas, draw the matching text overlay PNG on top, and record the canvas.
-// The background is the AI video clip if there is one, otherwise the photo
-// with a slow zoom (a cheap "photo motion" reel), otherwise the brand gradient.
-// Runs in real time, so a 5 second clip takes about 5 seconds.
-export async function composeReel({ videoSrc, imageSrc, overlays, w = 1080, h = 1920, seconds = 6 }) {
-  let video = null
-  let still = null
-  if (videoSrc) {
-    video = document.createElement('video')
-    video.src = videoSrc
-    video.muted = true
-    video.playsInline = true
-    video.crossOrigin = 'anonymous'
-    await new Promise((r, j) => {
-      video.onloadeddata = r
-      video.onerror = () => j(new Error('Could not load the video'))
-    })
-  } else if (imageSrc) {
-    still = await loadImage(imageSrc)
-  }
+const loadVideo = (src) =>
+  new Promise((resolve, reject) => {
+    const v = document.createElement('video')
+    v.src = src
+    v.muted = true
+    v.playsInline = true
+    v.crossOrigin = 'anonymous'
+    v.preload = 'auto'
+    v.onloadeddata = () => resolve(v)
+    v.onerror = () => reject(new Error('Could not load a video clip'))
+  })
+
+// Burn the text beats into the reel and record it.
+// `segments` are 5 second pieces in order: AI clips ({type:'video'}) or
+// photos ({type:'image'}, shown with a slow zoom). With no segments the
+// brand gradient is used. Text beats are spread evenly over `seconds`.
+// Runs in real time, so a 20 second reel takes about 20 seconds.
+export async function composeReel({ segments = [], seconds = 5, overlays, w = 1080, h = 1920, clip = 5 }) {
+  const media = await Promise.all(segments.map((s) => (s.type === 'video' ? loadVideo(s.src) : loadImage(s.src))))
   const layers = await Promise.all(overlays.map(loadImage))
 
   const canvas = document.createElement('canvas')
@@ -84,36 +82,43 @@ export async function composeReel({ videoSrc, imageSrc, overlays, w = 1080, h = 
     ctx.fillRect(0, 0, w, h)
   }
 
+  let started = -1
   const start = performance.now()
-  const duration = () => (video ? video.duration || 5 : seconds)
-  const elapsed = () => (video ? video.currentTime : (performance.now() - start) / 1000)
   let finished = false
 
   const draw = () => {
-    const t = Math.min(1, elapsed() / duration())
-    if (video) coverDraw(video, video.videoWidth, video.videoHeight)
-    else if (still) coverDraw(still, still.naturalWidth, still.naturalHeight, 1 + 0.08 * t)
-    else gradient()
+    const elapsed = (performance.now() - start) / 1000
+    const t = Math.min(1, elapsed / seconds)
+    if (media.length) {
+      const i = Math.min(media.length - 1, Math.floor(elapsed / clip))
+      const m = media[i]
+      if (m instanceof HTMLVideoElement) {
+        if (started !== i) {
+          started = i
+          m.currentTime = 0
+          m.play()
+        }
+        coverDraw(m, m.videoWidth, m.videoHeight)
+      } else {
+        coverDraw(m, m.naturalWidth, m.naturalHeight, 1 + 0.08 * ((elapsed % clip) / clip))
+      }
+    } else {
+      gradient()
+    }
     const pos = t * layers.length
-    const i = Math.min(layers.length - 1, Math.floor(pos))
-    ctx.globalAlpha = Math.min(1, (pos - i) * 6) // quick fade in per beat
-    ctx.drawImage(layers[i], 0, 0, w, h)
+    const b = Math.min(layers.length - 1, Math.floor(pos))
+    ctx.globalAlpha = Math.min(1, (pos - b) * 6 * (seconds / 5)) // quick fade in per beat
+    ctx.drawImage(layers[b], 0, 0, w, h)
     ctx.globalAlpha = 1
-    if (!video && t >= 1 && !finished) {
+    if (elapsed >= seconds && !finished) {
       finished = true
       recorder.stop()
+      media.forEach((m) => m.pause?.())
     }
     if (!finished) requestAnimationFrame(draw)
   }
 
   recorder.start()
-  if (video) {
-    video.onended = () => {
-      finished = true
-      setTimeout(() => recorder.stop(), 100)
-    }
-    await video.play()
-  }
   draw()
   await done
   const ext = mime.includes('mp4') ? 'mp4' : 'webm'

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SIZES } from '../brand/brand.js'
+import { CLIP_SECONDS, SIZES } from '../brand/brand.js'
 import { PILLARS } from '../content/ideas.js'
 import { composeReel, downloadUrl, downloadZip, nodeToPng } from '../lib/exporters.js'
 import Frame from './Frame.jsx'
@@ -7,13 +7,6 @@ import { btn, textField } from './ui.js'
 import PostTemplate from './templates/PostTemplate.jsx'
 import ReelOverlay from './templates/ReelOverlay.jsx'
 import SlideTemplate, { carouselSlides } from './templates/SlideTemplate.jsx'
-
-const STATUS_TEXT = {
-  photo: 'Creating photo…',
-  IN_QUEUE: 'Video queued…',
-  IN_PROGRESS: 'Animating video (1 to 3 min)…',
-  video: 'Starting video…',
-}
 
 export default function ResultCard({ result, format, onRegenerate }) {
   const { idea } = result
@@ -24,7 +17,7 @@ export default function ResultCard({ result, format, onRegenerate }) {
   const [copied, setCopied] = useState(false)
   const size = SIZES[format]
   const slug = `ethereal-${idea.id}`
-  const loading = Boolean(STATUS_TEXT[result.status])
+  const loading = result.status === 'working'
 
   // Previews size themselves to the card, so they fit any screen width.
   const boxRef = useRef(null)
@@ -53,7 +46,7 @@ export default function ResultCard({ result, format, onRegenerate }) {
       } else {
         const overlays = []
         for (const node of beatRefs.current) overlays.push(await nodeToPng(node, size.w, size.h))
-        const { url, ext } = await composeReel({ videoSrc: result.video, imageSrc: result.photo, overlays })
+        const { url, ext } = await composeReel({ segments: reelSegments(result), seconds: result.seconds, overlays })
         downloadUrl(url, `${slug}.${ext}`)
       }
     } catch (e) {
@@ -91,7 +84,7 @@ export default function ResultCard({ result, format, onRegenerate }) {
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-cream/70 backdrop-blur-[2px]">
             <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 text-sm text-espresso shadow">
               <span className="h-2 w-2 animate-pulse rounded-full bg-gold" />
-              {STATUS_TEXT[result.status]}
+              {result.progress}
             </div>
           </div>
         )}
@@ -126,7 +119,7 @@ export default function ResultCard({ result, format, onRegenerate }) {
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <button onClick={download} disabled={busy || loading} className={`${btn.primary} col-span-2`}>
-          {busy ? (format === 'video' ? 'Rendering…' : 'Preparing…') : format === 'carousel' ? 'Download slides' : 'Download'}
+          {busy ? (format === 'video' ? `Rendering (${result.seconds}s)…` : 'Preparing…') : format === 'carousel' ? 'Download slides' : 'Download'}
         </button>
         <button onClick={copy} className={`${btn.secondary} ${onRegenerate ? '' : 'col-span-2'}`}>
           {copied ? 'Copied' : 'Copy caption'}
@@ -161,43 +154,49 @@ function Carousel({ idea, photo, headline, size, refs, display }) {
   )
 }
 
+// The reel's background pieces in order: AI clips if made, otherwise the
+// photos (shown with a slow zoom), otherwise nothing (brand gradient).
+function reelSegments(result) {
+  if (result.clips?.length) return result.clips.map((src) => ({ type: 'video', src }))
+  return (result.photos || []).map((src) => ({ type: 'image', src }))
+}
+
 function Reel({ result, size, beatRefs, display }) {
   const beats = result.idea.beats
-  const [beat, setBeat] = useState(0)
-  const videoRef = useRef(null)
+  const total = result.seconds || CLIP_SECONDS
+  const segments = reelSegments(result)
+  const [t, setT] = useState(0)
 
-  // Preview: step through the text beats in time with the clip (or on a
-  // timer when there is only a photo).
+  // One clock drives the preview: which clip or photo is on screen and
+  // which text beat is showing, looping over the full reel length.
   useEffect(() => {
-    if (result.video) return
-    const t = setInterval(() => setBeat((b) => (b + 1) % beats.length), 2000)
-    return () => clearInterval(t)
-  }, [result.video, beats.length])
+    const start = performance.now()
+    const id = setInterval(() => setT(((performance.now() - start) / 1000) % total), 100)
+    return () => clearInterval(id)
+  }, [total, segments.length])
 
-  const onTime = () => {
-    const v = videoRef.current
-    if (v?.duration) setBeat(Math.min(beats.length - 1, Math.floor((v.currentTime / v.duration) * beats.length)))
-  }
-
+  const seg = segments.length ? Math.min(segments.length - 1, Math.floor(t / CLIP_SECONDS)) : -1
+  const beat = Math.min(beats.length - 1, Math.floor((t / total) * beats.length))
+  const current = segments[seg]
+  const zoom = 1 + 0.08 * ((t % CLIP_SECONDS) / CLIP_SECONDS)
   const scale = display / size.w
+
   return (
     <div className="mx-auto overflow-hidden rounded-lg bg-blush" style={{ width: display, height: size.h * scale }}>
       <div className="relative h-full w-full">
-        {result.video ? (
-          <video ref={videoRef} src={result.video} autoPlay muted loop playsInline onTimeUpdate={onTime} className="absolute inset-0 h-full w-full object-cover" />
-        ) : result.photo ? (
-          <img src={result.photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        {current?.type === 'video' ? (
+          <video key={seg} src={current.src} autoPlay muted playsInline className="absolute inset-0 h-full w-full object-cover" />
+        ) : current ? (
+          <img src={current.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ transform: `scale(${zoom})` }} />
         ) : (
           <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg,#fbf6f1,#f7d4c7 55%,#e9b8a6)' }} />
         )}
         <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
           <ReelOverlay beat={beats[beat]} beatIndex={beat} total={beats.length} />
         </div>
-        {!result.video && result.photo && (
-          <span className="absolute bottom-2 right-2 rounded-full bg-espresso/70 px-2 py-0.5 text-[10px] uppercase tracking-wider text-cream">
-            Photo motion
-          </span>
-        )}
+        <span className="absolute bottom-3 right-3 rounded-full bg-espresso/70 px-3 py-1 text-[10px] uppercase tracking-wider text-cream">
+          {total}s{current?.type === 'image' ? ' · photo motion' : ''}
+        </span>
       </div>
 
       {/* Full-size overlay layers used only for export */}

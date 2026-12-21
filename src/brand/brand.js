@@ -35,3 +35,15 @@ export const PHOTO_STYLE = [
 
 export const MOTION_STYLE =
   'slow, subtle handheld camera drift, natural movement, soft light, no morphing, no text appearing'
+
+// Reels are built from 5 second clips, one per photo, so a 20 second reel is
+// 4 photos and 4 clips. Each extra clip gets a different shot so the reel
+// reads like one shoot rather than the same frame four times.
+export const CLIP_SECONDS = 5
+export const MAX_REEL_SECONDS = 20
+export const EXTRA_SHOTS = [
+  'closer detail shot of the same moment',
+  'wider shot showing the calm setting',
+  'detail of hands and textures',
+]
+export const EXTRA_MOTIONS = ['slow gentle push in', 'slow sideways drift', 'subtle slow pull back']

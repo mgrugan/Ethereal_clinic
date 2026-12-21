@@ -34,12 +34,33 @@ Open http://localhost:5173. Without a key the app runs in preview mode: layouts,
 
 The app uses [fal.ai](https://fal.ai), which serves many image and video models behind one key and one bill. Defaults (change in `.env`):
 
-| Use | Model | Why |
+| Use | Model | List price |
 |---|---|---|
-| Photos | `fal-ai/flux-pro/v1.1-ultra` (raw mode) | Most natural-looking skin and light |
-| Video | `fal-ai/kling-video/v2.5-turbo/pro/image-to-video` | Good realism for the price; animates the photo so the clip matches it |
+| Photos | `fal-ai/flux-pro/v1.1-ultra` (raw mode) | $0.06 per image |
+| Video | `fal-ai/kling-video/v2.5-turbo/pro/image-to-video` | $0.35 per 5 second clip |
 
-Prices change often. Check https://fal.ai/pricing before budgeting. For video, the "AI motion video" checkbox can be turned off to make a slow-zoom reel from the photo, which costs only the photo.
+Prices change often. Check https://fal.ai/pricing and update `IMAGE_COST` and `VIDEO_CLIP_COST` in `.env` if they move.
+
+**Cost per option**
+
+| Format | What it makes | Cost |
+|---|---|---|
+| Post | 1 photo | $0.06 |
+| Carousel | 1 photo (cover and closing slide; text slides are free) | $0.06 |
+| Reel, AI motion | 1 photo + 1 clip per 5 seconds | $0.41 per 5 s, so $1.64 for 20 s |
+| Reel, photo zoom | 1 photo per 5 seconds | $0.06 per 5 s, so $0.24 for 20 s |
+
+Each Generate click makes 1 to 4 options. The app shows the estimated cost before you click.
+
+## Reel length
+
+Reels run 5 to 20 seconds, chosen with a slider in 5 second steps. Each 5 seconds is its own photo and clip (different shots of the same scene), joined in the browser with the text beats spread across the full length.
+
+## Monthly spending cap
+
+The server keeps a running total for the month and refuses any request that would take it past `BUDGET_USD` (default $50). Nothing is sent to fal.ai once the cap is reached, failed requests are refunded, and the total resets on the 1st (UTC). The header shows what has been used, and Generate is disabled when an estimate would not fit in what is left.
+
+The total is stored in `USAGE_FILE` (default `data/usage.json`). On a host, put that file on a persistent disk. Otherwise it resets on every redeploy and the cap can be exceeded. As a second safety net, also set a limit or low balance in your fal.ai account.
 
 ## Files that matter
 

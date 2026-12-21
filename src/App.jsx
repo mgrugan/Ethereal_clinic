@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { MOTION_STYLE, PHOTO_STYLE, SIZES } from './brand/brand.js'
+import { CLIP_SECONDS, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, PHOTO_STYLE, SIZES } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption } from './content/ideas.js'
-import { generateImage, generateVideo, getHealth } from './lib/api.js'
+import { generateImage, generateVideo, getHealth, getUsage } from './lib/api.js'
 import ResultCard from './components/ResultCard.jsx'
 import { btn, field, label, panel } from './components/ui.js'
 import { POST_VARIANTS } from './components/templates/PostTemplate.jsx'
@@ -27,6 +27,7 @@ export default function App() {
   const [service, setService] = useState('all')
   const [count, setCount] = useState(3)
   const [aiVideo, setAiVideo] = useState(true)
+  const [seconds, setSeconds] = useState(10)
   const [results, setResults] = useState([])
   const [batchFormat, setBatchFormat] = useState('post')
   const recent = useRef([])
@@ -38,23 +39,60 @@ export default function App() {
   const live = Boolean(health?.fal)
   const update = (key, patch) => setResults((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
+  const refreshUsage = () => getUsage().then((u) => setHealth((h) => ({ ...h, usage: u })), () => {})
+
+  // What one click of Generate will cost, from the server's price list.
+  const costs = health?.usage?.costs
+  const clipsPerReel = seconds / CLIP_SECONDS
+  const estimate = !costs
+    ? 0
+    : format === 'video'
+      ? count * clipsPerReel * (costs.image + (aiVideo ? costs.clip : 0))
+      : count * costs.image
+  const left = health?.usage ? health.usage.budget - health.usage.spent : 0
+  const overBudget = live && estimate > left + 1e-9
+
   async function produce(r, fmt) {
     if (!live) return update(r.key, { status: 'ready' })
+    const n = fmt === 'video' ? r.seconds / CLIP_SECONDS : 1
+    const progress = (text) => update(r.key, { progress: text })
     try {
-      update(r.key, { status: 'photo', error: null, video: null })
-      const img = await generateImage(`${r.idea.scene}, ${PHOTO_STYLE}`, SIZES[fmt].aspect)
-      update(r.key, { photo: img.src, photoUrl: img.url, status: 'ready' })
-      if (fmt === 'video' && aiVideo) {
-        update(r.key, { status: 'video' })
-        const vid = await generateVideo(`${r.idea.motion}, ${MOTION_STYLE}`, img.url, (s) => update(r.key, { status: s }))
-        update(r.key, { video: vid.src, status: 'ready' })
+      update(r.key, { status: 'working', error: null, photos: [], clips: [], photo: null })
+      progress(n > 1 ? `Creating photos (0 of ${n})…` : 'Creating photo…')
+      let made = 0
+      const photos = await Promise.all(
+        Array.from({ length: n }, async (_, i) => {
+          const shot = i ? `, ${EXTRA_SHOTS[(i - 1) % EXTRA_SHOTS.length]}` : ''
+          const img = await generateImage(`${r.idea.scene}${shot}, ${PHOTO_STYLE}`, SIZES[fmt].aspect)
+          if (n > 1) progress(`Creating photos (${++made} of ${n})…`)
+          return img
+        }),
+      )
+      update(r.key, { photos: photos.map((p) => p.src), photo: photos[0].src })
+
+      if (fmt === 'video' && r.aiVideo) {
+        let animated = 0
+        progress(`Animating clips (0 of ${n}), 1 to 3 min…`)
+        const clips = await Promise.all(
+          photos.map(async (img, i) => {
+            const motion = i ? `${EXTRA_MOTIONS[(i - 1) % EXTRA_MOTIONS.length]}, natural subtle movement` : r.idea.motion
+            const v = await generateVideo(`${motion}, ${MOTION_STYLE}`, img.url)
+            progress(`Animating clips (${++animated} of ${n}), 1 to 3 min…`)
+            return v.src
+          }),
+        )
+        update(r.key, { clips })
       }
+      update(r.key, { status: 'ready' })
     } catch (e) {
       update(r.key, { status: 'ready', error: e.message })
+    } finally {
+      refreshUsage()
     }
   }
 
   function generate() {
+    if (overBudget) return
     const pool = IDEAS.filter((i) => service === 'all' || i.service === service)
     const fresh = pool.filter((i) => !recent.current.includes(i.id))
     const picks = [...shuffle(fresh), ...shuffle(pool.filter((i) => !fresh.includes(i)))].slice(0, count)
@@ -65,9 +103,13 @@ export default function App() {
       idea,
       variant: POST_VARIANTS[n % POST_VARIANTS.length],
       caption: buildCaption(idea),
-      status: live ? 'photo' : 'ready',
+      status: live ? 'working' : 'ready',
+      progress: 'Starting…',
+      seconds,
+      aiVideo,
       photo: null,
-      video: null,
+      photos: [],
+      clips: [],
     }))
     setBatchFormat(format)
     setResults(batch)
@@ -77,7 +119,11 @@ export default function App() {
   const badge = !health
     ? null
     : live
-      ? { long: 'Generators connected', short: 'Connected', tone: 'bg-emerald-50 text-emerald-700' }
+      ? {
+          long: `Connected · $${health.usage.spent.toFixed(2)} of $${health.usage.budget} used this month`,
+          short: `$${health.usage.spent.toFixed(2)} / $${health.usage.budget}`,
+          tone: 'bg-emerald-50 text-emerald-700',
+        }
       : health.static
         ? { long: 'Preview: layouts only, no AI photos', short: 'Preview', tone: 'bg-amber-50 text-amber-800' }
         : health.offline
@@ -125,33 +171,67 @@ export default function App() {
             ))}
           </div>
 
-          <div className="mt-6 grid grid-cols-[1fr_auto] gap-3 sm:flex sm:flex-wrap sm:items-end sm:gap-4">
-            <label className="min-w-0 sm:w-56">
-              <span className={label}>Focus</span>
-              <select value={service} onChange={(e) => setService(e.target.value)} className={field}>
-                <option value="all">Surprise me</option>
-                {SERVICES.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label className="w-24">
-              <span className={label}>Options</span>
-              <select value={count} onChange={(e) => setCount(Number(e.target.value))} className={field}>
-                {[1, 2, 3, 4].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            {format === 'video' && (
-              <label className="col-span-2 flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-4 w-4 accent-gold" />
-                <span>
-                  AI motion video <span className="text-stone">(off = cheaper photo-zoom reel)</span>
-                </span>
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
+            <div className="grid grid-cols-[1fr_auto] gap-3 sm:flex sm:gap-6">
+              <label className="min-w-0 sm:w-56">
+                <span className={label}>Focus</span>
+                <select value={service} onChange={(e) => setService(e.target.value)} className={field}>
+                  <option value="all">Surprise me</option>
+                  {SERVICES.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
               </label>
+              <label className="w-24">
+                <span className={label}>Options</span>
+                <select value={count} onChange={(e) => setCount(Number(e.target.value))} className={field}>
+                  {[1, 2, 3, 4].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {format === 'video' && (
+              <div className="grid gap-3 sm:flex sm:items-end sm:gap-6">
+                <label className="block sm:w-80">
+                  <span className={`${label} flex justify-between`}>
+                    <span>Reel length</span>
+                    <span className="text-espresso">{seconds} seconds</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={CLIP_SECONDS}
+                    max={MAX_REEL_SECONDS}
+                    step={CLIP_SECONDS}
+                    value={seconds}
+                    onChange={(e) => setSeconds(Number(e.target.value))}
+                    className="h-11 w-full accent-gold"
+                  />
+                  <span className="flex justify-between text-xs text-stone">
+                    {Array.from({ length: MAX_REEL_SECONDS / CLIP_SECONDS }, (_, i) => (
+                      <span key={i}>{(i + 1) * CLIP_SECONDS}s</span>
+                    ))}
+                  </span>
+                </label>
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-4 w-4 accent-gold" />
+                  <span>
+                    AI motion video <span className="text-stone">(off = cheaper photo-zoom reel)</span>
+                  </span>
+                </label>
+              </div>
             )}
-            <button onClick={generate} className={`${btn.accent} col-span-2 w-full sm:ml-auto sm:w-auto`}>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 border-t border-espresso/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className={`text-sm ${overBudget ? 'text-red-700' : 'text-stone'}`}>
+              {!live
+                ? 'Preview mode: nothing is charged.'
+                : overBudget
+                  ? `This would cost about $${estimate.toFixed(2)}, but only $${left.toFixed(2)} of this month's $${health.usage.budget} is left. Try fewer options or a shorter reel.`
+                  : `Estimated cost: $${estimate.toFixed(2)}. $${left.toFixed(2)} of $${health.usage.budget} left this month.`}
+            </p>
+            <button onClick={generate} disabled={overBudget} className={`${btn.accent} w-full shrink-0 sm:w-auto`}>
               Generate
             </button>
           </div>
@@ -164,7 +244,7 @@ export default function App() {
                 key={r.key}
                 result={r}
                 format={batchFormat}
-                onRegenerate={live ? () => produce({ ...r, video: null }, batchFormat) : null}
+                onRegenerate={live ? () => produce(r, batchFormat) : null}
               />
             ))}
           </section>
