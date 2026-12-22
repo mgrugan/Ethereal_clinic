@@ -153,7 +153,7 @@ function requireKey(res) {
 // a "raw" mode that looks far less processed; most others want image_size.
 function imageInput(prompt, aspect) {
   if (IMAGE_MODEL.includes('ultra')) {
-    return { prompt, aspect_ratio: aspect, raw: true, output_format: 'jpeg', num_images: 1 }
+    return { prompt, aspect_ratio: aspect, raw: true, output_format: 'jpeg', num_images: 1, safety_tolerance: '5' }
   }
   const sizes = { '4:5': { width: 1080, height: 1350 }, '9:16': { width: 1080, height: 1920 }, '16:9': { width: 1920, height: 1080 } }
   return { prompt, image_size: sizes[aspect] || sizes['4:5'], output_format: 'jpeg', num_images: 1 }
@@ -297,7 +297,22 @@ async function layoutFor(photoFile, cutFile, frame = 0, slides = 1) {
     if (!best || score < best.score) best = { name, score, lum: mean(cells) }
   }
   const top = best.name.startsWith('top')
-  const wordBox = person ? BANDS[wordAt] : top ? BANDS.bottom : BANDS.top
+  let wordBox = person ? BANDS[wordAt] : top ? BANDS.bottom : BANDS.top
+  // Layering: when the word is at the top, slide it down so the top of the
+  // person's head overlaps the lower part of the letters, instead of the
+  // word floating in the empty wall above them.
+  const WORD_H = 0.19 // the big word's height as a share of the slide
+  let wordY = null
+  if (person && wordAt === 'top') {
+    let head = null
+    for (let y = 0; y < GH && head === null; y++) {
+      for (let x = Math.floor(GW * 0.06); x < Math.ceil(GW * 0.94); x++) if (person[y * GW + x] > 0.5) { head = y / GH; break }
+    }
+    if (head !== null) {
+      wordY = Math.min(0.5, Math.max(0.125, head - WORD_H * 0.6))
+      wordBox = [0.04, wordY, 0.96, wordY + WORD_H]
+    }
+  }
   // Dark text with a soft light fade behind it is the house style; white
   // text only on a genuinely dark background.
   const tone = (v) => (v < 0.35 ? 'light' : 'dark')
@@ -321,7 +336,9 @@ async function layoutFor(photoFile, cutFile, frame = 0, slides = 1) {
     needsOutline,
     ringTone,
     text: best.name,
-    tone: tone(best.lum),
+    // the headline is always light text over a dark fade
+    tone: 'light',
+    wordY,
     word: person ? wordAt : top ? 'bottom' : 'top',
     wordTone,
     logoTone: tone(mean(region(lum, [0, 0, 0.55, 0.13]).map(([, , v]) => v))),
@@ -372,20 +389,49 @@ const NEGATIVE = 'static camera, slow zoom only, scene change, cut, transition, 
 // the panorama just before the cut, so the person stays exactly as made.
 const FADE = 180 // px at the right edge of the first slide
 async function carouselPhoto(e, { prompt, coverPrompt, panorama, ref, set }) {
+  const get = async (url) => {
+    const r = await fetch(url)
+    if (!r.ok) throw new Error(`download failed ${r.status}`)
+    return Buffer.from(await r.arrayBuffer())
+  }
   set({ progress: 'Creating the cover photo…' })
-  const coverUrl = await paid(COST.image, async () => {
-    const r = await fal.subscribe(IMAGE_MODEL, { input: imageInput(coverPrompt, '4:5') })
-    const url = r.data?.images?.[0]?.url
-    if (!url) throw new Error('No image returned')
-    return url
-  })
+  // FLUX returns a black photo when its safety check refuses one: try once
+  // more, then fall back to making the whole panorama in one go.
+  let coverUrl = null
+  let coverBuf = null
+  for (let t = 0; t < 2 && !coverBuf; t++) {
+    const url = await paid(COST.image, async () => {
+      const r = await fal.subscribe(IMAGE_MODEL, { input: { ...imageInput(coverPrompt, '4:5'), seed: Math.floor(Math.random() * 1e9) } })
+      const u = r.data?.images?.[0]?.url
+      if (!u) throw new Error('No image returned')
+      return u
+    })
+    const buf = await get(url)
+    const { channels } = await sharp(buf).stats()
+    if (channels.slice(0, 3).reduce((a, c) => a + c.mean, 0) / 3 > 12) {
+      coverUrl = url
+      coverBuf = buf
+    }
+  }
+  if (!coverBuf) return null
   set({ progress: 'Extending it across the slides…' })
+  const W = 1080
+  const H = panorama.height
+  // the model gets the whole canvas: the cover on the left, flat gray to fill
+  const half = (v) => Math.round(v / 2)
+  const canvas = await sharp({ create: { width: half(panorama.width), height: half(H), channels: 3, background: '#808080' } })
+    .composite([{ input: await sharp(coverBuf).resize(half(W), half(H), { fit: 'cover' }).toBuffer(), left: 0, top: 0 }])
+    .jpeg({ quality: 90 })
+    .toBuffer()
+  const canvasUrl = await fal.storage.upload(new Blob([canvas], { type: 'image/jpeg' }))
   const part = Math.round(100 / panorama.slides)
+  // the panorama prompt's "main person at the far left" is the cover now
+  const rest = prompt.replace(/the main person is at the far left of the frame[^,]*(,[^,]*){0,3}?, never from behind[^,]*,[^,]*,?/i, '')
   const panoUrl = await paid(COST.edit, async () => {
     const r = await fal.subscribe(EDIT_MODEL, {
       input: {
-        prompt: `Extend the first reference photo to the right into one wide seamless panoramic photograph. The left ${part} percent of the panorama is the first reference photo exactly as it is: the same person, face, pose, clothes, room, light and colors, in the same place. ${prompt}`,
-        image_urls: [coverUrl, ...(ref ? [ref] : [])],
+        prompt: `The first reference image is a wide canvas: the left ${part} percent is a finished photograph, the rest is flat gray. Keep the photograph exactly as it is and replace all the flat gray with the same room continuing to the right, as one seamless wide photograph with the same light, colors, lens and film grain. The person in the left photograph appears only there and is never repeated. Any other people are ordinary real people photographed candidly: natural imperfect skin, natural hair, relaxed unposed expressions, real proportions, never glossy, doll-like or CGI. ${rest}`,
+        image_urls: [canvasUrl, ...(ref ? [ref] : [])],
         image_size: { width: panorama.width, height: panorama.height },
         num_images: 1,
         enable_safety_checker: true,
@@ -395,14 +441,7 @@ async function carouselPhoto(e, { prompt, coverPrompt, panorama, ref, set }) {
     if (!url) throw new Error('No image returned')
     return url
   })
-  const get = async (url) => {
-    const r = await fetch(url)
-    if (!r.ok) throw new Error(`download failed ${r.status}`)
-    return Buffer.from(await r.arrayBuffer())
-  }
-  const [coverBuf, panoBuf] = await Promise.all([get(coverUrl), get(panoUrl)])
-  const W = 1080
-  const H = panorama.height
+  const panoBuf = await get(panoUrl)
   const mask = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="${(W - FADE) / W}" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/></svg>`,
   )
@@ -426,7 +465,7 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama, directed
     let made = 0
     if (!textVideo) set({ progress: n > 1 ? `Creating photos (0 of ${n})…` : 'Creating photo…' })
     const coverRef = panorama && coverPrompt && refs[0] ? await productRef(refs[0]).catch(() => null) : null
-    const shots = textVideo ? [] : panorama && coverPrompt ? [await carouselPhoto(e, { prompt: prompts[0], coverPrompt, panorama, ref: coverRef, set })] : await Promise.all(
+    const shots = textVideo ? [] : panorama && coverPrompt && (await carouselPhoto(e, { prompt: prompts[0], coverPrompt, panorama, ref: coverRef, set }).then((u) => (u ? [u] : null))) || await Promise.all(
       prompts.map((prompt, i) =>
         paid(refs[i] ? COST.edit : panorama ? COST.panorama : COST.image, async () => {
           const ref = refs[i] ? await productRef(refs[i]).catch(() => null) : null

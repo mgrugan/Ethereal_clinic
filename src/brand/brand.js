@@ -101,10 +101,11 @@ export function panoramaPrompt(subject, slides, product = false, solution = '') 
 // so the big word can sit behind or just above the person. One of two
 // framings is picked each time, for variety.
 export const COVER_FRAMINGS = [
-  'photographed from a few steps back: waist-up, the person sharp and centered, their head around the middle of the frame, plain empty wall filling the top third above the head',
-  'head-and-shoulders portrait from the front or three-quarter view, face sharp and in focus, the head in the lower middle of the frame, plain empty wall filling the top 35 percent above the head',
+  'photographed from a few steps back with an 85mm lens: waist-up, the person sharp and centered, the top of their head about 30 percent down from the top of the frame, plain softly lit wall above the head',
+  'head-and-shoulders portrait from the front or three-quarter view with an 85mm lens, face sharp and in focus, the top of the head about a quarter of the way down the frame, plain softly lit wall above the head',
 ]
+const REAL_PERSON = 'an ordinary real person, not a model: natural imperfect skin with pores and fine lines, natural flyaway hair, a relaxed unposed expression, candid documentary photo, never glossy or doll-like'
 export function coverPrompt(subject) {
   const framing = COVER_FRAMINGS[Math.floor(Math.random() * COVER_FRAMINGS.length)]
-  return photoPrompt(`one real person, ${subject}`, framing)
+  return photoPrompt(`${subject}, ${REAL_PERSON}`, framing)
 }

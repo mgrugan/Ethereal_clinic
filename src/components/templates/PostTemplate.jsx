@@ -24,7 +24,7 @@ export default function PostTemplate({ variant = 'cover', photo, cutout, fill, w
     const wordTop = L.word !== 'bottom'
     const word_ = { text: word, width: center ? w - 80 : w - 120, size: center ? 400 : 330 }
     const wordH = Math.round(word_.size * 0.78)
-    const wordPos = { left: center ? 40 : 60, top: wordTop ? (center ? 150 : 180) : h - wordH - 170 }
+    const wordPos = { left: center ? 40 : 60, top: wordTop ? (L.wordY != null ? Math.round(L.wordY * h) : center ? 150 : 180) : h - wordH - 170 }
     const wordInk = L.wordTone === 'dark' ? INK.dark : INK.light
     // the outline over the person: white unless the server found it light there
     const ringInk = L.ringTone === 'dark' ? INK.dark : INK.light
@@ -64,11 +64,11 @@ export default function PostTemplate({ variant = 'cover', photo, cutout, fill, w
         )}
         {cutout && L.needsOutline && <BigWord {...word_} outline={3} ring={ringInk} className="absolute" style={{ ...wordPos, opacity: ringInk === INK.light ? 0.7 : 0.45 }} />}
         {/* a soft pool of shade (or light) under the text, over the person too */}
-        <Shade tone={L.tone} x={center ? w / 2 : right ? w * 0.62 : w * 0.38} y={top ? 330 : h - 230} rx={center ? 760 : 700} ry={330} strength={L.tone === 'dark' ? 0.82 : 0.7} />
+        <Shade tone="light" x={center ? w / 2 : right ? w * 0.62 : w * 0.38} y={top ? 330 : h - 230} rx={center ? 760 : 700} ry={330} strength={0.72} />
         <div className="absolute left-[72px] top-[56px]">
           <Lockup tone={L.logoTone} />
         </div>
-        <div className={`absolute ${inkClass(L.tone)}`} style={{ ...block, ...blockY, textShadow: glow(L.tone) }}>
+        <div className={`absolute ${inkClass('light')}`} style={{ ...block, ...blockY, textShadow: glow('light') }}>
           <Headline text={headline} className="text-[78px]" />
           <p className={`mt-5 font-sans text-[30px] opacity-90 ${center ? 'mx-auto max-w-[780px]' : right ? 'ml-auto max-w-[740px]' : 'max-w-[740px]'}`}>{sub}</p>
         </div>

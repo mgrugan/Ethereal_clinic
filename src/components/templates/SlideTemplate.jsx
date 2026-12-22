@@ -30,7 +30,7 @@ export default function CarouselStrip({ idea, photos = [], cutout, word, headlin
   const L = (i) => ({ ...DEFAULT_LAYOUT, ...(layouts[i] || {}) })
   const cover = L(0)
   const wordTop = cover.word !== 'bottom'
-  const wordStyle = { left: 60, top: wordTop ? 180 : h - 257 - 170 }
+  const wordStyle = { left: 60, top: wordTop ? (cover.wordY != null ? Math.round(cover.wordY * h) : 180) : h - 257 - 170 }
   const wordInk = cover.wordTone === 'dark' ? INK.dark : INK.light
   // the outline over the person: white unless the server found it light there
   const ringInk = cover.ringTone === 'dark' ? INK.dark : INK.light
@@ -61,7 +61,7 @@ export default function CarouselStrip({ idea, photos = [], cutout, word, headlin
       {slides.map((slide, i) =>
         slide.kind === 'cta' ? null : (
           <div key={`s${i}`} className="absolute top-0" style={{ left: i * w, width: w, height: h }}>
-            <Shade tone={L(i).tone} x={w / 2} y={L(i).text.startsWith('top') ? 360 : h - 260} rx={600} ry={400} strength={L(i).tone === 'dark' ? 0.82 : 0.7} />
+            <Shade tone="light" x={w / 2} y={L(i).text.startsWith('top') ? 360 : h - 260} rx={600} ry={400} strength={0.72} />
           </div>
         ),
       )}

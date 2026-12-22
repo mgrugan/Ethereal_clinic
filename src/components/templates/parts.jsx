@@ -134,7 +134,7 @@ export function Hollow({ children, radius = 3, className = '', style, ring = '#f
 
 // Where the text goes and what color it is, worked out by the server from
 // each photo: the calmest corner, and whether it is light or dark there.
-export const DEFAULT_LAYOUT = { text: 'bottom-left', tone: 'dark', word: 'top', wordTone: 'dark', logoTone: 'dark' }
+export const DEFAULT_LAYOUT = { text: 'bottom-left', tone: 'light', word: 'top', wordTone: 'dark', logoTone: 'dark' }
 export const INK = { light: '#fffaf6', dark: '#4a2314' }
 export const inkClass = (tone) => (tone === 'dark' ? 'text-espresso' : 'text-cream')
 export const glow = (tone) =>
