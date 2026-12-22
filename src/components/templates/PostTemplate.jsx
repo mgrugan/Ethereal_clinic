@@ -7,7 +7,7 @@ import { RealPost } from './RealTemplates.jsx'
 // subject on top), like a magazine cover.
 export const POST_VARIANTS = ['cover', 'coverCenter', 'arch']
 
-export default function PostTemplate({ variant = 'cover', photo, cutout, fill, word, eyebrow, headline, sub, layout, idea, outline = true, w = 1080, h = 1350 }) {
+export default function PostTemplate({ variant = 'cover', photo, cutout, fill, word, eyebrow, headline, sub, layout, idea, w = 1080, h = 1350 }) {
   if (variant === 'testimonials' || variant === 'results') {
     return <RealPost kind={variant} idea={idea} headline={headline} sub={sub} w={w} h={h} />
   }
@@ -62,7 +62,7 @@ export default function PostTemplate({ variant = 'cover', photo, cutout, fill, w
             <Cutout src={cutout} className="absolute inset-0 h-full w-full" />
           </div>
         )}
-        {cutout && outline && <BigWord {...word_} outline={3} ring={ringInk} className="absolute" style={{ ...wordPos, opacity: ringInk === INK.light ? 0.7 : 0.45 }} />}
+        {cutout && L.needsOutline && <BigWord {...word_} outline={3} ring={ringInk} className="absolute" style={{ ...wordPos, opacity: ringInk === INK.light ? 0.7 : 0.45 }} />}
         {/* a soft pool of shade (or light) under the text, over the person too */}
         <Shade tone={L.tone} x={center ? w / 2 : right ? w * 0.62 : w * 0.38} y={top ? 330 : h - 230} rx={center ? 760 : 700} ry={330} />
         <div className="absolute left-[72px] top-[56px]">

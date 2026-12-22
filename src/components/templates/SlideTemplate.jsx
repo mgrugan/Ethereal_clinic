@@ -24,7 +24,7 @@ const PAD = 96 // text padding from every cut line
 // first slide's part of the panorama, so the big word sits behind them.
 // layouts: one per slide, from the server: where the text sits on that
 // slide's part of the photo and whether it is light or dark there.
-export default function CarouselStrip({ idea, photos = [], cutout, word, headline, layouts = [], outline = true, w = 1080, h = 1350 }) {
+export default function CarouselStrip({ idea, photos = [], cutout, word, headline, layouts = [], w = 1080, h = 1350 }) {
   if (idea.kind) return <RealStrip idea={idea} headline={headline} w={w} h={h} />
   const slides = carouselSlides(idea)
   const L = (i) => ({ ...DEFAULT_LAYOUT, ...(layouts[i] || {}) })
@@ -53,7 +53,7 @@ export default function CarouselStrip({ idea, photos = [], cutout, word, headlin
       {/* 2. Big word behind the person on the cover */}
       <BigWord text={word} width={w - 120} size={330} className="absolute" style={{ ...wordStyle, color: wordInk, opacity: 0.94 }} />
       <Cutout src={cutout} className="absolute left-0 top-0" style={{ width: w, height: h }} />
-      {cutout && outline && <BigWord text={word} width={w - 120} size={330} outline={3} ring={ringInk} className="absolute" style={{ ...wordStyle, opacity: ringInk === INK.light ? 0.7 : 0.45 }} />}
+      {cutout && cover.needsOutline && <BigWord text={word} width={w - 120} size={330} outline={3} ring={ringInk} className="absolute" style={{ ...wordStyle, opacity: ringInk === INK.light ? 0.7 : 0.45 }} />}
 
       {/* 3. Shading: a soft pool under each slide's text, centred on the
           slide so it fades out before the cut lines, a light top band where

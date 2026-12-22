@@ -280,8 +280,15 @@ function busy(lum, box) {
 async function layoutFor(photoFile, cutFile, frame = 0, slides = 1) {
   const lum = await grid(photoFile, frame, slides)
   const person = cutFile ? await grid(cutFile, 0, 1, 'alpha') : null
+  // The big word goes first: in the band (top or bottom) the person covers
+  // least, so it sits behind them with most of it still showing. The
+  // headline then takes the calmest corner on the other half.
+  const BANDS = { top: [0.04, 0.11, 0.96, 0.37], bottom: [0.04, 0.6, 0.96, 0.86] }
+  const covered = (box) => (person ? mean(region(person, box).map(([, , v]) => (v > 0.5 ? 1 : 0))) : 0)
+  const wordAt = covered(BANDS.top) <= covered(BANDS.bottom) + 0.05 ? 'top' : 'bottom'
   let best = null
   for (const [name, box] of Object.entries(BOXES)) {
+    if (person && name.startsWith(wordAt)) continue
     const cells = region(lum, box).map(([, , v]) => v)
     const spread = Math.sqrt(mean(cells.map((v) => (v - mean(cells)) ** 2)))
     const body = person ? mean(region(person, box).map(([, , v]) => v)) : 0
@@ -290,21 +297,27 @@ async function layoutFor(photoFile, cutFile, frame = 0, slides = 1) {
     if (!best || score < best.score) best = { name, score, lum: mean(cells) }
   }
   const top = best.name.startsWith('top')
-  const wordBox = top ? [0.04, 0.6, 0.96, 0.86] : [0.04, 0.11, 0.96, 0.37]
+  const wordBox = person ? BANDS[wordAt] : top ? BANDS.bottom : BANDS.top
   const tone = (v) => (v > 0.6 ? 'dark' : 'light')
   const wordTone = tone(mean(region(lum, wordBox).map(([, , v]) => v)))
   // The outline copy of the big word is drawn over the person. Dark outline
   // only where the person is very light there; otherwise white, so it shows.
   let ringTone = wordTone
+  // Layering (the word simply behind the person) is the default. The outline
+  // is a last resort, only when the person hides so much of the word that it
+  // could not be read without it.
+  const hidden = person ? mean(region(person, wordBox).map(([, , v]) => (v > 0.5 ? 1 : 0))) : 0
+  const needsOutline = hidden > 0.6
   if (person) {
     const on = region(lum, wordBox).filter(([x, y]) => person[y * GW + x] > 0.5).map(([, , v]) => v)
     if (on.length && mean(on) < 0.8) ringTone = 'light'
   }
   return {
+    needsOutline,
     ringTone,
     text: best.name,
     tone: tone(best.lum),
-    word: top ? 'bottom' : 'top',
+    word: person ? wordAt : top ? 'bottom' : 'top',
     wordTone,
     logoTone: tone(mean(region(lum, [0, 0, 0.55, 0.13]).map(([, , v]) => v))),
   }
@@ -530,7 +543,6 @@ app.post('/api/jobs', (req, res) => {
     sub: text(b.sub, 300),
     caption: text(b.caption, 4000),
     word: text(b.word, 20),
-    outline: b.outline !== false,
     beats: textList(b.beats, 6).map((x) => x.slice(0, 120)),
     cutouts: [],
     photo: null,
