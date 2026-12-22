@@ -42,7 +42,7 @@ const KEEP_LABEL = 'keep the product label and Epionce logo exactly as in the re
 export const photoStyle = (product) => `${PHOTO_STYLE}, ${product ? KEEP_LABEL : NO_TEXT}`
 
 export const MOTION_STYLE =
-  'realistic live-action footage, natural movement, soft light, no morphing, no warping faces or hands, no text appearing'
+  'realistic live-action footage shot on a cinema camera on a gimbal, soft light, no morphing, no warping faces or hands, no text appearing'
 
 // Reel lengths go up in 5 second steps. AI reels are one scene filmed in
 // parts of 10 or 5 seconds (see reelPlan in stories.js). EXTRA_SHOTS vary the
@@ -74,12 +74,23 @@ export const DEPTH_FRAMING = 'medium shot, subject centered from the waist up, t
 // A carousel is one continuous photo the width of every slide together, so
 // swiping moves through a single scene. The person stands at the far left
 // (the cover), and the rest of the room carries on to the right.
-export function panoramaPrompt(subject, slides, product = false) {
+// One wide photo for a whole carousel. The cover's person is at the far
+// left; the slides after it show the treatment happening and a happy client,
+// so no slide is an empty room. solution: the idea's own treatment shot.
+export function panoramaPrompt(subject, slides, product = false, solution = '') {
+  const part = Math.round(100 / slides)
+  const people = [
+    `around the middle of the frame: ${solution || 'a clinician in a soft cream uniform caring for a relaxed client on a treatment bed'}, seen from the side`,
+    'further right: a client sitting up afterward, smiling softly at her result in a hand mirror',
+    'near the far right: a calm reception corner with a smiling staff member in a cream top at a desk',
+  ].slice(0, slides >= 5 ? 3 : slides === 4 ? 2 : 1)
   return [
     `ultra wide seamless panoramic photograph, one continuous scene about ${slides} times wider than it is tall`,
     subject,
-    `the person is only at the far left of the frame, filling the left ${Math.round(100 / slides)} percent, head and shoulders, clear space above the head`,
-    'the rest of the frame continues the same calm room to the right: soft daylight, linen, plants, a treatment bed, skincare on a shelf, spread evenly with quiet plain areas between them',
+    `the main person is at the far left of the frame, filling the left ${part} percent, head and shoulders, clear space above the head`,
+    ...people,
+    `the people are spread evenly across the width with calm space between them, each one whole inside their own ${part} percent wide part of the frame, never cut in half`,
+    'all in the same calm room: soft daylight, linen, plants, a treatment bed, skincare on a shelf',
     'lower third of the whole frame calm and uncluttered, one consistent eye level and light direction across the whole width',
     photoStyle(product),
   ].join(', ')

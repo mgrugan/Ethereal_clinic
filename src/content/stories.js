@@ -19,24 +19,23 @@ const PHASES = { 5: ['solution'], 10: ['problem', 'solution'], 15: ['hook', 'pro
 const PARTS = { 5: [5], 10: [10], 15: [10, 5], 20: [10, 10] }
 
 const SCENE_FRAMING =
-  'wide shot of the whole scene with real depth: soft out-of-focus foreground elements near the lens, the subject in the middle ground, the room behind, space around the subject for the camera to move'
+  'medium close shot, the subject centered with open space all around so the camera can circle them, a few soft out-of-focus objects near the edges of the frame for depth'
 
-// Rules every part repeats, so the model keeps one world.
+// Rules every part repeats, so the model keeps one world while the camera moves.
 const ONE_TAKE =
-  'one unbroken real-time shot in the same room, the same person and the same lighting throughout, nothing appears, disappears or changes shape, natural small movements only (breathing, a slow blink, hands moving gently)'
+  'the camera never stops moving, one unbroken shot, the room, the person and the light stay exactly the same, only the camera moves through the space'
 
-// The camera path, part by part. Later parts carry on the earlier move.
+// The camera path, part by part. Big, specific 3D moves (orbits, swoops,
+// crane up), the kind a gimbal or drone operator would do, not a slow zoom.
+const ORBIT =
+  'Orbit shot: the camera sweeps in a wide 180 degree arc around the subject, from the front, past three-quarter, to full profile, while dollying in close, strong parallax as foreground objects slide past the lens'
+const SWOOP =
+  'The camera keeps circling past the profile, then swoops down and in to a close-up of the hands and the product, quick rack focus'
 const PATH = {
-  5: ['the camera slowly dollies in while arcing a little to the right, foreground elements sliding past the lens, parallax depth, smooth gimbal move'],
-  10: ['the camera slowly dollies in while arcing around the subject from the front three-quarter view toward the side, foreground elements sliding past the lens, parallax depth, smooth gimbal move'],
-  15: [
-    'the camera slowly dollies in while arcing around the subject from the front three-quarter view toward the side, foreground elements sliding past the lens, parallax depth, smooth gimbal move',
-    'the camera carries on the same slow arc, then gently tilts down and eases in toward the hands and the product, soft rack focus, smooth gimbal move',
-  ],
-  20: [
-    'the camera slowly dollies in while arcing around the subject from the front three-quarter view toward the side, foreground elements sliding past the lens, parallax depth, smooth gimbal move',
-    'the camera carries on the same slow arc past the subject, eases in on the hands and the product with a soft rack focus, then slowly rises and pulls back to show the calm room, smooth gimbal move',
-  ],
+  5: ['Orbit shot: the camera circles 90 degrees around the subject, from the front to three-quarter profile, while pushing in close, strong parallax, fast confident gimbal move'],
+  10: [ORBIT],
+  15: [ORBIT, SWOOP],
+  20: [ORBIT, `${SWOOP}, then cranes up high and pulls back fast to reveal the whole room from above`],
 }
 
 export const reelParts = (seconds) => PARTS[seconds] || PARTS[10]

@@ -151,7 +151,7 @@ export default function App() {
     const product = r.idea.product ? productPrompt(r.idea.product) : ''
     const subject = [r.brief || r.idea.scene, product].filter(Boolean).join(', ')
     // carousel: one panorama for the whole strip
-    if (fmt === 'carousel') return [panoramaPrompt(subject, carouselSlides(r.idea).length, Boolean(product))]
+    if (fmt === 'carousel') return [panoramaPrompt(subject, carouselSlides(r.idea).length, Boolean(product), r.idea.story?.solution?.shot)]
     // reel: one scene, filmed in one continuous camera move
     if (fmt === 'video') {
       const { scene, product: p } = reelPlan(r.idea, r.seconds)

@@ -292,11 +292,20 @@ async function layoutFor(photoFile, cutFile, frame = 0, slides = 1) {
   const top = best.name.startsWith('top')
   const wordBox = top ? [0.04, 0.6, 0.96, 0.86] : [0.04, 0.11, 0.96, 0.37]
   const tone = (v) => (v > 0.6 ? 'dark' : 'light')
+  const wordTone = tone(mean(region(lum, wordBox).map(([, , v]) => v)))
+  // The outline copy of the big word is drawn over the person. Dark outline
+  // only where the person is very light there; otherwise white, so it shows.
+  let ringTone = wordTone
+  if (person) {
+    const on = region(lum, wordBox).filter(([x, y]) => person[y * GW + x] > 0.5).map(([, , v]) => v)
+    if (on.length && mean(on) < 0.8) ringTone = 'light'
+  }
   return {
+    ringTone,
     text: best.name,
     tone: tone(best.lum),
     word: top ? 'bottom' : 'top',
-    wordTone: tone(mean(region(lum, wordBox).map(([, , v]) => v))),
+    wordTone,
     logoTone: tone(mean(region(lum, [0, 0, 0.55, 0.13]).map(([, , v]) => v))),
   }
 }
@@ -334,7 +343,10 @@ async function firstFrame(clipSrc, name) {
   await promisify(execFile)(ffmpegPath, ['-v', 'error', '-ss', '0.1', '-i', fileOf(clipSrc), '-frames:v', '1', '-q:v', '2', '-y', join(LIB_DIR, file)])
   return `/api/files/${file}`
 }
-const NEGATIVE = 'scene change, cut, transition, morphing, melting, warping, liquid distortion, objects appearing or disappearing, new people appearing, face changing, distorted hands, extra fingers, text, letters, watermark, flicker'
+// How strictly the video model follows the prompt (0 to 1, Kling's default
+// is 0.5). Higher keeps it to the camera move it was asked for.
+const CFG = Number(process.env.VIDEO_CFG || 0.7)
+const NEGATIVE = 'static camera, slow zoom only, scene change, cut, transition, morphing, melting, warping, liquid distortion, objects appearing or disappearing, new people appearing, face changing, distorted hands, extra fingers, text, letters, watermark, flicker'
 
 async function runJob(e, { prompts, aspect, layered, motions, panorama, directed, refs = [], durations = [], textVideo = false }) {
   const set = (patch) => {
@@ -416,8 +428,8 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama, directed
           const fromText = textVideo && i === 0
           const r = await fal.subscribe(fromText ? TEXT_VIDEO_MODEL : VIDEO_MODEL, {
             input: fromText
-              ? { prompt: `${prompts[0]}. ${motions[0]}`.slice(0, 2500), aspect_ratio: '9:16', duration: String(durations[i]), negative_prompt: NEGATIVE }
-              : { prompt: motions[i] || motions[0], image_url: image, duration: String(durations[i]), negative_prompt: NEGATIVE },
+              ? { prompt: `${motions[0]}. Scene: ${prompts[0]}`.slice(0, 2500), aspect_ratio: '9:16', duration: String(durations[i]), negative_prompt: NEGATIVE, cfg_scale: CFG }
+              : { prompt: motions[i] || motions[0], image_url: image, duration: String(durations[i]), negative_prompt: NEGATIVE, cfg_scale: CFG },
           })
           const url = r.data?.video?.url
           if (!url) throw new Error('No video returned')
