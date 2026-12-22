@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, panoramaPrompt, photoPrompt } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption, displayWord } from './content/ideas.js'
 import { pickWord, reelPlan } from './content/stories.js'
-import { productPrompt } from './content/products.js'
+import { PRODUCTS, productPrompt } from './content/products.js'
 import { REAL_FOCUS, realIdeas } from './content/real.js'
 import { deleteEntry, getEntry, getHealth, getLibrary, getUsage, saveEntryText, setPassword, startJob } from './lib/api.js'
 import Library from './components/Library.jsx'
@@ -53,6 +53,8 @@ export default function App() {
   const [service, setService] = useState('all')
   const [count, setCount] = useState(3)
   const [aiVideo, setAiVideo] = useState(true)
+  // off: the video model makes the scene itself (text to video)
+  const [fromPhoto, setFromPhoto] = useState(false)
   const [seconds, setSeconds] = useState(10)
   const [brief, setBrief] = useState('')
   const [results, setResults] = useState([])
@@ -135,7 +137,7 @@ export default function App() {
   const estimate = !costs || (REAL_FOCUS[service] && format !== 'video')
     ? 0
     : format === 'video'
-      ? count * (costs.image + (aiVideo ? (seconds / CLIP_SECONDS) * costs.clip : 0))
+      ? count * ((aiVideo && !fromPhoto ? 0 : costs.image) + (aiVideo ? (seconds / CLIP_SECONDS) * costs.clip : 0))
       : format === 'carousel'
         ? count * ((costs.panorama || costs.image) + cut)
         : count * (costs.image + cut)
@@ -153,7 +155,12 @@ export default function App() {
     // reel: one scene, filmed in one continuous camera move
     if (fmt === 'video') {
       const { scene, product: p } = reelPlan(r.idea, r.seconds)
-      return [photoPrompt([r.brief || scene, p ? productPrompt(p) : ''].filter(Boolean).join(', '), r.brief ? 'wide shot with real depth and space around the subject' : '', Boolean(p))]
+      // with no starting photo there is no reference image, so the product is
+      // described in words instead (its label may not come out exact)
+      const textOnly = r.aiVideo && !r.fromPhoto
+      const item = p && (textOnly ? `an Epionce ${PRODUCTS[p].name} (${PRODUCTS[p].looks})` : productPrompt(p))
+      const where = textOnly ? scene.replace(/ from the reference image/g, '') : scene
+      return [photoPrompt([r.brief || where, item].filter(Boolean).join(', '), r.brief ? 'wide shot with real depth and space around the subject' : '', Boolean(p) && !textOnly)]
     }
     // post: the two layered layouts want the subject central
     const layered = r.variant !== 'arch'
@@ -176,10 +183,11 @@ export default function App() {
         prompts,
         motions,
         // the real product photo, for the shots that show the product
-        refs: fmt === 'video' ? [reelPlan(r.idea, r.seconds).product] : [r.idea.product || null],
+        refs: fmt === 'video' ? [r.aiVideo && !r.fromPhoto ? null : reelPlan(r.idea, r.seconds).product] : [r.idea.product || null],
         // one-take reels: the clip is made in parts of 10 or 5 seconds
         durations: fmt === 'video' && r.aiVideo ? reelPlan(r.idea, r.seconds).parts : undefined,
         aiVideo: r.aiVideo,
+        fromPhoto: r.fromPhoto,
         aspect: SIZES[fmt].photoAspect || SIZES[fmt].aspect,
         slides: fmt === 'carousel' ? carouselSlides(r.idea).length : 0,
         // reels have one clean text layer: the camera moves, so text behind a
@@ -244,6 +252,7 @@ export default function App() {
       progress: 'Starting…',
       seconds,
       aiVideo,
+      fromPhoto,
       photo: null,
       photos: [],
       clips: [],
@@ -367,14 +376,25 @@ export default function App() {
                       ))}
                     </span>
                   </label>
-                  {/* sm:pt-6 lines the checkbox up with the controls, below their labels */}
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm sm:mt-6">
-                    <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-5 w-5 shrink-0 accent-gold" />
-                    <span className="leading-snug">
-                      AI motion video
-                      <span className="block text-xs text-stone">Off makes a cheaper photo-zoom reel</span>
-                    </span>
-                  </label>
+                  {/* sm:mt-6 lines the checkboxes up with the controls, below their labels */}
+                  <div className="sm:mt-6">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                      <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-5 w-5 shrink-0 accent-gold" />
+                      <span className="leading-snug">
+                        AI motion video
+                        <span className="block text-xs text-stone">Off makes a cheaper photo-zoom reel</span>
+                      </span>
+                    </label>
+                    {aiVideo && (
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                        <input type="checkbox" checked={fromPhoto} onChange={(e) => setFromPhoto(e.target.checked)} className="h-5 w-5 shrink-0 accent-gold" />
+                        <span className="leading-snug">
+                          Start from a photo
+                          <span className="block text-xs text-stone">Off lets the video model make the scene itself</span>
+                        </span>
+                      </label>
+                    )}
+                  </div>
                 </>
               )}
             </div>

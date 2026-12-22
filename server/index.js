@@ -19,6 +19,9 @@ const PORT = process.env.PORT || 8787
 const KEY = (process.env.FAL_KEY || '').replace(/\s+/g, '').replace(/^["']|["']$/g, '')
 const IMAGE_MODEL = process.env.IMAGE_MODEL || 'fal-ai/flux-pro/v1.1-ultra'
 const VIDEO_MODEL = process.env.VIDEO_MODEL || 'fal-ai/kling-video/v2.5-turbo/pro/image-to-video'
+// Reels that start with no photo: the video model makes the scene itself
+// from the description. Later parts still continue from the last frame.
+const TEXT_VIDEO_MODEL = process.env.TEXT_VIDEO_MODEL || 'fal-ai/kling-video/v2.5-turbo/pro/text-to-video'
 // One very wide photo for a whole carousel, made at the strip's exact size.
 const PANORAMA_MODEL = process.env.PANORAMA_MODEL || 'fal-ai/bytedance/seedream/v4/text-to-image'
 // Cuts the subject out of a photo (transparent PNG) so headlines can sit behind people.
@@ -324,18 +327,25 @@ async function lastFrame(clipSrc) {
     rmSync(out, { force: true })
   }
 }
+// A still from the start of a clip, saved as the reel's photo (library
+// thumbnail and photo-motion fallback) when there was no photo to start from.
+async function firstFrame(clipSrc, name) {
+  const file = `${name}.jpg`
+  await promisify(execFile)(ffmpegPath, ['-v', 'error', '-ss', '0.1', '-i', fileOf(clipSrc), '-frames:v', '1', '-q:v', '2', '-y', join(LIB_DIR, file)])
+  return `/api/files/${file}`
+}
 const NEGATIVE = 'scene change, cut, transition, morphing, melting, warping, liquid distortion, objects appearing or disappearing, new people appearing, face changing, distorted hands, extra fingers, text, letters, watermark, flicker'
 
-async function runJob(e, { prompts, aspect, layered, motions, panorama, directed, refs = [], durations = [] }) {
+async function runJob(e, { prompts, aspect, layered, motions, panorama, directed, refs = [], durations = [], textVideo = false }) {
   const set = (patch) => {
     Object.assign(e, patch)
     saveLibrary()
   }
   const n = prompts.length
   try {
-    set({ progress: n > 1 ? `Creating photos (0 of ${n})…` : 'Creating photo…' })
     let made = 0
-    const shots = await Promise.all(
+    if (!textVideo) set({ progress: n > 1 ? `Creating photos (0 of ${n})…` : 'Creating photo…' })
+    const shots = textVideo ? [] : await Promise.all(
       prompts.map((prompt, i) =>
         paid(refs[i] ? COST.edit : panorama ? COST.panorama : COST.image, async () => {
           const ref = refs[i] ? await productRef(refs[i]).catch(() => null) : null
@@ -402,14 +412,26 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama, directed
       for (let i = 0; i < durations.length; i++) {
         set({ progress: `Filming part ${i + 1} of ${durations.length}, 1 to 3 min each…` })
         const src = await paid(COST.clip * (durations[i] / 5), async () => {
-          const r = await fal.subscribe(VIDEO_MODEL, {
-            input: { prompt: motions[i] || motions[0], image_url: image, duration: String(durations[i]), negative_prompt: NEGATIVE },
+          // with no photo, the first part is made from the description alone
+          const fromText = textVideo && i === 0
+          const r = await fal.subscribe(fromText ? TEXT_VIDEO_MODEL : VIDEO_MODEL, {
+            input: fromText
+              ? { prompt: `${prompts[0]}. ${motions[0]}`.slice(0, 2500), aspect_ratio: '9:16', duration: String(durations[i]), negative_prompt: NEGATIVE }
+              : { prompt: motions[i] || motions[0], image_url: image, duration: String(durations[i]), negative_prompt: NEGATIVE },
           })
           const url = r.data?.video?.url
           if (!url) throw new Error('No video returned')
           return keep(url, `${e.id}-c${i}`)
         })
         clips.push(src)
+        if (textVideo && i === 0) {
+          try {
+            e.photos[0] = await firstFrame(src, `${e.id}-p0`)
+            set({ photo: e.photos[0], layouts: await layoutsFor(e) })
+          } catch (err) {
+            logError('frame', err)
+          }
+        }
         set({ clips: [...clips] })
         if (i < durations.length - 1) image = await lastFrame(src)
       }
@@ -473,8 +495,10 @@ app.post('/api/jobs', (req, res) => {
   // one-take reels: clip lengths in seconds (5 or 10 each, up to 20 in all)
   const durations = motions.length && Array.isArray(b.durations) ? b.durations.slice(0, 4).map((d) => (Number(d) === 10 ? 10 : 5)) : []
   if (durations.reduce((s, d) => s + d, 0) > 20) return res.status(400).json({ error: 'Reels are 20 seconds at most.' })
+  // AI reels with no starting photo: no photo is made or charged
+  const textVideo = b.format === 'video' && durations.length > 0 && b.fromPhoto === false
   const clipCost = durations.length ? durations.reduce((s, d) => s + (d / 5) * COST.clip, 0) : motions.length * COST.clip
-  const total = prompts.reduce((s, _, i) => s + (refs[i] ? COST.edit : panorama ? COST.panorama : COST.image), 0) + (b.layered === 'all' ? prompts.length * COST.cutout : b.layered ? COST.cutout : 0) + clipCost
+  const total = (textVideo ? 0 : prompts.reduce((s, _, i) => s + (refs[i] ? COST.edit : panorama ? COST.panorama : COST.image), 0)) + (b.layered === 'all' ? prompts.length * COST.cutout : b.layered ? COST.cutout : 0) + clipCost
   if (current().spent + total > BUDGET + 1e-9) return overBudget(res)
 
   const e = {
@@ -504,11 +528,12 @@ app.post('/api/jobs', (req, res) => {
     slides: panorama ? panorama.slides : 0,
     layouts: [],
     oneTake: durations.length > 0,
+    fromPhoto: !textVideo,
   }
   library.unshift(e)
   prune()
   saveLibrary()
-  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: b.layered === 'all' ? 'all' : Boolean(b.layered), motions, panorama, directed: Boolean(b.directed) && motions.length > 1, refs, durations })
+  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: b.layered === 'all' ? 'all' : Boolean(b.layered), motions, panorama, directed: Boolean(b.directed) && motions.length > 1, refs, durations, textVideo })
   res.json(e)
 })
 
