@@ -79,6 +79,10 @@ A carousel is one photo, generated at the width of every slide together (for 5 s
 - **Text placement.** After each photo is made, the server looks at it (and at the cut-out person) and picks the calmest corner for the text, top or bottom, left or right, and whether the text should be dark or light there. The big word goes first, in the top or bottom band that the person covers least (usually behind the head), so it layers behind them. The headline takes the calmest corner on the other half. Text is dark brown with a soft light fade behind it, and only turns white on a genuinely dark photo. The word's color is read from the background behind it, not the person. The see-through outline is a last resort, only used when the person hides the first or last letters of the word, or most of it.
 - **Colors.** The clinic's own palette from their site and logo: peach `#FCD1BF`, copper `#CC7947`, deep brown and white.
 
+## Carousel cover
+
+The first slide's person comes from FLUX 1.1 Pro Ultra, the most realistic people. It's framed one of two ways, picked at random: from a few steps back (waist-up, so the big word sits behind the person) or a close portrait with empty wall above the head (so the word sits just above the head). Seedream 4 edit then extends that photo to the right into the full panorama, and the FLUX photo is laid back over the first slide, fading into the panorama over its last 180 px. A carousel costs about $0.06 (cover) + $0.03 (panorama) + $0.018 (cutout).
+
 ## Reels: one scene, one camera move
 
 A reel is one scene filmed in one unbroken camera move, like a gimbal shot through a real room. There are no cuts and no morphing from one scene into another.

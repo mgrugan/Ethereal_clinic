@@ -366,7 +366,57 @@ async function firstFrame(clipSrc, name) {
 const CFG = Number(process.env.VIDEO_CFG || 0.7)
 const NEGATIVE = 'static camera, slow zoom only, scene change, cut, transition, morphing, melting, warping, liquid distortion, objects appearing or disappearing, new people appearing, face changing, distorted hands, extra fingers, text, letters, watermark, flicker'
 
-async function runJob(e, { prompts, aspect, layered, motions, panorama, directed, refs = [], durations = [], textVideo = false }) {
+// Carousels: the cover's person comes from the realistic photo model (FLUX),
+// then the edit model continues that same photo to the right as one wide
+// panorama. The FLUX photo is laid back over the first slide, fading into
+// the panorama just before the cut, so the person stays exactly as made.
+const FADE = 180 // px at the right edge of the first slide
+async function carouselPhoto(e, { prompt, coverPrompt, panorama, ref, set }) {
+  set({ progress: 'Creating the cover photo…' })
+  const coverUrl = await paid(COST.image, async () => {
+    const r = await fal.subscribe(IMAGE_MODEL, { input: imageInput(coverPrompt, '4:5') })
+    const url = r.data?.images?.[0]?.url
+    if (!url) throw new Error('No image returned')
+    return url
+  })
+  set({ progress: 'Extending it across the slides…' })
+  const part = Math.round(100 / panorama.slides)
+  const panoUrl = await paid(COST.edit, async () => {
+    const r = await fal.subscribe(EDIT_MODEL, {
+      input: {
+        prompt: `Extend the first reference photo to the right into one wide seamless panoramic photograph. The left ${part} percent of the panorama is the first reference photo exactly as it is: the same person, face, pose, clothes, room, light and colors, in the same place. ${prompt}`,
+        image_urls: [coverUrl, ...(ref ? [ref] : [])],
+        image_size: { width: panorama.width, height: panorama.height },
+        num_images: 1,
+        enable_safety_checker: true,
+      },
+    })
+    const url = r.data?.images?.[0]?.url
+    if (!url) throw new Error('No image returned')
+    return url
+  })
+  const get = async (url) => {
+    const r = await fetch(url)
+    if (!r.ok) throw new Error(`download failed ${r.status}`)
+    return Buffer.from(await r.arrayBuffer())
+  }
+  const [coverBuf, panoBuf] = await Promise.all([get(coverUrl), get(panoUrl)])
+  const W = 1080
+  const H = panorama.height
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="${(W - FADE) / W}" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/></svg>`,
+  )
+  const alpha = await sharp(mask).extractChannel(0).raw().toBuffer()
+  const cover = await sharp(coverBuf).resize(W, H, { fit: 'cover' }).removeAlpha().joinChannel(alpha, { raw: { width: W, height: H, channels: 1 } }).png().toBuffer()
+  const out = await sharp(panoBuf).resize(panorama.width, H, { fit: 'cover' }).composite([{ input: cover, left: 0, top: 0 }]).jpeg({ quality: 92 }).toBuffer()
+  const file = `${e.id}-p0.jpg`
+  await writeFile(join(LIB_DIR, file), out)
+  e.photos[0] = `/api/files/${file}`
+  set({ photo: e.photos[0] })
+  return fal.storage.upload(new Blob([out], { type: 'image/jpeg' }))
+}
+
+async function runJob(e, { prompts, aspect, layered, motions, panorama, directed, refs = [], durations = [], textVideo = false, coverPrompt = '' }) {
   const set = (patch) => {
     Object.assign(e, patch)
     saveLibrary()
@@ -375,7 +425,8 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama, directed
   try {
     let made = 0
     if (!textVideo) set({ progress: n > 1 ? `Creating photos (0 of ${n})…` : 'Creating photo…' })
-    const shots = textVideo ? [] : await Promise.all(
+    const coverRef = panorama && coverPrompt && refs[0] ? await productRef(refs[0]).catch(() => null) : null
+    const shots = textVideo ? [] : panorama && coverPrompt ? [await carouselPhoto(e, { prompt: prompts[0], coverPrompt, panorama, ref: coverRef, set })] : await Promise.all(
       prompts.map((prompt, i) =>
         paid(refs[i] ? COST.edit : panorama ? COST.panorama : COST.image, async () => {
           const ref = refs[i] ? await productRef(refs[i]).catch(() => null) : null
@@ -528,7 +579,9 @@ app.post('/api/jobs', (req, res) => {
   // AI reels with no starting photo: no photo is made or charged
   const textVideo = b.format === 'video' && durations.length > 0 && b.fromPhoto === false
   const clipCost = durations.length ? durations.reduce((s, d) => s + (d / 5) * COST.clip, 0) : motions.length * COST.clip
-  const total = (textVideo ? 0 : prompts.reduce((s, _, i) => s + (refs[i] ? COST.edit : panorama ? COST.panorama : COST.image), 0)) + (b.layered === 'all' ? prompts.length * COST.cutout : b.layered ? COST.cutout : 0) + clipCost
+  // carousels with a cover prompt: a FLUX cover plus one edit for the panorama
+  const coverPrompt = panorama ? text(b.cover, 3000) : ''
+  const total = (textVideo ? 0 : coverPrompt ? COST.image + COST.edit : prompts.reduce((s, _, i) => s + (refs[i] ? COST.edit : panorama ? COST.panorama : COST.image), 0)) + (b.layered === 'all' ? prompts.length * COST.cutout : b.layered ? COST.cutout : 0) + clipCost
   if (current().spent + total > BUDGET + 1e-9) return overBudget(res)
 
   const e = {
@@ -563,7 +616,7 @@ app.post('/api/jobs', (req, res) => {
   library.unshift(e)
   prune()
   saveLibrary()
-  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: b.layered === 'all' ? 'all' : Boolean(b.layered), motions, panorama, directed: Boolean(b.directed) && motions.length > 1, refs, durations, textVideo })
+  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: b.layered === 'all' ? 'all' : Boolean(b.layered), motions, panorama, directed: Boolean(b.directed) && motions.length > 1, refs, durations, textVideo, coverPrompt })
   res.json(e)
 })
 

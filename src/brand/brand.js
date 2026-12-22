@@ -96,3 +96,15 @@ export function panoramaPrompt(subject, slides, product = false, solution = '') 
     photoStyle(product),
   ].join(', ')
 }
+
+// The carousel cover is made on its own by the realistic photo model, framed
+// so the big word can sit behind or just above the person. One of two
+// framings is picked each time, for variety.
+export const COVER_FRAMINGS = [
+  'photographed from a few steps back: waist-up, the person sharp and centered, their head around the middle of the frame, plain empty wall filling the top third above the head',
+  'head-and-shoulders portrait from the front or three-quarter view, face sharp and in focus, the head in the lower middle of the frame, plain empty wall filling the top 35 percent above the head',
+]
+export function coverPrompt(subject) {
+  const framing = COVER_FRAMINGS[Math.floor(Math.random() * COVER_FRAMINGS.length)]
+  return photoPrompt(`one real person, ${subject}`, framing)
+}

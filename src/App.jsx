@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, panoramaPrompt, photoPrompt } from './brand/brand.js'
+import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, coverPrompt, panoramaPrompt, photoPrompt } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption, displayWord } from './content/ideas.js'
 import { pickWord, reelPlan } from './content/stories.js'
 import { PRODUCTS, productPrompt } from './content/products.js'
@@ -139,10 +139,18 @@ export default function App() {
     : format === 'video'
       ? count * ((aiVideo && !fromPhoto ? 0 : costs.image) + (aiVideo ? (seconds / CLIP_SECONDS) * costs.clip : 0))
       : format === 'carousel'
-        ? count * ((costs.panorama || costs.image) + cut)
+        ? count * (costs.image + (costs.edit || costs.panorama || 0) + cut)
         : count * (costs.image + cut)
   const left = health?.usage ? health.usage.budget - health.usage.spent : 0
   const overBudget = live && estimate > left + 1e-9
+
+  // Who is on a carousel's cover: her description, or the idea's problem shot
+  // when it shows a person (it matches the problem headline), or its scene.
+  function carouselCover(r) {
+    if (r.brief) return r.brief
+    const problem = r.idea.story?.problem?.shot || ''
+    return /\b(woman|man|she|her)\b/.test(problem) ? problem : r.idea.scene.replace(/ from the reference image/g, '')
+  }
 
   // The photo prompts for one result: one per photo it needs.
   function photoPrompts(r, fmt) {
@@ -188,6 +196,8 @@ export default function App() {
         durations: fmt === 'video' && r.aiVideo ? reelPlan(r.idea, r.seconds).parts : undefined,
         aiVideo: r.aiVideo,
         fromPhoto: r.fromPhoto,
+        // carousels: the cover's person, made on its own by the realistic model
+        cover: fmt === 'carousel' ? coverPrompt(carouselCover(r)) : undefined,
         aspect: SIZES[fmt].photoAspect || SIZES[fmt].aspect,
         slides: fmt === 'carousel' ? carouselSlides(r.idea).length : 0,
         // reels have one clean text layer: the camera moves, so text behind a
