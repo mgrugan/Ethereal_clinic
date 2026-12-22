@@ -60,7 +60,7 @@ Each Generate click makes 1 to 4 options. If a click would go over the monthly c
 
 ## Layered designs
 
-Posts and carousel covers set a huge word (GLOW, RENEW, SCULPT...) behind the person, like a magazine cover. The server cuts the subject out of the photo, and the design stacks photo, word, then the cut-out subject on top. The word for each service is in `src/content/ideas.js` (`DISPLAY_WORD`). Carousel slides have a thin arrow on the right edge instead of the word "Swipe".
+Posts and carousel covers set a huge word (GLOW, RENEW, SCULPT...) behind the person, like a magazine cover. The server cuts the subject out of the photo, and the design stacks photo, word, then the cut-out subject on top. The word for each service is in `src/content/ideas.js` (`DISPLAY_WORD`). The carousel cover has one thin arrow at the top right instead of the word "Swipe". Where the person covers the big word, a thin outline of the word is drawn over them so it still reads. If a photo comes out too close (the person covers more than about 55% of the frame), the post shows it at 75% size over a soft blurred copy of itself.
 
 ## Library
 

@@ -94,7 +94,7 @@ export const IDEAS = [
     caption:
       'Tight, flaky, a little dull? That is your skin barrier asking for help, not a sign you need a stronger product. Our hydrating facials focus on calming and rebuilding moisture so your skin stays comfortable through the gray months.',
     tags: ['#WinterSkincare', '#HydratingFacial', '#SkinBarrier'],
-    scene: 'close-up of a woman\'s cheek and jaw wrapped in a soft cream knit scarf by a rain-streaked window, dewy hydrated skin',
+    scene: 'medium shot of a woman from the waist up by a rain-streaked window, a soft cream knit scarf around her neck, dewy hydrated skin, the window and room visible around her',
     motion: 'rain drops sliding down the window behind her, she gently tucks the scarf',
     beats: ['Tight, flaky, dull?', 'Your barrier is tired', 'Hydrating facials, booking now'],
   },
@@ -176,7 +176,7 @@ export const IDEAS = [
     caption:
       'The easiest anti-aging step costs the least and takes ten seconds. Clouds do not block UV, so daily SPF belongs in your routine all year, even here.',
     tags: ['#SPFEveryDay', '#SkincareMyths', '#AntiAging'],
-    scene: 'woman\'s hand applying a small amount of white sunscreen to the back of her other hand, overcast window light, cozy sweater sleeves',
+    scene: 'medium shot of a woman in a cozy cream sweater by an overcast window, smoothing in a thin even layer of sunscreen with her fingertips, a tidy tube beside her on the sill, the room visible around her',
     motion: 'fingers slowly blend the cream into skin, cloud light shifts',
     beats: ['"It\'s cloudy"', 'UV still gets through', 'SPF. Every day.'],
   },
@@ -220,7 +220,7 @@ export const IDEAS = [
     caption:
       'The filler results you notice are the ones that went too far. The ones you do not notice are everywhere. Our approach is conservative and tailored, so you look refreshed and still entirely like yourself.',
     tags: ['#DermalFiller', '#NaturalFiller', '#SubtleResults'],
-    scene: 'close-up profile of a woman in her thirties with natural cheek and lip contours, soft window light, minimal makeup, linen shirt',
+    scene: 'shoulders-up profile of a woman in her thirties by a window, natural cheek and lip contours, the room softly visible behind her, soft window light, minimal makeup, linen shirt',
     motion: 'she slowly turns her head from profile toward camera, calm expression',
     beats: ['Can you tell?', 'Neither can anyone else', 'Natural filler, by consultation'],
   },
@@ -262,7 +262,7 @@ export const IDEAS = [
     caption:
       'When foundation settles into every pore and scar, more coverage is not the answer. RF microneedling works below the surface to encourage new collagen, which can gradually smooth texture.',
     tags: ['#RFMicroneedling', '#AcneScars', '#SkinTexture'],
-    scene: 'extreme macro photo of healthy smooth skin on a cheek with soft peach fuzz in warm light, natural pores visible',
+    scene: 'portrait of a woman from the shoulders up in warm light, healthy smooth skin with natural pores and soft peach fuzz, a calm room behind her',
     motion: 'very slow macro drift across the skin surface, light shifting',
     beats: ['Makeup settling in?', 'That\'s texture', 'RF microneedling can help'],
   },
@@ -496,7 +496,7 @@ export const IDEAS = [
     caption:
       'Oily by afternoon but tight after cleansing? That is often dehydration, not oiliness. Dry and dehydrated skin need different care, and we can tell you which one you are dealing with.',
     tags: ['#DehydratedSkin', '#SkinTypes', '#SkincareTips'],
-    scene: 'macro shot of a single clear drop of water on soft skin of an inner wrist, warm cream backdrop',
+    scene: 'a single clear drop of serum falling from a glass dropper onto a woman\'s inner wrist, shot from a little distance, warm cream backdrop',
     motion: 'the water drop slowly spreads and absorbs into the skin',
     beats: ['Oily but tight?', 'Probably dehydrated', 'Not oily'],
   },
@@ -517,7 +517,7 @@ export const IDEAS = [
     caption:
       'Most routines stop at the jawline. Your neck, chest and hands see just as much sun and usually get far less care. Two small habits make a real difference.',
     tags: ['#NeckCare', '#HandCare', '#AntiAgingTips'],
-    scene: 'elegant woman\'s hands and neck, applying cream to her collarbone, simple gold necklace, soft natural light, real skin texture',
+    scene: 'medium shot of an elegant woman from the waist up, fingertips smoothing an invisible thin layer of cream on her collarbone, simple gold necklace, soft natural light, real skin texture',
     motion: 'fingers slowly smooth cream along the collarbone',
     beats: ['Great face routine?', 'Your neck noticed', 'Don\'t stop at your jaw'],
   },

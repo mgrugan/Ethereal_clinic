@@ -1,3 +1,4 @@
+import { useId } from 'react'
 // Shared building blocks for every template, so all output uses the same
 // logo lockup, type scale and spacing.
 
@@ -71,10 +72,21 @@ export function Cutout({ src, className = '', style }) {
 }
 
 // A word stretched to an exact width, for the big type behind the subject.
-export function BigWord({ text, width, size = 300, className = '', style, fill = 'currentColor', weight = 500, tracking = 0.04 }) {
+export function BigWord({ text, width, size = 300, className = '', style, fill = 'currentColor', weight = 500, tracking = 0.04, outline }) {
   const h = Math.round(size * 0.78)
+  const id = useId().replace(/:/g, '')
   return (
-    <svg className={className} style={style} width={width} height={h} viewBox={`0 0 ${width} ${h}`} aria-hidden>
+    <svg className={className} style={style} width={width} height={h} viewBox={`0 0 ${width} ${h}`} overflow="visible" aria-hidden>
+      {outline && (
+        // traces only the outside edge of each letter: grow the letters a
+        // little, then take the letters themselves away
+        <filter id={`hollow-${id}`} x="-5%" y="-10%" width="110%" height="120%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius={outline} result="grown" />
+          <feComposite in="grown" in2="SourceAlpha" operator="out" result="ring" />
+          <feFlood floodColor="#fbf6f1" />
+          <feComposite in2="ring" operator="in" />
+        </filter>
+      )}
       <text
         x="0"
         y={Math.round(size * 0.74)}
@@ -82,6 +94,7 @@ export function BigWord({ text, width, size = 300, className = '', style, fill =
         textLength={width}
         lengthAdjust="spacingAndGlyphs"
         fill={fill}
+        filter={outline ? `url(#hollow-${id})` : undefined}
         style={{ fontFamily: 'var(--font-display)', fontWeight: weight, letterSpacing: `${tracking}em` }}
       >
         {text}

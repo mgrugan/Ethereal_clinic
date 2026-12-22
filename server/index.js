@@ -250,7 +250,15 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama }) {
           const r = await fal.subscribe(CUTOUT_MODEL, { input: { image_url: source } })
           const url = r.data?.image?.url
           if (!url) throw new Error('No cutout returned')
-          set({ cutout: await keep(url, `${e.id}-cut`) })
+          const cut = await keep(url, `${e.id}-cut`)
+          // How much of the frame the person takes up (share of solid pixels),
+          // so the design can step back if the photo came out too close.
+          let fill = null
+          try {
+            const { channels } = await sharp(fileOf(cut)).ensureAlpha().extractChannel(3).stats()
+            fill = Math.round((channels[0].mean / 255) * 100) / 100
+          } catch {}
+          set({ cutout: cut, fill })
         })
       } catch (err) {
         if (err instanceof OverBudget) throw err

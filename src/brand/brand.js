@@ -31,6 +31,9 @@ export const PHOTO_STYLE = [
   'soft natural window light, warm neutral palette of cream, blush and muted gold',
   'real unretouched skin texture with visible pores, no airbrushing',
   'candid and calm, shallow depth of field, generous empty space for text',
+  'medium or wide framing, never a tight close-up: the person or object takes up at most two thirds of the frame, with the room visible around them',
+  'any cream, serum or oil looks clean and refined: a neat smooth swirl in an open jar, a tidy dollop, a single drop, or already rubbed in, never messy blobs, puddles or smears',
+  'massage and treatments look calm and tidy: neatly folded towels, clean hands, products in plain unlabeled bottles',
   'no text, no letters, no logos, no watermark, no product labels',
 ].join(', ')
 
@@ -62,7 +65,7 @@ export function cleanBrief(text) {
 
 // For layered designs (big word behind the subject): keep the subject central
 // with room above, so the word can sit behind their head and shoulders.
-export const DEPTH_FRAMING = 'subject centered in the frame, head and shoulders in the middle third, clear space above the head'
+export const DEPTH_FRAMING = 'medium shot, subject centered from the waist up, taking up about half of the frame, clear space above the head and room visible on both sides'
 
 // A carousel is one continuous photo the width of every slide together, so
 // swiping moves through a single scene. The person stands at the far left

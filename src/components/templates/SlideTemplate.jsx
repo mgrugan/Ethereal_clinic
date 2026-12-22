@@ -42,6 +42,7 @@ export default function CarouselStrip({ idea, photos = [], cutout, word, headlin
       {/* 2. Big word behind the person on the cover */}
       <BigWord text={word} width={w - 120} size={330} className="absolute left-[60px] top-[150px] text-cream" style={{ opacity: 0.94 }} />
       <Cutout src={cutout} className="absolute left-0 top-0" style={{ width: w, height: h }} />
+      {cutout && <BigWord text={word} width={w - 120} size={330} outline={3} className="absolute left-[60px] top-[150px]" />}
 
       {/* 3. Shading, continuous across the cuts: a soft top band for the
           logo, a bottom band for the text, and a deeper wash that builds
@@ -60,8 +61,8 @@ export default function CarouselStrip({ idea, photos = [], cutout, word, headlin
       {/* 4. Text, one block per slide */}
       {slides.map((slide, i) => (
         <div key={i} className="absolute top-0" style={{ left: i * w, width: w, height: h }}>
-          {/* a thin arrow on the right edge of every slide but the last */}
-          {i < n - 1 && <SwipeArrow className="absolute right-[44px] top-1/2 -translate-y-1/2 text-cream/90" width={96} />}
+          {/* one thin arrow, top right of the cover, level with the logo */}
+          {i === 0 && <SwipeArrow className="absolute right-[64px] top-[80px] text-cream/90" width={110} />}
 
           {slide.kind === 'cover' && (
             <>

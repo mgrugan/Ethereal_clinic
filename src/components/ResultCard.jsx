@@ -101,7 +101,7 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
       <div ref={boxRef} className="relative mx-auto" style={wide ? undefined : { maxWidth: colW }}>
         {format === 'post' && (
           <Frame ref={postRef} w={size.w} h={size.h} display={boxW} className="rounded-lg">
-            <PostTemplate variant={result.variant} photo={result.photo} cutout={result.cutout} word={displayWord(idea)} eyebrow={idea.service} headline={headline} sub={sub} />
+            <PostTemplate variant={result.variant} photo={result.photo} cutout={result.cutout} fill={result.fill} word={displayWord(idea)} eyebrow={idea.service} headline={headline} sub={sub} />
           </Frame>
         )}
 
