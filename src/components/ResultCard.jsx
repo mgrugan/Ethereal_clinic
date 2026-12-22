@@ -100,11 +100,11 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
       <div ref={boxRef} className="relative mx-auto" style={wide ? undefined : { maxWidth: colW }}>
         {format === 'post' && (
           <Frame ref={postRef} w={size.w} h={size.h} display={boxW} className="rounded-lg">
-            <PostTemplate variant={result.variant} idea={idea} layout={result.layouts?.[0]} photo={result.photo} cutout={result.cutout} fill={result.fill} word={word} eyebrow={idea.service} headline={headline} sub={sub} />
+            <PostTemplate variant={result.variant} idea={idea} outline={result.outline !== false} layout={result.layouts?.[0]} photo={result.photo} cutout={result.cutout} fill={result.fill} word={word} eyebrow={idea.service} headline={headline} sub={sub} />
           </Frame>
         )}
 
-        {format === 'carousel' && <Carousel idea={idea} photos={result.photos} cutout={result.cutout} layouts={result.layouts} word={word} headline={headline} size={size} stripRef={stripRef} display={boxW} />}
+        {format === 'carousel' && <Carousel idea={idea} photos={result.photos} cutout={result.cutout} layouts={result.layouts} outline={result.outline !== false} word={word} headline={headline} size={size} stripRef={stripRef} display={boxW} />}
 
         {format === 'video' && <Reel result={result} beats={beats} size={size} display={boxW} />}
 
@@ -113,8 +113,7 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
         )}
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-cream/70 backdrop-blur-[2px]">
-            <div className="flex items-center gap-3 rounded-[10px] bg-white px-4 py-2 text-sm text-espresso shadow">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-gold" />
+            <div className="rounded-[10px] bg-white px-4 py-2 text-sm text-espresso shadow">
               {result.progress}
             </div>
           </div>
@@ -187,7 +186,7 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
 // Preview of the seamless strip. It scrolls and snaps one slide at a time,
 // like Instagram. Arrow buttons, the slide numbers and the keyboard's arrow
 // keys move one slide at a time too.
-function Carousel({ idea, photos, cutout, layouts, word, headline, size, stripRef, display }) {
+function Carousel({ idea, photos, cutout, layouts, outline, word, headline, size, stripRef, display }) {
   const n = carouselSlides(idea).length
   const scroller = useRef(null)
   const [at, setAt] = useState(0)
@@ -213,7 +212,7 @@ function Carousel({ idea, photos, cutout, layouts, word, headline, size, stripRe
         >
           <div className="relative" style={{ width: n * display }}>
             <Frame ref={stripRef} w={size.w * n} h={size.h} display={n * display}>
-              <CarouselStrip idea={idea} photos={photos} cutout={cutout} layouts={layouts} word={word} headline={headline} w={size.w} h={size.h} />
+              <CarouselStrip idea={idea} photos={photos} cutout={cutout} layouts={layouts} outline={outline} word={word} headline={headline} w={size.w} h={size.h} />
             </Frame>
             {Array.from({ length: n }, (_, i) => (
               <div key={i} className="absolute top-0 h-full snap-start" style={{ left: i * display, width: display }} />

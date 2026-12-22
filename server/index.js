@@ -530,6 +530,7 @@ app.post('/api/jobs', (req, res) => {
     sub: text(b.sub, 300),
     caption: text(b.caption, 4000),
     word: text(b.word, 20),
+    outline: b.outline !== false,
     beats: textList(b.beats, 6).map((x) => x.slice(0, 120)),
     cutouts: [],
     photo: null,

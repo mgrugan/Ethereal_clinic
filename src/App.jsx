@@ -194,6 +194,7 @@ export default function App() {
         // still cut-out person would not line up
         layered: fmt === 'video' ? false : fmt === 'carousel' || (fmt === 'post' && r.variant !== 'arch'),
         word: r.word,
+        outline: r.outline,
         beats: r.beats,
         ideaId: r.idea.id,
         variant: r.variant,
@@ -247,6 +248,9 @@ export default function App() {
       variant: POST_VARIANTS[n % POST_VARIANTS.length],
       caption: buildCaption(idea),
       word: format === 'video' ? '' : pickWord(idea, displayWord(idea)),
+      // the big word: about half get the see-through outline over the
+      // person, the rest are simply layered behind them
+      outline: Math.random() < 0.5,
       beats: format === 'video' ? reelPlan(idea, seconds).beats : [],
       status: live ? 'working' : 'ready',
       progress: 'Starting…',

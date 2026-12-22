@@ -89,8 +89,9 @@ export function panoramaPrompt(subject, slides, product = false, solution = '') 
     subject,
     `the main person is at the far left of the frame, filling the left ${part} percent, head and shoulders, clear space above the head`,
     ...people,
-    `the people are spread evenly across the width with calm space between them, each one whole inside their own ${part} percent wide part of the frame, never cut in half`,
-    'all in the same calm room: soft daylight, linen, plants, a treatment bed, skincare on a shelf',
+    'the people are spread evenly across the width with calm open space between them, no person close to another',
+    'all in one single continuous room photographed in one exposure: the same walls, floor, soft daylight and color running unbroken from the left edge to the right edge, linen, plants, a treatment bed, skincare on a shelf',
+    'not a collage, no panels, no split screen, no borders, no dividing lines, no frames, no seams',
     'lower third of the whole frame calm and uncluttered, one consistent eye level and light direction across the whole width',
     photoStyle(product),
   ].join(', ')

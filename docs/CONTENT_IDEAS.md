@@ -6,395 +6,511 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 | # | Service | Type | Customer want | Hook |
 |---|---|---|---|---|
-| 1 | Facials | Seasonal | Skin that does not feel tight and flaky all winter | Your skin is not "just dry." Your barrier is tired. |
-| 2 | Facials | Seasonal | Glowing skin despite months of gray Seattle weather | Gray skies. That does not mean gray skin. |
-| 3 | Facials | How it feels | To know what to expect before booking a first facial | Never had a professional facial? Here is exactly what happens. |
-| 4 | Medical-grade skincare | Routine | A simple routine that works instead of a shelf of random products | You do not need 12 products. You need the right 3. |
-| 5 | Medical-grade skincare | Myth vs fact | To slow down visible aging without complicated treatments | Myth: You do not need sunscreen when it is cloudy. |
-| 6 | Anti-aging treatments | Educate | To stop being told "you look tired" | If people keep asking if you are tired, read this. |
-| 7 | Dermal fillers | Myth vs fact | Filler results that nobody can spot | Myth: Filler always looks obvious. |
-| 8 | Dermal fillers | How it feels | To feel safe and informed before a first injectable appointment | Thinking about filler for the first time? Save this. |
-| 9 | RF microneedling | Educate | Smoother texture and less visible acne scarring | Makeup sitting in every pore and scar? That is texture. |
-| 10 | BBL photofacial | Educate | Clearer, more even skin tone without covering up | Those sun spots from last summer? They do not have to stay. |
-| 11 | Medical-grade skincare | Trust | Honest help with stubborn pigmentation like melasma | Melasma is stubborn. Anyone who promises a quick fix is not being honest. |
-| 12 | SculpSure body contouring | Educate | To shift the one area that will not change with diet and exercise | You eat well. You work out. That one area still will not budge. |
-| 13 | Body contouring | Educate | A more defined jawline and less fullness under the chin | Avoiding side-profile photos? You are not the only one. |
-| 14 | Massage therapy | How it feels | An hour where nobody needs anything from her | When is the last time you had an hour that was only yours? |
-| 15 | Facials | Seasonal | To look her best in holiday photos | Holiday photos last forever. Plan your skin now. |
-| 16 | Medical-grade skincare | Seasonal | A realistic fresh start for her skin in the new year | Forget "new year, new you." Try "new year, same you, better skin." |
-| 17 | Gift cards | Seasonal | An easy gift that feels thoughtful | The gift nobody returns. |
-| 18 | Consultations | Trust | Honest advice without being upsold | We will sometimes tell you not to book a treatment. |
-| 19 | Clinic | Trust | A calm, clean, welcoming place to be treated | Not a sterile clinic. Not a fluffy spa. Somewhere in between. |
-| 20 | Facials | Educate | To figure out what her skin actually needs | Oily by noon but tight after washing? Your skin might be dehydrated, not oily. |
-| 21 | Anti-aging treatments | Educate | Her neck and hands to match her face | You take great care of your face. Your neck and hands noticed. |
+| 1 | HydraFacial & facials | Seasonal | To look fresh in photos at an event without risking a reaction | Big day coming? Book your HydraFacial 2 to 3 days before. |
+| 2 | HydraFacial & facials | Educate | To know which HydraFacial to book | Express, Deluxe or Platinum? Here is the difference. |
+| 3 | HydraFacial & facials | Myth vs fact | A facial that will not leave her sensitive skin red and angry | Every facial leaves your skin red? It might not be your skin. |
+| 4 | Epionce skincare | Product | Anti-aging results without the irritation she got from retinol | Peeling, red, flaky. And you were told that means it is working. |
+| 5 | Epionce skincare | Myth vs fact | An SPF she will actually wear every day under makeup | No sun all day, and your skin still paid for it. |
+| 6 | Epionce skincare | Routine | Clearer skin without drying it out | You have tried everything. They still come back. |
+| 7 | Epionce skincare | Product | Skincare that does not clog pores when she works out | You work out for your health. Your skin keeps paying for it. |
+| 8 | Epionce skincare | Product | Less puffy, tired-looking eyes in the morning | Eight hours of sleep, and you still look tired. |
+| 9 | Epionce skincare | Seasonal | Skin that does not feel tight and flaky all winter | More moisturizer, and it is still tight by noon. |
+| 10 | Epionce skincare | Routine | A once-a-week treat that makes skin look firmer | One mask, once a week. That is the whole ritual. |
+| 11 | Epionce skincare | Educate | To stop guessing which cleanser suits her skin | That squeaky clean feeling is a warning, not a win. |
+| 12 | Botox & Jeuveau | Educate | To know when results show and how long they last | Booked Botox? Here is the timeline. |
+| 13 | Botox & Jeuveau | How it feels | To know if it hurts before she books | "Does Botox hurt?" Here is the honest answer. |
+| 14 | Botox & Jeuveau | Educate | Relief from jaw clenching and a slimmer jawline | Your jaw aches when you wake up, and you do not know why. |
+| 15 | Botox & Jeuveau | Educate | To stop sweating through her shirts | You plan your outfits around it. |
+| 16 | Juvederm fillers | Educate | To understand what filler can do besides lips | Same skincare, same sleep, but something looks different. |
+| 17 | Juvederm fillers | How it feels | Natural lips without looking overdone | Nervous about lip filler? Most first-timers are. |
+| 18 | Juvederm fillers | Educate | To stop being told she looks tired | You slept eight hours. People still say it. |
+| 19 | Microneedling & lasers | Educate | Smoother skin after years of acne scars | Clear skin, and you still hide your cheeks in photos. |
+| 20 | Microneedling & lasers | Educate | Firmer, smoother skin and smaller-looking pores | Serums, peels, masks. The texture is still there. |
+| 21 | Microneedling & lasers | Seasonal | To fade the sun spots that showed up after summer | Your tan faded. Those spots did not. |
+| 22 | SculpSure & TempSure | Educate | To lose the pocket of fat that will not shift with exercise | You work out. You eat well. It is still there. |
+| 23 | SculpSure & TempSure | Educate | A sharper jaw and less fullness under the chin | You know your angles. Side-on is not one of them. |
+| 24 | SculpSure & TempSure | Educate | Firmer skin and less cellulite without surgery | You hit your goal. Your skin did not get the memo. |
+| 25 | Lashes & brows | Routine | Lashes that look done without mascara | Curl, coat, touch up, repeat. |
+| 26 | Clinic | Trust | To trust the person holding the needle | Who is doing your injections matters. |
+| 27 | Clinic | Trust | A clinic close to home with hours that fit | Kirkland or Mercer Island. Pick the one closer to you. |
 
-## Winter skin, rescued
+## Your pre-event glow
 
-- **Service:** Facials
-- **Want:** Skin that does not feel tight and flaky all winter
-- **Hook:** Your skin is not "just dry." Your barrier is tired.
-- **Reel text beats:** Tight, flaky, dull? → Your barrier is tired → Hydrating facials, booking now
-
-**Carousel**
-
-1. **Why it happens:** Cold air outside, dry heat inside. Your skin loses water faster than it can hold it.
-2. **What does not help:** Scrubbing harder. Hot showers. Piling on five new products at once.
-3. **What does:** A gentle cleanse, a barrier-repair moisturizer, and a hydrating facial to reset.
-4. **Your reset:** Book a hydrating facial in Kirkland or on Mercer Island.
-
-**Caption:** Tight, flaky, a little dull? That is your skin barrier asking for help, not a sign you need a stronger product. Our hydrating facials focus on calming and rebuilding moisture so your skin stays comfortable through the gray months.
-
-**Hashtags:** #MedSpa #Skincare #WinterSkincare #KirklandMedSpa #EtherealRejuvenation
-
-## Bring back your glow
-
-- **Service:** Facials
-- **Want:** Glowing skin despite months of gray Seattle weather
-- **Hook:** Gray skies. That does not mean gray skin.
-- **Reel text beats:** Gray skies → Not gray skin → Book your glow facial
+- **Service:** HydraFacial & facials
+- **Want:** To look fresh in photos at an event without risking a reaction
+- **Hook:** Big day coming? Book your HydraFacial 2 to 3 days before.
+- **Reel text beats:** Big day coming? → HydraFacial, 2 to 3 days before → Book your glow
 
 **Carousel**
 
-1. **Dull is not permanent:** Dead skin builds up when cell turnover slows. Light exfoliation brings fresh skin forward.
-2. **Glow is hydration:** Skin that holds water reflects light. That is what "glow" really is.
-3. **One hour, one reset:** Cleanse, exfoliate, hydrate, protect. You leave looking rested.
+1. **Timing:** Book 2 to 3 days before the event. Skin has settled and looks its freshest.
+2. **No downtime:** You can wear makeup after. Nobody will know you had anything done.
+3. **Built for you:** Express, Deluxe or Platinum, with boosters and LED light therapy as add-ons.
 
-**Caption:** Months of gray can leave skin looking as tired as the sky. A glow facial clears away dullness and floods skin with hydration, so you look rested even when the forecast is not.
+**Caption:** Weddings, reunions, holiday parties, headshots. A HydraFacial cleanses, exfoliates and hydrates in one visit, and it is gentle enough for sensitive skin. Book it 2 to 3 days before the day for the best glow.
 
-**Hashtags:** #MedSpa #Skincare #GlowFacial #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #Skincare #HydraFacial #KirklandMedSpa #EtherealRejuvenation
 
-## Your first facial
+## Which HydraFacial?
 
-- **Service:** Facials
-- **Want:** To know what to expect before booking a first facial
-- **Hook:** Never had a professional facial? Here is exactly what happens.
-- **Reel text beats:** Your first facial → Talk, treat, protect → Nothing to be nervous about
-
-**Carousel**
-
-1. **1. We talk first:** Your concerns, your routine, anything your skin reacts to.
-2. **2. Cleanse & analyze:** We look at your skin up close to choose the right treatment.
-3. **3. Treat:** Exfoliation, extractions if needed, a mask chosen for your skin.
-4. **4. Protect & plan:** Moisture, SPF, and simple home-care advice you will actually use.
-
-**Caption:** Booking your first facial should feel exciting, not intimidating. Here is what a visit with us looks like, from the first conversation to the last layer of SPF.
-
-**Hashtags:** #MedSpa #Skincare #FirstFacial #KirklandMedSpa #EtherealRejuvenation
-
-## The 3-step routine
-
-- **Service:** Medical-grade skincare
-- **Want:** A simple routine that works instead of a shelf of random products
-- **Hook:** You do not need 12 products. You need the right 3.
-- **Reel text beats:** 12 products? → You need 3 → Cleanse. Treat. Protect.
+- **Service:** HydraFacial & facials
+- **Want:** To know which HydraFacial to book
+- **Hook:** Express, Deluxe or Platinum? Here is the difference.
+- **Reel text beats:** Express, Deluxe, Platinum? → 30, 45 or 60 minutes → Ask which fits your skin
 
 **Carousel**
 
-1. **Cleanse:** Gentle, every morning and night. If your skin squeaks, it is too harsh.
-2. **Treat:** One targeted product for your main concern. Let it work for weeks, not days.
-3. **Protect:** Moisturizer and daily SPF. Yes, in Seattle. Yes, in winter.
-4. **Not sure which?:** We will match medical-grade Epionce products to your skin.
+1. **Express, 30 min:** The quick version. Cleanse, exfoliate and hydrate on a lunch break.
+2. **Deluxe, 45 min:** More time for your skin, with a booster chosen for you.
+3. **Platinum, 60 min:** The full treatment, with room for LED light therapy and extra boosters.
+4. **How often:** Monthly sessions keep the results going.
 
-**Caption:** A crowded bathroom shelf is not a routine. We carry Epionce medical-grade skincare and will help you build a simple routine around what your skin actually needs.
+**Caption:** Every HydraFacial cleanses, exfoliates and hydrates. The difference is how much time and how many extras you want. Not sure? Ask at your visit and we will match it to your skin.
+
+**Hashtags:** #MedSpa #Skincare #HydraFacial #KirklandMedSpa #EtherealRejuvenation
+
+## Red after every facial?
+
+- **Service:** HydraFacial & facials
+- **Want:** A facial that will not leave her sensitive skin red and angry
+- **Hook:** Every facial leaves your skin red? It might not be your skin.
+- **Reel text beats:** Too sensitive for facials? → Not this one → Gentle. Customized.
+
+**Carousel**
+
+1. **Sound familiar?:** Blotchy for days. Stinging when anything touches it. So you stopped booking.
+2. **So you blamed your skin:** "Too sensitive for facials." Most people with reactive skin decide that at some point.
+3. **Here is the thing:** Plenty of sensitive skin does well with a facial. What went wrong was something else.
+4. **It was the treatment:** HydraFacial is gentle and non-irritating, and every step is adjusted to your skin. You can wear makeup right after.
+
+**Caption:** If past facials left you red and blotchy, it was the treatment, not your skin. HydraFacial is gentle and customizable, so even sensitive and dry skin can get a proper deep clean and hydration.
+
+**Hashtags:** #MedSpa #Skincare #SensitiveSkin #KirklandMedSpa #EtherealRejuvenation
+
+## Retinol made you peel?
+
+- **Service:** Epionce skincare
+- **Want:** Anti-aging results without the irritation she got from retinol
+- **Hook:** Peeling, red, flaky. And you were told that means it is working.
+- **Reel text beats:** Retinol made you peel? → Lytic Tx + Renewal → Results without the irritation
+
+**Carousel**
+
+1. **The peeling:** Flakes by day three. Red patches you cover with makeup.
+2. **"It means it is working":** So you push through. Or you quit, and give up the results you wanted.
+3. **You do not have to choose:** Results or calm skin. There is a way to get both, and it takes two steps, not one.
+4. **Lytic Tx + Renewal:** Used together, this Epionce duo is clinically shown to give better visible anti-aging results than leading retinoids, without the irritation.
+
+**Caption:** Used together, Epionce Lytic Tx and Renewal Facial Cream are clinically shown to give better visible anti-aging results than leading retinoids, without the irritation. Both are in stock at the clinic and in our online shop.
 
 **Hashtags:** #MedSpa #Skincare #Epionce #KirklandMedSpa #EtherealRejuvenation
 
-## Clouds are not SPF
+## Pink cheeks on a gray day?
 
-- **Service:** Medical-grade skincare
-- **Want:** To slow down visible aging without complicated treatments
-- **Hook:** Myth: You do not need sunscreen when it is cloudy.
-- **Reel text beats:** "It's cloudy" → UV still gets through → SPF. Every day.
+- **Service:** Epionce skincare
+- **Want:** An SPF she will actually wear every day under makeup
+- **Hook:** No sun all day, and your skin still paid for it.
+- **Reel text beats:** "It's cloudy" → UV still gets through → SPF 50. Every day.
 
 **Carousel**
 
-1. **The myth:** "It is cloudy, I can skip sunscreen."
-2. **The fact:** UV light passes through clouds. Your skin is exposed on gray days too.
-3. **The habit:** SPF every morning, as the last step of your routine. Every day.
+1. **Gray all day:** No sun in sight, so the sunscreen stayed in the drawer.
+2. **Then the pink cheeks:** Or new spots by fall. The same story every Seattle summer.
+3. **The sky fooled you:** Clouds hide the sun. They do not hide what it does to your skin.
+4. **UV gets through clouds:** Daily Shield Tinted SPF 50: mineral zinc and titanium, water resistant for 80 minutes, with a tint that evens skin tone.
 
-**Caption:** The easiest anti-aging step costs the least and takes ten seconds. Clouds do not block UV, so daily SPF belongs in your routine all year, even here.
+**Caption:** Gray skies do not block UV. Epionce Daily Shield Tinted SPF 50 is a mineral sunscreen with a sheer tint that evens skin tone and sits well under makeup. It carries The Skin Cancer Foundation Seal of Recommendation.
 
 **Hashtags:** #MedSpa #Skincare #SPFEveryDay #KirklandMedSpa #EtherealRejuvenation
 
-## Look as rested as you feel
+## Breakouts keep coming back?
 
-- **Service:** Anti-aging treatments
-- **Want:** To stop being told "you look tired"
-- **Hook:** If people keep asking if you are tired, read this.
-- **Reel text beats:** "You look tired" → You don't feel tired → Let's fix the mismatch
-
-**Carousel**
-
-1. **"You look tired":** Often it is not sleep. It is lost volume and dull skin.
-2. **What changes:** Skin texture, under-eye hollows, and a softer jawline over time.
-3. **What can help:** Facials, microneedling, or filler, chosen for your face, not a trend.
-4. **Start with a talk:** A consultation to map out what would actually make a difference.
-
-**Caption:** Being told you look tired when you feel great is frustrating. The cause is usually skin quality and small volume changes, and there are gentle ways to address both. It starts with an honest conversation.
-
-**Hashtags:** #MedSpa #AntiAging #NaturalResults #KirklandMedSpa #EtherealRejuvenation
-
-## Filler, done quietly
-
-- **Service:** Dermal fillers
-- **Want:** Filler results that nobody can spot
-- **Hook:** Myth: Filler always looks obvious.
-- **Reel text beats:** Can you tell? → Neither can anyone else → Natural filler, by consultation
+- **Service:** Epionce skincare
+- **Want:** Clearer skin without drying it out
+- **Hook:** You have tried everything. They still come back.
+- **Reel text beats:** Breakouts? → Start with the wash → Clear, not stripped
 
 **Carousel**
 
-1. **The myth:** "Everyone can tell when you have had filler."
-2. **The fact:** You only notice the overdone results. Well-placed filler is invisible.
-3. **Our approach:** Conservative amounts, placed for balance, built up over time if needed.
-4. **Curious?:** Book a consultation. No pressure, just a plan.
+1. **Clear for a week:** Then the same spots, in the same places.
+2. **So you scrub harder:** Stronger products, more often. Your skin only gets angrier.
+3. **More is not the answer:** The fix is not stronger. It is simpler.
+4. **Two steps, morning and night:** Purifying Wash with salicylic acid, then Lytic Plus Tx to help cleanse pores. Ask us which strength fits you.
 
-**Caption:** The filler results you notice are the ones that went too far. The ones you do not notice are everywhere. Our approach is conservative and tailored, so you look refreshed and still entirely like yourself.
+**Caption:** Purifying Wash was named Best Cleanser in the 2024 Shape Beauty Awards. Pair it with Lytic Plus Tx for oily and problem-prone skin. Ask us which strength fits you.
 
-**Hashtags:** #MedSpa #Injectables #DermalFiller #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #Skincare #AcneSkincare #KirklandMedSpa #EtherealRejuvenation
 
-## First-time filler guide
+## Breakouts after the gym?
 
-- **Service:** Dermal fillers
-- **Want:** To feel safe and informed before a first injectable appointment
-- **Hook:** Thinking about filler for the first time? Save this.
-- **Reel text beats:** First time? → Bring your questions → We'll answer all of them
-
-**Carousel**
-
-1. **Ask who injects:** Know your provider's training and how often they do this treatment.
-2. **Ask about the plan:** Where, how much, and why. A good provider explains every step.
-3. **Ask about after:** What to expect in the days after, and when to follow up.
-4. **We welcome questions:** Bring your list to your consultation.
-
-**Caption:** Your first injectable appointment should come with answers, not pressure. Here are the questions we think every first-timer should ask, and we are happy to answer every one of them.
-
-**Hashtags:** #MedSpa #Injectables #FillerFirstTimer #KirklandMedSpa #EtherealRejuvenation
-
-## Smoother skin, from within
-
-- **Service:** RF microneedling
-- **Want:** Smoother texture and less visible acne scarring
-- **Hook:** Makeup sitting in every pore and scar? That is texture.
-- **Reel text beats:** Makeup settling in? → That's texture → RF microneedling can help
+- **Service:** Epionce skincare
+- **Want:** Skincare that does not clog pores when she works out
+- **Hook:** You work out for your health. Your skin keeps paying for it.
+- **Reel text beats:** You sweat → Skincare that keeps up → Lytic Sport Tx
 
 **Carousel**
 
-1. **What it is:** Tiny needles plus gentle radiofrequency energy in one treatment.
-2. **What it does:** Encourages your skin to make new collagen, which can soften texture over time.
-3. **Who it helps:** Uneven texture, acne scarring, enlarged-looking pores, early laxity.
-4. **Is it right for you?:** Book a consultation and we will tell you honestly.
+1. **After every class:** New bumps along the jaw and forehead.
+2. **You wash right away:** Then your usual cream goes back on. And it happens again.
+3. **It is not the sweat alone:** It is what the sweat is sitting under.
+4. **Heavy cream + sweat:** Can mean clogged pores. Lytic Sport Tx is a low-lipid, maximum-strength lotion made for active lifestyles.
 
-**Caption:** When foundation settles into every pore and scar, more coverage is not the answer. RF microneedling works below the surface to encourage new collagen, which can gradually smooth texture.
+**Caption:** Lytic Sport Tx is a low-lipid formulation, which makes it ideal for active lifestyles and humid climates. It is a maximum-strength treatment lotion for combination to oily skin.
 
-**Hashtags:** #MedSpa #SkinTreatment #RFMicroneedling #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #Skincare #ActiveSkin #KirklandMedSpa #EtherealRejuvenation
 
-## Even tone, less concealer
+## Slept fine. Eyes say otherwise?
 
-- **Service:** BBL photofacial
-- **Want:** Clearer, more even skin tone without covering up
-- **Hook:** Those sun spots from last summer? They do not have to stay.
-- **Reel text beats:** Summer sun spots? → Winter is the time → Ask about BBL
-
-**Carousel**
-
-1. **What BBL is:** BroadBand Light: pulses of light that target pigment and redness.
-2. **Why winter:** Less sun exposure makes this the ideal season to treat spots.
-3. **What to expect:** Spots may darken briefly, then fade as skin renews.
-4. **Start here:** A consultation to see if BBL suits your skin.
-
-**Caption:** Winter is the best time to treat sun spots and redness, because you are spending less time in the sun while your skin recovers. Ask us whether BBL is a good fit for your skin.
-
-**Hashtags:** #MedSpa #SkinTreatment #BBL #KirklandMedSpa #EtherealRejuvenation
-
-## Melasma, honestly
-
-- **Service:** Medical-grade skincare
-- **Want:** Honest help with stubborn pigmentation like melasma
-- **Hook:** Melasma is stubborn. Anyone who promises a quick fix is not being honest.
-- **Reel text beats:** Melasma is stubborn → Quick fixes aren't honest → A careful plan is
+- **Service:** Epionce skincare
+- **Want:** Less puffy, tired-looking eyes in the morning
+- **Hook:** Eight hours of sleep, and you still look tired.
+- **Reel text beats:** Tired eyes? → Puffiness, dark circles → Luminous Eye Serum
 
 **Carousel**
 
-1. **Why it is tricky:** Melasma is driven by hormones, heat and light. It can come back.
-2. **What helps:** Daily SPF, the right home care, and carefully chosen in-clinic treatment.
-3. **What we avoid:** Aggressive heat that can make some pigment worse.
-4. **Your plan:** Built after a consultation, adjusted as your skin responds.
+1. **The mirror says tired:** Puffy in the morning, shadows by noon.
+2. **More sleep did not fix it:** Neither did more concealer.
+3. **It is not only about rest:** The skin around your eyes needs its own care.
+4. **Luminous Eye Serum:** Clinically proven to diminish the look of puffiness, dark circles, fine lines and droopiness. A tiny amount, patted on with your ring finger.
 
-**Caption:** Melasma is one of the most frustrating skin concerns because it does not follow simple rules. We do not promise overnight results. We build a careful plan with you and adjust it as your skin responds.
+**Caption:** Luminous Eye Serum is clinically proven to diminish the visible appearance of puffiness, dark circles, fine lines, wrinkles and droopiness. A tiny amount goes a long way.
 
-**Hashtags:** #MedSpa #Skincare #Melasma #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #Skincare #EyeSerum #KirklandMedSpa #EtherealRejuvenation
 
-## For the area that won't budge
+## Tight, flaky, dull?
 
-- **Service:** SculpSure body contouring
-- **Want:** To shift the one area that will not change with diet and exercise
-- **Hook:** You eat well. You work out. That one area still will not budge.
-- **Reel text beats:** Eating well. Working out. → Still won't budge? → Ask about SculpSure
+- **Service:** Epionce skincare
+- **Want:** Skin that does not feel tight and flaky all winter
+- **Hook:** More moisturizer, and it is still tight by noon.
+- **Reel text beats:** Tight, flaky, dull? → Your skin needs ceramides → Intensive Nourishing Cream
 
 **Carousel**
 
-1. **Not your fault:** Some fat pockets resist diet and exercise. That is biology, not effort.
-2. **How SculpSure works:** Laser energy targets fat cells under the skin. No surgery, no incisions.
-3. **Not weight loss:** It is for shaping specific areas, best for people near their goal.
-4. **Find out more:** Book a consultation in Kirkland.
+1. **Every winter:** Tight after washing. Flakes under makeup.
+2. **So you add more cream:** It feels better for an hour, then it is back.
+3. **It is not just dryness:** Your skin is losing water faster than it can hold on to it.
+4. **Support the barrier:** Cold air outside, dry heat inside. Intensive Nourishing Cream has ceramides to support your barrier. Use it at night on face, neck and décolletage.
 
-**Caption:** Doing everything right and still seeing that one stubborn spot? It is not a willpower problem. SculpSure is a non-surgical option for targeting specific areas. It is not a weight-loss treatment, and a consultation will tell you if it is right for you.
+**Caption:** Intensive Nourishing Cream is made for dry, photoaged skin, with ceramides to support your barrier. It was named Best Rich Moisturizer for Dry Skin by Women's Health.
+
+**Hashtags:** #MedSpa #Skincare #WinterSkincare #KirklandMedSpa #EtherealRejuvenation
+
+## Your weekly reset
+
+- **Service:** Epionce skincare
+- **Want:** A once-a-week treat that makes skin look firmer
+- **Hook:** One mask, once a week. That is the whole ritual.
+- **Reel text beats:** Once a week → 5 to 10 minutes → Enriched Firming Mask
+
+**Carousel**
+
+1. **What it does:** Extra hydration for firmer looking skin, and helps reduce visible redness.
+2. **How:** Leave on 5 to 10 minutes, or skip the rinse for extra hydration.
+3. **When:** Once a week. Sunday night works.
+
+**Caption:** Enriched Firming Mask hydrates, calms visible redness and leaves skin looking firmer. Five to ten minutes, once a week.
+
+**Hashtags:** #MedSpa #Skincare #SundayReset #KirklandMedSpa #EtherealRejuvenation
+
+## Does your skin squeak?
+
+- **Service:** Epionce skincare
+- **Want:** To stop guessing which cleanser suits her skin
+- **Hook:** That squeaky clean feeling is a warning, not a win.
+- **Reel text beats:** Skin squeaks? → Wrong cleanser → Match it to your skin
+
+**Carousel**
+
+1. **Squeaky clean:** Then tight. Then shiny by lunch, or flaky by dinner.
+2. **You blamed your moisturizer:** Swapped it twice. Nothing changed.
+3. **Look one step earlier:** The problem starts before your moisturizer goes on.
+4. **The wrong cleanser:** Normal to combination: Gentle Foaming Cleanser. Oily or irritated: Lytic Gel Cleanser. Breakout prone: Purifying Wash.
+
+**Caption:** The right cleanser leaves skin clean and comfortable, not tight. Here is how we match the three Epionce cleansers we carry to your skin.
+
+**Hashtags:** #MedSpa #Skincare #Cleanser #KirklandMedSpa #EtherealRejuvenation
+
+## The Botox timeline
+
+- **Service:** Botox & Jeuveau
+- **Want:** To know when results show and how long they last
+- **Hook:** Booked Botox? Here is the timeline.
+- **Reel text beats:** Booked Botox? → Results in 2 to 7 days → Full at 2 weeks
+
+**Carousel**
+
+1. **Day 0:** A quick appointment with no downtime. Skip workouts for 12 to 24 hours.
+2. **Day 2 to 7:** Results start to show.
+3. **Week 2:** Full results.
+4. **Month 3 to 4:** Results usually last this long. Time to rebook.
+
+**Caption:** Botox and Jeuveau are FDA-approved and can soften lines on the forehead and around the eyes. Results show in 2 to 7 days, are full at 2 weeks, and usually last 3 to 4 months.
+
+**Hashtags:** #MedSpa #Injectables #Botox #KirklandMedSpa #EtherealRejuvenation
+
+## Does it hurt?
+
+- **Service:** Botox & Jeuveau
+- **Want:** To know if it hurts before she books
+- **Hook:** "Does Botox hurt?" Here is the honest answer.
+- **Reel text beats:** Does it hurt? → Small insulin needles → No numbing needed
+
+**Carousel**
+
+1. **The needles:** Dr. Bhogal uses small insulin needles for a virtually painless treatment.
+2. **No numbing:** No need for local anesthetic or numbing cream.
+3. **Right after:** No downtime. Just skip the gym for 12 to 24 hours.
+
+**Caption:** Our master injector Dr. Bhogal uses small insulin needles for a virtually painless treatment, with no need for numbing cream.
+
+**Hashtags:** #MedSpa #Injectables #BotoxFirstTime #KirklandMedSpa #EtherealRejuvenation
+
+## Sore jaw every morning?
+
+- **Service:** Botox & Jeuveau
+- **Want:** Relief from jaw clenching and a slimmer jawline
+- **Hook:** Your jaw aches when you wake up, and you do not know why.
+- **Reel text beats:** Clench at night? → Botox can help → Relax your jaw
+
+**Carousel**
+
+1. **Every morning:** A tight, aching jaw before you have said a word.
+2. **And in the mirror:** Your jawline looks squarer than it used to.
+3. **The two are connected:** Something is happening while you sleep.
+4. **You might be clenching:** Botox or Jeuveau in the jaw muscle can help it relax, easing clenching and grinding and slimming the look of the jawline.
+
+**Caption:** Botox and Jeuveau are not only for lines. In the jaw muscle they can help ease symptoms of bruxism (clenching and grinding) and can slim the look of the jawline.
+
+**Hashtags:** #MedSpa #Injectables #Bruxism #KirklandMedSpa #EtherealRejuvenation
+
+## Sweat through your shirts?
+
+- **Service:** Botox & Jeuveau
+- **Want:** To stop sweating through her shirts
+- **Hook:** You plan your outfits around it.
+- **Reel text beats:** Sweat through shirts? → That is treatable → Ask about hyperhidrosis
+
+**Carousel**
+
+1. **Dark colors only:** Arms close to your sides in meetings. A spare shirt in the car.
+2. **Stronger deodorant:** Then the clinical one. Still there by noon.
+3. **It is not a hygiene thing:** And it is not something you just have to live with.
+4. **It is treatable:** Sweating far more than your body needs is called hyperhidrosis. Botox can calm the sweat glands in the underarms, hands and feet.
+
+**Caption:** Excessive sweating is a medical condition, and Botox is one of the treatments for it. We treat underarms, hands and feet.
+
+**Hashtags:** #MedSpa #Injectables #Hyperhidrosis #KirklandMedSpa #EtherealRejuvenation
+
+## Face looking flatter?
+
+- **Service:** Juvederm fillers
+- **Want:** To understand what filler can do besides lips
+- **Hook:** Same skincare, same sleep, but something looks different.
+- **Reel text beats:** Not just for lips → Cheeks, smile lines, jaw → Natural, never overdone
+
+**Carousel**
+
+1. **Something changed:** Cheeks a bit flatter. Lines by your mouth a bit deeper.
+2. **Skincare did not fix it:** Because it is not on the surface.
+3. **It is not your skin:** It is what sits underneath it.
+4. **Volume fades with age:** Juvéderm can restore it in the cheeks, smile lines, marionette lines, chin, jaw and under the eyes. Sessions take 30 to 45 minutes.
+
+**Caption:** Juvéderm can restore volume and soften lines in the cheeks, smile lines, marionette lines, chin, jaw and under the eyes. Sessions take 30 to 45 minutes and results last 8 months to 2 years on average.
+
+**Hashtags:** #MedSpa #Injectables #Juvederm #KirklandMedSpa #EtherealRejuvenation
+
+## Your first lip filler
+
+- **Service:** Juvederm fillers
+- **Want:** Natural lips without looking overdone
+- **Hook:** Nervous about lip filler? Most first-timers are.
+- **Reel text beats:** Nervous about lip filler? → We go step by step → Natural, never overdone
+
+**Carousel**
+
+1. **We talk first:** What you want, what you do not, and a plan for your face.
+2. **Comfort:** Numbing cream goes on first.
+3. **The visit:** About 30 to 45 minutes.
+4. **Two weeks later:** A follow-up to check how it has settled.
+
+**Caption:** Clients tell us they came in nervous and left glad they did. We explain every step, start with numbing cream, and see you again 2 weeks later.
+
+**Hashtags:** #MedSpa #Injectables #LipFiller #KirklandMedSpa #EtherealRejuvenation
+
+## "You look tired"
+
+- **Service:** Juvederm fillers
+- **Want:** To stop being told she looks tired
+- **Hook:** You slept eight hours. People still say it.
+- **Reel text beats:** "You look tired" → It might be hollows → Ask about under-eye filler
+
+**Carousel**
+
+1. **Even after a good night:** Rested inside, tired in the mirror.
+2. **Concealer helps a little:** Until the light hits from above.
+3. **It is not your sleep:** It is the way light falls under your eyes.
+4. **Hollows cast a shadow:** A small amount of filler in the tear trough can soften that shadow. On average, filler lasts 8 months to 2 years.
+
+**Caption:** Sometimes it is not sleep, it is shadow. Filler in the under-eye hollows (tear troughs) can soften the look of tiredness that rest does not fix.
+
+**Hashtags:** #MedSpa #Injectables #TearTrough #KirklandMedSpa #EtherealRejuvenation
+
+## Acne gone, scars stayed?
+
+- **Service:** Microneedling & lasers
+- **Want:** Smoother skin after years of acne scars
+- **Hook:** Clear skin, and you still hide your cheeks in photos.
+- **Reel text beats:** Acne gone, scars stayed? → ICON fractional laser → Scars can fade
+
+**Carousel**
+
+1. **The breakouts stopped:** The marks they left did not.
+2. **Waiting did not help:** Neither did another cream.
+3. **Scars sit deeper:** So the answer has to reach deeper too.
+4. **The ICON fractional laser:** Can reduce the look of acne and surgical scars. Most people need 4 to 8 sessions of about 30 minutes.
+
+**Caption:** Our ICON fractional laser can reduce the look of acne scars and surgical scars. Treatments take as little as 30 minutes, and most people return to their day right after.
+
+**Hashtags:** #MedSpa #SkinTreatment #AcneScars #KirklandMedSpa #EtherealRejuvenation
+
+## Lines, pores, old marks?
+
+- **Service:** Microneedling & lasers
+- **Want:** Firmer, smoother skin and smaller-looking pores
+- **Hook:** Serums, peels, masks. The texture is still there.
+- **Reel text beats:** Tiny needles → Big collagen → Microneedling with PRP
+
+**Carousel**
+
+1. **The texture:** Fine lines, larger pores, old acne marks.
+2. **Products on top:** Help for a day, then it looks the same.
+3. **Change starts deeper:** Your skin can rebuild itself with the right prompt.
+4. **Microneedling:** Tiny needles prompt your own collagen and elastin. We add hyaluronic serum or PRP, which skin absorbs better right after.
+
+**Caption:** Microneedling stimulates your own collagen and elastin. It can help with fine lines, acne scars, large pores and stretch marks. Choose hyaluronic serum or PRP to boost it.
+
+**Hashtags:** #MedSpa #SkinTreatment #Microneedling #KirklandMedSpa #EtherealRejuvenation
+
+## Summer left spots?
+
+- **Service:** Microneedling & lasers
+- **Want:** To fade the sun spots that showed up after summer
+- **Hook:** Your tan faded. Those spots did not.
+- **Reel text beats:** Summer souvenirs? → IPL can fade them → Ask about IPL
+
+**Carousel**
+
+1. **Your tan faded:** Those brown spots did not.
+2. **Concealer covers them:** Until the next bare-faced photo.
+3. **There is a best time:** To deal with them. It is now, while you are out of the sun.
+4. **IPL photofacial:** Pulses of light target sun spots, uneven tone and redness. Daily SPF after helps keep new spots from forming.
+
+**Caption:** An IPL photofacial uses pulses of light to target sun spots, uneven tone and redness. The darker months, when you are out of the sun, are a good time to start.
+
+**Hashtags:** #MedSpa #SkinTreatment #IPL #KirklandMedSpa #EtherealRejuvenation
+
+## That one spot won't budge?
+
+- **Service:** SculpSure & TempSure
+- **Want:** To lose the pocket of fat that will not shift with exercise
+- **Hook:** You work out. You eat well. It is still there.
+- **Reel text beats:** That one spot? → SculpSure, 25 minutes → No surgery, no downtime
+
+**Carousel**
+
+1. **Training hard:** Stronger and fitter, and that one spot looks exactly the same.
+2. **More crunches:** Did not change it either.
+3. **Effort is not the issue:** Some fat stays put no matter how much you exercise.
+4. **SculpSure:** Light-based technology targets and destroys treated fat cells for good. 25 minutes, no surgery, no downtime.
+
+**Caption:** SculpSure is a non-invasive, light-based treatment that destroys treated fat cells for good. Each treatment takes 25 minutes, with no surgery and no downtime.
 
 **Hashtags:** #MedSpa #BodyContouring #SculpSure #KirklandMedSpa #EtherealRejuvenation
 
-## Define your jawline
+## Avoiding side profiles?
 
-- **Service:** Body contouring
-- **Want:** A more defined jawline and less fullness under the chin
-- **Hook:** Avoiding side-profile photos? You are not the only one.
-- **Reel text beats:** Hiding your side profile? → You're not alone → Define your jawline
-
-**Carousel**
-
-1. **It is common:** Fullness under the chin can show up at any weight and any age.
-2. **Your options:** Non-surgical contouring treatments can help refine the area.
-3. **Natural is the goal:** A balanced profile, not a different face.
-4. **Let's talk:** Book a consultation to see what fits you.
-
-**Caption:** If you angle every photo to hide your side profile, you are not alone. Fullness under the chin is common and often has more to do with genetics than weight. Ask us about non-surgical options.
-
-**Hashtags:** #MedSpa #BodyContouring #JawlineContouring #KirklandMedSpa #EtherealRejuvenation
-
-## One hour, only yours
-
-- **Service:** Massage therapy
-- **Want:** An hour where nobody needs anything from her
-- **Hook:** When is the last time you had an hour that was only yours?
-- **Reel text beats:** An hour → Only yours → Massage therapy, book today
+- **Service:** SculpSure & TempSure
+- **Want:** A sharper jaw and less fullness under the chin
+- **Hook:** You know your angles. Side-on is not one of them.
+- **Reel text beats:** Avoiding side profiles? → SculpSure under the chin → No downtime
 
 **Carousel**
 
-1. **You carry a lot:** Work, family, the calendar. Your shoulders feel all of it.
-2. **Let it go:** Massage eases tension and gives your mind a real pause.
-3. **Book the hour:** You do not need a reason. This is the reason.
+1. **Group photos:** You step to the end, chin up, facing the camera.
+2. **Workouts did not shift it:** The fullness under your chin stayed put.
+3. **It is not about effort:** That spot can stay no matter how much you exercise.
+4. **SculpSure under the chin:** Targets the fat cells under the chin to sharpen the jawline. No surgery, no downtime. Ask to see our real before and afters.
 
-**Caption:** Between work, family and everything else, an hour that belongs only to you can feel impossible. Consider this your permission slip. Our massage therapy is designed to help you fully switch off.
+**Caption:** SculpSure can treat the area under the chin to sharpen the jawline, with no surgery and no downtime. Ask to see our own before and after photos.
 
-**Hashtags:** #MedSpa #Wellness #MassageTherapy #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #BodyContouring #DoubleChin #KirklandMedSpa #EtherealRejuvenation
 
-## Camera-ready for the holidays
+## Skin a little loose?
 
-- **Service:** Facials
-- **Want:** To look her best in holiday photos
-- **Hook:** Holiday photos last forever. Plan your skin now.
-- **Reel text beats:** Holiday photos last forever → Plan your skin now → Book your glow
-
-**Carousel**
-
-1. **Weeks before:** Book bigger treatments early so skin has time to settle.
-2. **The week of:** A hydrating facial for that fresh, plump glow.
-3. **The day of:** Skip anything new. Hydrate, SPF, and enjoy yourself.
-
-**Caption:** The holiday party photos will be around for years. A little planning goes a long way: bigger treatments early, a hydrating facial the week of, and nothing new on the day.
-
-**Hashtags:** #MedSpa #Skincare #HolidayGlow #KirklandMedSpa #EtherealRejuvenation
-
-## Same you. Better skin.
-
-- **Service:** Medical-grade skincare
-- **Want:** A realistic fresh start for her skin in the new year
-- **Hook:** Forget "new year, new you." Try "new year, same you, better skin."
-- **Reel text beats:** New year, new you? → Same you. → Better skin.
+- **Service:** SculpSure & TempSure
+- **Want:** Firmer skin and less cellulite without surgery
+- **Hook:** You hit your goal. Your skin did not get the memo.
+- **Reel text beats:** Skin a little loose? → TempSure Firm → 30 minutes, zero downtime
 
 **Carousel**
 
-1. **Keep it simple:** One new habit sticks better than ten.
-2. **Pick your habit:** Daily SPF, a nightly cleanse, or a monthly facial.
-3. **Get a baseline:** A skin consultation shows where to focus first.
+1. **Weight down:** Skin still soft and loose in places.
+2. **Firming lotions:** Felt nice. Changed nothing.
+3. **It sits under the surface:** What is missing is something your skin makes itself.
+4. **TempSure Firm:** Radiofrequency that stimulates collagen to firm sagging skin and reduce the look of cellulite. As short as 30 minutes, zero downtime.
 
-**Caption:** Big resolutions fade by February. Small skin habits last. Choose one, stick with it, and let us help you figure out which one will make the biggest difference.
+**Caption:** TempSure Firm uses radiofrequency to stimulate collagen, firm sagging skin and reduce the look of cellulite. Treatments can be as short as 30 minutes, with zero downtime. It pairs well with SculpSure.
 
-**Hashtags:** #MedSpa #Skincare #NewYearSkin #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #BodyContouring #TempSure #KirklandMedSpa #EtherealRejuvenation
 
-## Give an hour of calm
+## Mascara smudged by noon?
 
-- **Service:** Gift cards
-- **Want:** An easy gift that feels thoughtful
-- **Hook:** The gift nobody returns.
-- **Reel text beats:** The gift → Nobody returns → Ask about gift cards
-
-**Carousel**
-
-1. **For the one who has everything:** Time to relax is the one thing they never buy for themselves.
-2. **Flexible:** They choose the treatment that suits them.
-3. **Easy:** Ask at either clinic or call us to arrange one.
-
-**Caption:** Still searching for the right gift? Give a facial, a massage, or a treatment of their choice. Ask us about gift cards at either location.
-
-**Hashtags:** #MedSpa #SelfCare #GiftIdeas #KirklandMedSpa #EtherealRejuvenation
-
-## Honest advice first
-
-- **Service:** Consultations
-- **Want:** Honest advice without being upsold
-- **Hook:** We will sometimes tell you not to book a treatment.
-- **Reel text beats:** We'll be honest → Even if it means → Telling you not to book
+- **Service:** Lashes & brows
+- **Want:** Lashes that look done without mascara
+- **Hook:** Curl, coat, touch up, repeat.
+- **Reel text beats:** Skip the mascara → Lift and tint → Your own lashes
 
 **Carousel**
 
-1. **We listen:** What bothers you, what you have tried, what you want.
-2. **We assess:** A close look at your skin before any recommendation.
-3. **We are honest:** If a treatment will not help, we say so.
-4. **You decide:** A clear plan, no pressure.
+1. **Every morning:** Curler, two coats, careful not to clump.
+2. **By noon:** Smudges under your eyes, and your lashes back down.
+3. **What if you skipped it:** And your lashes still looked done?
+4. **Lash lift and tint:** Your own lashes, curled up from the root and darkened so they show without mascara. No extensions, no glue.
 
-**Caption:** Not every concern needs a treatment, and not every treatment suits every person. Our consultations are about honest advice first. If something will not help you, we will tell you.
+**Caption:** A lash lift and tint makes your own lashes look curled and defined, no mascara and no extensions. Add a brow tint for a fully done look.
 
-**Hashtags:** #MedSpa #Skincare #HonestSkincare #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #Beauty #LashLift #KirklandMedSpa #EtherealRejuvenation
 
-## Clinical results, calm space
+## Meet our medical director
 
 - **Service:** Clinic
-- **Want:** A calm, clean, welcoming place to be treated
-- **Hook:** Not a sterile clinic. Not a fluffy spa. Somewhere in between.
-- **Reel text beats:** Not sterile → Not fluffy → Just calm, real results
+- **Want:** To trust the person holding the needle
+- **Hook:** Who is doing your injections matters.
+- **Reel text beats:** Who holds the needle? → Dr. Neeta Bhogal, MD → Medical director
 
 **Carousel**
 
-1. **Clinical where it counts:** Medical-grade products and proven technology.
-2. **Calm everywhere else:** A quiet space designed to help you relax.
-3. **Two locations:** Kirkland and Mercer Island, close to home on the Eastside.
+1. **Medical director:** Dr. Neeta Bhogal leads our medical team.
+2. **Her approach:** Small insulin needles, careful planning, natural results.
+3. **The team:** A nurse injector, licensed master estheticians and a massage therapist.
 
-**Caption:** Our goal is simple: real results in a space that feels calm. Visit us in Kirkland or on Mercer Island.
+**Caption:** Every treatment plan at Ethereal is overseen by our medical director, Dr. Neeta Bhogal. She works with our nurse injector, master estheticians and massage therapist on a plan built around you.
 
-**Hashtags:** #MedSpa #Skincare #KirklandWA #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #Skincare #MeetTheTeam #KirklandMedSpa #EtherealRejuvenation
 
-## Dry or dehydrated?
+## Two clinics, one team
 
-- **Service:** Facials
-- **Want:** To figure out what her skin actually needs
-- **Hook:** Oily by noon but tight after washing? Your skin might be dehydrated, not oily.
-- **Reel text beats:** Oily but tight? → Probably dehydrated → Not oily
-
-**Carousel**
-
-1. **Dry skin:** Lacks oil. Feels rough, can flake, often all year.
-2. **Dehydrated skin:** Lacks water. Can be oily AND tight. Fine lines look sharper.
-3. **Why it matters:** They need different products. Guessing wrong makes both worse.
-4. **Not sure?:** We will tell you at your next facial.
-
-**Caption:** Oily by afternoon but tight after cleansing? That is often dehydration, not oiliness. Dry and dehydrated skin need different care, and we can tell you which one you are dealing with.
-
-**Hashtags:** #MedSpa #Skincare #DehydratedSkin #KirklandMedSpa #EtherealRejuvenation
-
-## Don't stop at your jaw
-
-- **Service:** Anti-aging treatments
-- **Want:** Her neck and hands to match her face
-- **Hook:** You take great care of your face. Your neck and hands noticed.
-- **Reel text beats:** Great face routine? → Your neck noticed → Don't stop at your jaw
+- **Service:** Clinic
+- **Want:** A clinic close to home with hours that fit
+- **Hook:** Kirkland or Mercer Island. Pick the one closer to you.
+- **Reel text beats:** Kirkland or Mercer Island → Same team, both places → Tue to Sat, 10 to 6
 
 **Carousel**
 
-1. **They get the same sun:** But they rarely get the same skincare.
-2. **Easy fix #1:** Bring your moisturizer and SPF down your neck and chest.
-3. **Easy fix #2:** Sunscreen on the backs of your hands, especially while driving.
-4. **Want more?:** Ask which treatments can include these areas.
+1. **Kirkland:** 6501a 132nd Ave NE. Call 425 223 9641.
+2. **Mercer Island:** 2558 76th Ave SE, Suite 140. Call 206 375 9553.
+3. **Hours:** Tuesday to Saturday, 10 am to 6 pm.
 
-**Caption:** Most routines stop at the jawline. Your neck, chest and hands see just as much sun and usually get far less care. Two small habits make a real difference.
+**Caption:** Same team, same care, two places. Visit us in Kirkland or on Mercer Island, Tuesday to Saturday, 10 am to 6 pm.
 
-**Hashtags:** #MedSpa #AntiAging #NeckCare #KirklandMedSpa #EtherealRejuvenation
+**Hashtags:** #MedSpa #Skincare #MercerIsland #KirklandMedSpa #EtherealRejuvenation
