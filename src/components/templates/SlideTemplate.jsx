@@ -51,7 +51,7 @@ export default function CarouselStrip({ idea, photos = [], cutout, word, headlin
       {/* 2. Big word behind the person on the cover */}
       <BigWord text={word} width={w - 120} size={330} className="absolute" style={{ ...wordStyle, color: wordInk, opacity: 0.94 }} />
       <Cutout src={cutout} className="absolute left-0 top-0" style={{ width: w, height: h }} />
-      {cutout && <BigWord text={word} width={w - 120} size={330} outline={3} ring={wordInk} className="absolute" style={wordStyle} />}
+      {cutout && <BigWord text={word} width={w - 120} size={330} outline={3} ring={wordInk} className="absolute" style={{ ...wordStyle, opacity: 0.45 }} />}
 
       {/* 3. Shading: a soft pool under each slide's text, centred on the
           slide so it fades out before the cut lines, a light top band where
