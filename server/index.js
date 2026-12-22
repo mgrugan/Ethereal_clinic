@@ -298,16 +298,21 @@ async function layoutFor(photoFile, cutFile, frame = 0, slides = 1) {
   }
   const top = best.name.startsWith('top')
   const wordBox = person ? BANDS[wordAt] : top ? BANDS.bottom : BANDS.top
-  const tone = (v) => (v > 0.6 ? 'dark' : 'light')
-  const wordTone = tone(mean(region(lum, wordBox).map(([, , v]) => v)))
-  // The outline copy of the big word is drawn over the person. Dark outline
-  // only where the person is very light there; otherwise white, so it shows.
+  // Dark text with a soft light fade behind it is the house style; white
+  // text only on a genuinely dark background.
+  const tone = (v) => (v < 0.35 ? 'light' : 'dark')
+  // the word's color comes from the background behind it, not the person
+  const bg = region(lum, wordBox).filter(([x, y]) => !person || person[y * GW + x] <= 0.5).map(([, , v]) => v)
+  const wordTone = tone(bg.length ? mean(bg) : mean(region(lum, wordBox).map(([, , v]) => v)))
+  // Layering (the word simply behind the person) is the default. The person
+  // covering the middle of the word is fine; covering its first or last
+  // letters makes it unreadable, and only then is the outline used.
+  const hiddenIn = (box) => (person ? mean(region(person, box).map(([, , v]) => (v > 0.5 ? 1 : 0))) : 0)
+  const [x0, y0, x1, y1] = wordBox
+  const edge = (x1 - x0) * 0.22
+  const needsOutline = Boolean(person) && (hiddenIn([x0, y0, x0 + edge, y1]) > 0.55 || hiddenIn([x1 - edge, y0, x1, y1]) > 0.55 || hiddenIn(wordBox) > 0.6)
+  // the outline is drawn over the person: dark only where they are very light
   let ringTone = wordTone
-  // Layering (the word simply behind the person) is the default. The outline
-  // is a last resort, only when the person hides so much of the word that it
-  // could not be read without it.
-  const hidden = person ? mean(region(person, wordBox).map(([, , v]) => (v > 0.5 ? 1 : 0))) : 0
-  const needsOutline = hidden > 0.6
   if (person) {
     const on = region(lum, wordBox).filter(([x, y]) => person[y * GW + x] > 0.5).map(([, , v]) => v)
     if (on.length && mean(on) < 0.8) ringTone = 'light'

@@ -87,7 +87,7 @@ export function panoramaPrompt(subject, slides, product = false, solution = '') 
   return [
     `ultra wide seamless panoramic photograph, one continuous scene about ${slides} times wider than it is tall`,
     subject,
-    `the main person is at the far left of the frame, filling the left ${part} percent, head and shoulders, clear space above the head`,
+    `the main person is at the far left of the frame, centered within the left ${part} percent, seen from the front or three-quarter view with the face sharp and in focus, never from behind, head and shoulders with the head in the middle of the frame height and plain empty wall above the head filling the top third`,
     ...people,
     'the people are spread evenly across the width with calm open space between them, no person close to another',
     'all in one single continuous room photographed in one exposure: the same walls, floor, soft daylight and color running unbroken from the left edge to the right edge, linen, plants, a treatment bed, skincare on a shelf',
