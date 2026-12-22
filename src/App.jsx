@@ -130,13 +130,12 @@ export default function App() {
 
   // What one click of Generate will cost, from the server's price list.
   const costs = health?.usage?.costs
-  const clipsPerReel = seconds / CLIP_SECONDS
   // A carousel is one panorama plus a cutout of the cover.
   const cut = costs?.cutout || 0
   const estimate = !costs || (REAL_FOCUS[service] && format !== 'video')
     ? 0
     : format === 'video'
-      ? count * clipsPerReel * (costs.image + (aiVideo ? costs.clip : cut))
+      ? count * (costs.image + (aiVideo ? (seconds / CLIP_SECONDS) * costs.clip : 0))
       : format === 'carousel'
         ? count * ((costs.panorama || costs.image) + cut)
         : count * (costs.image + cut)
@@ -151,10 +150,10 @@ export default function App() {
     const subject = [r.brief || r.idea.scene, product].filter(Boolean).join(', ')
     // carousel: one panorama for the whole strip
     if (fmt === 'carousel') return [panoramaPrompt(subject, carouselSlides(r.idea).length, Boolean(product))]
-    // reel: one shot per 5 seconds, following hook, problem, solution, result
+    // reel: one scene, filmed in one continuous camera move
     if (fmt === 'video') {
-      const { shots, products } = reelPlan(r.idea, r.seconds)
-      return shots.map((shot, i) => photoPrompt([shot, r.brief, products[i] ? productPrompt(products[i]) : ''].filter(Boolean).join(', '), '', Boolean(products[i])))
+      const { scene, product: p } = reelPlan(r.idea, r.seconds)
+      return [photoPrompt([r.brief || scene, p ? productPrompt(p) : ''].filter(Boolean).join(', '), r.brief ? 'wide shot with real depth and space around the subject' : '', Boolean(p))]
     }
     // post: the two layered layouts want the subject central
     const layered = r.variant !== 'arch'
@@ -177,16 +176,16 @@ export default function App() {
         prompts,
         motions,
         // the real product photo, for the shots that show the product
-        refs: fmt === 'video' ? reelPlan(r.idea, r.seconds).products : [r.idea.product || null],
+        refs: fmt === 'video' ? [reelPlan(r.idea, r.seconds).product] : [r.idea.product || null],
+        // one-take reels: the clip is made in parts of 10 or 5 seconds
+        durations: fmt === 'video' && r.aiVideo ? reelPlan(r.idea, r.seconds).parts : undefined,
         aiVideo: r.aiVideo,
         aspect: SIZES[fmt].photoAspect || SIZES[fmt].aspect,
         slides: fmt === 'carousel' ? carouselSlides(r.idea).length : 0,
-        // photo-motion reels get text behind the person in every shot; AI
-        // clips move, so a still cutout would not line up
-        layered: fmt === 'video' ? (r.aiVideo ? false : 'all') : fmt === 'carousel' || (fmt === 'post' && r.variant !== 'arch'),
+        // reels have one clean text layer: the camera moves, so text behind a
+        // still cut-out person would not line up
+        layered: fmt === 'video' ? false : fmt === 'carousel' || (fmt === 'post' && r.variant !== 'arch'),
         word: r.word,
-        // 10 s and longer: each clip ends on the next shot, one continuous take
-        directed: fmt === 'video' && r.aiVideo && r.seconds >= 10,
         beats: r.beats,
         ideaId: r.idea.id,
         variant: r.variant,

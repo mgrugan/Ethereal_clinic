@@ -79,17 +79,21 @@ A carousel is one photo, generated at the width of every slide together (for 5 s
 - **Text placement.** After each photo is made, the server looks at it (and at the cut-out person) and picks the calmest corner for the text, top or bottom, left or right, and whether the text should be dark or light there. The big word and the logo follow the same check, so text stays readable on bright photos.
 - **Colors.** The clinic's own palette from their site and logo: peach `#FCD1BF`, copper `#CC7947`, deep brown and white.
 
-## Reels: story and camera
+## Reels: one scene, one camera move
 
-Each idea has a short shot list in `src/content/stories.js` that follows a hook, problem, solution and result arc. The solution shot always shows the treatment or product. Shorter reels use fewer beats: 5 s shows the solution with the hook as the opening line, 10 s is problem then solution, 15 s adds the hook, 20 s adds the result.
+A reel is one scene filmed in one unbroken camera move, like a gimbal shot through a real room. There are no cuts and no morphing from one scene into another.
 
-AI-motion reels of 10 s and longer are directed as one continuous take: each clip starts on one shot and ends on the next (Kling's end-frame option), with camera moves such as a glide forward through the room, a push in, an arc around the detail and a final pull back to reveal. Photo-motion reels put the text behind the person in every shot (one cutout per shot).
+- **The scene** is the idea's solution shot (the treatment, or the real Epionce product), made as one wide photo with room around the subject. Plans are in `src/content/stories.js`.
+- **The camera** dollies in and arcs around the subject; longer reels carry on toward the hands and product, then rise and pull back. The clip is made in parts of 10 or 5 seconds (5 s: one part; 10 s: one; 15 s: 10 + 5; 20 s: 10 + 10). Each part starts on the exact last frame of the part before (the server pulls that frame out with ffmpeg), so the move continues with no seam. Parts are made one after another, so a 20 s reel takes a few minutes.
+- **The story** is told by the text: hook, problem, solution, result lines in the upper third, words easing in one by one, then fading before the next line. Reels of 10 s and longer end on a booking card with both phone numbers.
+- **Photo-motion reels** (AI motion off) use the same single photo with a slow continuous push.
+- **Preview and download match.** Both are drawn by `src/lib/reel.js` on a canvas. Clips are preloaded, so there's no blank frame between parts. The download records in real time and pauses if the tab is hidden, so switching tabs doesn't cut it short.
 
-Each idea also has its own few big words (`words`), and the app skips ones used recently, so posts don't repeat the same word.
+Each idea also has its own few big words (`words`) for posts and carousels, and the app skips ones used recently.
 
 ## Reel length
 
-Reels run 5 to 20 seconds, chosen with a slider in 5 second steps. Each 5 seconds is its own photo and clip (different shots of the same scene), joined in the browser with the text beats spread across the full length.
+5 to 20 seconds, in 5 second steps, chosen with a slider. Cost is one photo plus $0.35 per 5 seconds of AI motion.
 
 ## Monthly spending cap
 
@@ -105,7 +109,8 @@ The total is stored in `USAGE_FILE` (default `data/usage.json`). On a host, put 
 | `docs/CONTENT_IDEAS.md` | Readable copy of the library (`npm run ideas:md` rebuilds it) |
 | `src/brand/brand.js` | Brand details, output sizes, photo and motion style prompts |
 | `src/index.css` | Color and font tokens |
-| `src/components/templates/` | Post, carousel slide and reel text layouts |
+| `src/components/templates/` | Post and carousel slide layouts |
+| `src/lib/reel.js` | Reel playback, text animation and recording |
 | `server/index.js` | Keeps the API key off the browser and talks to fal.ai |
 
 ## Keeping the API key safe

@@ -1,51 +1,60 @@
 // Reel planning and big-word picking, from each idea's own `story` and
 // `words` (see ideas.js).
 //
-// Shorter reels use fewer story beats:
+// Shorter reels use fewer text beats:
 //   5 s  -> solution (with the hook as the opening line)
 //   10 s -> problem, solution
 //   15 s -> hook, problem, solution
 //   20 s -> hook, problem, solution, result
 
-// How each beat is framed, so the reel has depth: a wide opening with things
-// in the foreground, closer as the story gets specific, a clean detail of the
-// treatment or product, then a wide reveal.
-const FRAMING = {
-  hook: 'wide establishing shot with real depth, soft out-of-focus foreground elements framing the scene',
-  problem: 'medium shot, layered depth with foreground and background',
-  solution: 'close detail shot of the hands and the treatment or product, crisp, clean and tidy',
-  result: 'wide shot, calm and open, room visible around the person',
-}
-
-// Camera direction for each AI clip. In reels of 10 s and longer every clip
-// starts on one shot and ends on the next, so the camera travels through the
-// story in one continuous move, like a single take, instead of hard cuts.
-const TRAVEL = {
-  hook: 'one continuous camera move: the camera glides forward through the space with parallax depth, foreground elements sliding past the lens, and travels smoothly into the next scene, no cuts',
-  problem: 'one continuous camera move: the camera pushes in and drifts closer, then flows smoothly into the next scene, no cuts, cinematic parallax',
-  solution: 'one continuous camera move: the camera slowly arcs around the detail with shallow depth of field, then eases back and flows into the next scene, no cuts',
-}
-const LAST_MOVE = {
-  solution: 'slow cinematic push in toward the detail with parallax depth, gentle rack focus, smooth and steady',
-  result: 'slow cinematic crane move: the camera pulls back and rises to reveal the whole calm room, smooth and steady',
-  problem: 'slow cinematic push in with parallax depth, smooth and steady',
-  hook: 'slow cinematic dolly in with parallax depth, smooth and steady',
-}
-
+// A reel is one scene filmed in one unbroken camera move, like a gimbal shot
+// through a real room. The story (hook, problem, solution, result) is told
+// by the text; the picture never cuts or turns into a different scene.
+//
+// The scene is the idea's solution shot (the treatment or the product), made
+// as one wide photo with room around it so the camera has space to travel.
+// The clip is made in parts (10 s, or 5 s), each starting on the last frame
+// of the one before, so the move carries on with no seam.
 const PHASES = { 5: ['solution'], 10: ['problem', 'solution'], 15: ['hook', 'problem', 'solution'], 20: ['hook', 'problem', 'solution', 'result'] }
+const PARTS = { 5: [5], 10: [10], 15: [10, 5], 20: [10, 10] }
 
-// The reel's shots for a given length, and the text beats spread across it.
+const SCENE_FRAMING =
+  'wide shot of the whole scene with real depth: soft out-of-focus foreground elements near the lens, the subject in the middle ground, the room behind, space around the subject for the camera to move'
+
+// Rules every part repeats, so the model keeps one world.
+const ONE_TAKE =
+  'one unbroken real-time shot in the same room, the same person and the same lighting throughout, nothing appears, disappears or changes shape, natural small movements only (breathing, a slow blink, hands moving gently)'
+
+// The camera path, part by part. Later parts carry on the earlier move.
+const PATH = {
+  5: ['the camera slowly dollies in while arcing a little to the right, foreground elements sliding past the lens, parallax depth, smooth gimbal move'],
+  10: ['the camera slowly dollies in while arcing around the subject from the front three-quarter view toward the side, foreground elements sliding past the lens, parallax depth, smooth gimbal move'],
+  15: [
+    'the camera slowly dollies in while arcing around the subject from the front three-quarter view toward the side, foreground elements sliding past the lens, parallax depth, smooth gimbal move',
+    'the camera carries on the same slow arc, then gently tilts down and eases in toward the hands and the product, soft rack focus, smooth gimbal move',
+  ],
+  20: [
+    'the camera slowly dollies in while arcing around the subject from the front three-quarter view toward the side, foreground elements sliding past the lens, parallax depth, smooth gimbal move',
+    'the camera carries on the same slow arc past the subject, eases in on the hands and the product with a soft rack focus, then slowly rises and pulls back to show the calm room, smooth gimbal move',
+  ],
+}
+
+export const reelParts = (seconds) => PARTS[seconds] || PARTS[10]
+
 export function reelPlan(idea, seconds) {
   const s = idea.story
-  if (!s) return { shots: [], beats: idea.beats, moves: [], products: [] }
-  const phases = PHASES[seconds] || PHASES[20].slice(0, Math.max(1, Math.round(seconds / 5)))
-  const shots = phases.map((p) => `${s[p].shot}, ${FRAMING[p]}`)
-  // a 5 s reel still opens on the hook line, then lands on the solution
+  const parts = reelParts(seconds)
+  if (!s) return { scene: idea.scene, beats: idea.beats, moves: PATH[seconds] || PATH[10], parts, product: idea.product || null }
+  const phases = PHASES[seconds] || PHASES[10]
   const beats = seconds <= 5 ? [s.hook.text, s.solution.text] : phases.map((p) => s[p].text)
-  const moves = phases.map((p, i) => (i < phases.length - 1 ? TRAVEL[p] : LAST_MOVE[p]))
-  // which shots show the real product (its photo goes to the image model)
-  const products = phases.map((p) => (s[p].product && idea.product) || null)
-  return { shots, beats, moves, products }
+  return {
+    scene: `${s.solution.shot}, ${SCENE_FRAMING}`,
+    beats,
+    moves: (PATH[seconds] || PATH[10]).map((m) => `${m}, ${ONE_TAKE}`),
+    parts,
+    // the real product photo goes along when the solution shows it
+    product: (s.solution.product && idea.product) || null,
+  }
 }
 
 // Pick the big word for one post, skipping words used recently.

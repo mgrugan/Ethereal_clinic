@@ -44,9 +44,9 @@ export const photoStyle = (product) => `${PHOTO_STYLE}, ${product ? KEEP_LABEL :
 export const MOTION_STYLE =
   'realistic live-action footage, natural movement, soft light, no morphing, no warping faces or hands, no text appearing'
 
-// Reels are built from 5 second clips, one per photo, so a 20 second reel is
-// 4 photos and 4 clips. Each extra clip gets a different shot so the reel
-// reads like one shoot rather than the same frame four times.
+// Reel lengths go up in 5 second steps. AI reels are one scene filmed in
+// parts of 10 or 5 seconds (see reelPlan in stories.js). EXTRA_SHOTS vary the
+// photo when she asks for more options of a post.
 export const CLIP_SECONDS = 5
 export const MAX_REEL_SECONDS = 20
 export const EXTRA_SHOTS = [

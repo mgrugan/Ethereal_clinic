@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { CLIP_SECONDS, SIZES } from '../brand/brand.js'
 import { PILLARS, displayWord } from '../content/ideas.js'
-import { composeReel, downloadUrl, downloadZip, nodeToPng, sliceStrip } from '../lib/exporters.js'
+import { downloadUrl, downloadZip, nodeToPng, sliceStrip } from '../lib/exporters.js'
+import { clipStarts, drawReel, loadReel, recordReel, syncVideos } from '../lib/reel.js'
 import Frame from './Frame.jsx'
 import { btn, textField } from './ui.js'
 import PostTemplate from './templates/PostTemplate.jsx'
-import ReelOverlay from './templates/ReelOverlay.jsx'
 import CarouselStrip, { carouselSlides } from './templates/SlideTemplate.jsx'
 
 export default function ResultCard({ result, format, onRegenerate, onSaveText, onDelete, label }) {
@@ -58,8 +58,6 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
 
   const postRef = useRef(null)
   const stripRef = useRef(null)
-  const beatRefs = useRef([])
-  const frontRefs = useRef([])
 
   async function download() {
     setBusy(true)
@@ -75,11 +73,7 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
           `${slug}-carousel.zip`,
         )
       } else {
-        const overlays = []
-        const fronts = []
-        for (const node of beatRefs.current.slice(0, beats.length)) overlays.push(await nodeToPng(node, size.w, size.h))
-        for (const node of frontRefs.current.slice(0, beats.length)) fronts.push(await nodeToPng(node, size.w, size.h))
-        const { url, ext } = await composeReel({ segments: reelSegments(result), seconds: result.seconds, overlays, fronts })
+        const { url, ext } = await recordReel({ clips: result.clips, photos: result.photos, beats, seconds: result.seconds || CLIP_SECONDS })
         downloadUrl(url, `${slug}.${ext}`)
       }
     } catch (e) {
@@ -112,7 +106,7 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
 
         {format === 'carousel' && <Carousel idea={idea} photos={result.photos} cutout={result.cutout} layouts={result.layouts} word={word} headline={headline} size={size} stripRef={stripRef} display={boxW} />}
 
-        {format === 'video' && <Reel result={result} beats={beats} size={size} beatRefs={beatRefs} frontRefs={frontRefs} display={boxW} />}
+        {format === 'video' && <Reel result={result} beats={beats} size={size} display={boxW} />}
 
         {loading && result.id && (
           <p className="sr-only">Saving to your library as it finishes.</p>
@@ -257,73 +251,58 @@ function Carousel({ idea, photos, cutout, layouts, word, headline, size, stripRe
   )
 }
 
-// The reel's background pieces in order: AI clips if made, otherwise the
-// photos (shown with a slow zoom), otherwise nothing (brand gradient).
-function reelSegments(result) {
-  if (result.clips?.length) return result.clips.map((src) => ({ type: 'video', src }))
-  return (result.photos || []).map((src, i) => ({ type: 'image', src, cutout: result.cutouts?.[i] }))
-}
-
-function Reel({ result, beats, size, beatRefs, frontRefs, display }) {
+// The reel preview: a small canvas drawn by the same renderer as the
+// download, looping. Clips are preloaded and swapped on the canvas, so there
+// is never a blank frame between them.
+function Reel({ result, beats, size, display }) {
   const total = result.seconds || CLIP_SECONDS
-  const segments = reelSegments(result)
-  const [t, setT] = useState(0)
+  const canvasRef = useRef(null)
+  const clipsKey = (result.clips || []).join('|')
+  const photoKey = (result.photos || [])[0] || ''
+  const beatsKey = beats.join('|')
 
-  // One clock drives the preview: which clip or photo is on screen and
-  // which text beat is showing, looping over the full reel length.
   useEffect(() => {
-    const start = performance.now()
-    const id = setInterval(() => setT(((performance.now() - start) / 1000) % total), 100)
-    return () => clearInterval(id)
-  }, [total, segments.length])
+    let alive = true
+    let raf = 0
+    let state = null
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    const k = canvas.width / size.w
+    loadReel({ clips: result.clips || [], photos: result.photos || [] })
+      .catch(() => loadReel({}))
+      .then((s) => {
+        if (!alive) return
+        state = s
+        const starts = clipStarts(s.media, s.video)
+        let t = 0
+        let last = performance.now()
+        const tick = (now) => {
+          if (!alive) return
+          t += Math.min(0.1, (now - last) / 1000)
+          last = now
+          if (t >= total) t = 0
+          syncVideos(s, starts, t)
+          ctx.setTransform(k, 0, 0, k, 0, 0)
+          drawReel(ctx, s, { t, seconds: total, beats, starts, w: size.w, h: size.h })
+          raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+      })
+    return () => {
+      alive = false
+      cancelAnimationFrame(raf)
+      state?.media.forEach((m) => m.pause?.())
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clipsKey, photoKey, beatsKey, total])
 
-  const seg = segments.length ? Math.min(segments.length - 1, Math.floor(t / CLIP_SECONDS)) : -1
-  const beat = Math.min(beats.length - 1, Math.floor((t / total) * beats.length))
-  const current = segments[seg]
-  // the layout of the shot each beat sits on
-  const shotsN = Math.max(1, (result.photos || []).length)
-  const layoutOf = (i) => result.layouts?.[Math.min(shotsN - 1, Math.floor((i * shotsN) / beats.length))]
-  const zoom = 1 + 0.08 * ((t % CLIP_SECONDS) / CLIP_SECONDS)
-  const scale = display / size.w
-
+  const h = Math.round((display * size.h) / size.w)
   return (
-    <div className="mx-auto overflow-hidden rounded-lg bg-blush" style={{ width: display, height: size.h * scale }}>
-      <div className="relative h-full w-full">
-        {current?.type === 'video' ? (
-          <video key={seg} src={current.src} autoPlay muted playsInline className="absolute inset-0 h-full w-full object-cover" />
-        ) : current ? (
-          <img src={current.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ transform: `scale(${zoom})` }} />
-        ) : (
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg,#fffaf6,#fcd1bf 55%,#f4b597)' }} />
-        )}
-        {/* text behind the person: solid text, the cut-out person, then a thin outline */}
-        <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
-          <ReelOverlay beat={beats[beat]} beatIndex={beat} total={beats.length} layout={layoutOf(beat)} layer="back" />
-        </div>
-        {current?.type === 'image' && current.cutout && (
-          <img src={current.cutout} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ transform: `scale(${zoom})` }} />
-        )}
-        <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
-          <ReelOverlay beat={beats[beat]} beatIndex={beat} total={beats.length} layout={layoutOf(beat)} layer="front" />
-        </div>
-        <span className="absolute bottom-3 right-3 rounded-md bg-espresso/70 px-3 py-1 text-[10px] uppercase tracking-wider text-cream">
-          {total}s{current?.type === 'image' ? ' · photo motion' : ''}
-        </span>
-      </div>
-
-      {/* Full-size overlay layers used only for export */}
-      <div aria-hidden className="pointer-events-none fixed -left-[99999px] top-0">
-        {beats.map((b, i) => (
-          <div key={i} ref={(el) => (beatRefs.current[i] = el)}>
-            <ReelOverlay beat={b} beatIndex={i} total={beats.length} layout={layoutOf(i)} layer="back" />
-          </div>
-        ))}
-        {beats.map((b, i) => (
-          <div key={`f${i}`} ref={(el) => (frontRefs.current[i] = el)}>
-            <ReelOverlay beat={b} beatIndex={i} total={beats.length} layout={layoutOf(i)} layer="front" />
-          </div>
-        ))}
-      </div>
+    <div className="relative mx-auto overflow-hidden rounded-lg bg-espresso" style={{ width: display, height: h }}>
+      <canvas ref={canvasRef} width={Math.round(display * 2)} height={Math.round(h * 2)} className="h-full w-full" />
+      <span className="absolute bottom-3 right-3 rounded-md bg-espresso/70 px-3 py-1 text-[10px] uppercase tracking-wider text-cream">
+        {total}s{result.clips?.length ? '' : ' · photo motion'}
+      </span>
     </div>
   )
 }

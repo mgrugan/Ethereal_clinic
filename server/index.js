@@ -9,6 +9,9 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node
 import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { timingSafeEqual, createHash, randomUUID } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import ffmpegPath from 'ffmpeg-static'
 
 const PORT = process.env.PORT || 8787
 // Strip spaces, line breaks and stray quotes that sneak in when a key is
@@ -308,7 +311,22 @@ async function layoutsFor(e) {
   }
 }
 
-async function runJob(e, { prompts, aspect, layered, motions, panorama, directed, refs = [] }) {
+// The last frame of a clip, uploaded to fal, so the next clip carries on from
+// exactly where this one stopped: one continuous take in one scene, with no
+// morph into a different picture.
+async function lastFrame(clipSrc) {
+  const out = join(LIB_DIR, `tmp-${randomUUID()}.jpg`)
+  try {
+    await promisify(execFile)(ffmpegPath, ['-v', 'error', '-sseof', '-0.15', '-i', fileOf(clipSrc), '-frames:v', '1', '-q:v', '2', '-y', out])
+    const buf = await readFile(out)
+    return await fal.storage.upload(new Blob([buf], { type: 'image/jpeg' }))
+  } finally {
+    rmSync(out, { force: true })
+  }
+}
+const NEGATIVE = 'scene change, cut, transition, morphing, melting, warping, liquid distortion, objects appearing or disappearing, new people appearing, face changing, distorted hands, extra fingers, text, letters, watermark, flicker'
+
+async function runJob(e, { prompts, aspect, layered, motions, panorama, directed, refs = [], durations = [] }) {
   const set = (patch) => {
     Object.assign(e, patch)
     saveLibrary()
@@ -375,7 +393,27 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama, directed
     // where the text goes on each photo (or each carousel slide)
     set({ layouts: await layoutsFor(e) })
 
-    if (motions?.length) {
+    if (motions?.length && durations.length) {
+      // One take: a single scene photo, then each clip starts on the last
+      // frame of the one before, so the camera keeps moving through the same
+      // room. The clips have to be made one after another.
+      const clips = []
+      let image = shots[0]
+      for (let i = 0; i < durations.length; i++) {
+        set({ progress: `Filming part ${i + 1} of ${durations.length}, 1 to 3 min each…` })
+        const src = await paid(COST.clip * (durations[i] / 5), async () => {
+          const r = await fal.subscribe(VIDEO_MODEL, {
+            input: { prompt: motions[i] || motions[0], image_url: image, duration: String(durations[i]), negative_prompt: NEGATIVE },
+          })
+          const url = r.data?.video?.url
+          if (!url) throw new Error('No video returned')
+          return keep(url, `${e.id}-c${i}`)
+        })
+        clips.push(src)
+        set({ clips: [...clips] })
+        if (i < durations.length - 1) image = await lastFrame(src)
+      }
+    } else if (motions?.length) {
       let animated = 0
       set({ progress: `Animating clips (0 of ${n}), 1 to 3 min…` })
       const clips = await Promise.all(
@@ -385,10 +423,9 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama, directed
               input: {
                 prompt: motions[i] || motions[0],
                 image_url: imageUrl,
-                // directed reels: end on the next shot so the clips join into one take
                 ...(directed && shots[i + 1] ? { tail_image_url: shots[i + 1] } : {}),
                 duration: '5',
-                negative_prompt: 'text, letters, watermark, blur, distortion, morphing face, warped hands, hard cut, jump cut',
+                negative_prompt: NEGATIVE,
               },
             })
             const url = r.data?.video?.url
@@ -433,7 +470,11 @@ app.post('/api/jobs', (req, res) => {
   const panorama = b.format === 'carousel' && b.slides ? { slides, width: slides * 1080, height: 1350 } : null
   // Check the whole job fits the budget before starting any of it.
   const refs = (Array.isArray(b.refs) ? b.refs : []).slice(0, 8).map((r) => (typeof r === 'string' && /^[a-z0-9-]{3,60}$/.test(r) ? r : null))
-  const total = prompts.reduce((s, _, i) => s + (refs[i] ? COST.edit : panorama ? COST.panorama : COST.image), 0) + (b.layered === 'all' ? prompts.length * COST.cutout : b.layered ? COST.cutout : 0) + motions.length * COST.clip
+  // one-take reels: clip lengths in seconds (5 or 10 each, up to 20 in all)
+  const durations = motions.length && Array.isArray(b.durations) ? b.durations.slice(0, 4).map((d) => (Number(d) === 10 ? 10 : 5)) : []
+  if (durations.reduce((s, d) => s + d, 0) > 20) return res.status(400).json({ error: 'Reels are 20 seconds at most.' })
+  const clipCost = durations.length ? durations.reduce((s, d) => s + (d / 5) * COST.clip, 0) : motions.length * COST.clip
+  const total = prompts.reduce((s, _, i) => s + (refs[i] ? COST.edit : panorama ? COST.panorama : COST.image), 0) + (b.layered === 'all' ? prompts.length * COST.cutout : b.layered ? COST.cutout : 0) + clipCost
   if (current().spent + total > BUDGET + 1e-9) return overBudget(res)
 
   const e = {
@@ -462,11 +503,12 @@ app.post('/api/jobs', (req, res) => {
     panorama: Boolean(panorama),
     slides: panorama ? panorama.slides : 0,
     layouts: [],
+    oneTake: durations.length > 0,
   }
   library.unshift(e)
   prune()
   saveLibrary()
-  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: b.layered === 'all' ? 'all' : Boolean(b.layered), motions, panorama, directed: Boolean(b.directed) && motions.length > 1, refs })
+  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: b.layered === 'all' ? 'all' : Boolean(b.layered), motions, panorama, directed: Boolean(b.directed) && motions.length > 1, refs, durations })
   res.json(e)
 })
 
