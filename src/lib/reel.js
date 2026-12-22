@@ -9,7 +9,7 @@
 // end on a booking card.
 
 const SERIF = '"Libre Baskerville", Baskerville, Georgia, serif'
-const SANS = '"Nunito Sans", system-ui, sans-serif'
+const SANS = 'Seravek, "Nunito Sans", system-ui, sans-serif'
 const CREAM = '#fffaf6'
 const BROWN = '#4a2314'
 const COPPER = '#cc7947'
@@ -48,7 +48,7 @@ export async function loadReel({ clips = [], photos = [] }) {
   await Promise.all([
     document.fonts.load(`400 96px ${SERIF}`),
     document.fonts.load(`600 30px ${SANS}`),
-    document.fonts.load(`400 30px ${SANS}`),
+    document.fonts.load(`500 96px ${SANS}`),
   ]).catch(() => {})
   const logo = await loadImage(`${import.meta.env.BASE_URL}logo.jpg`).catch(() => null)
   if (clips.length) {
@@ -110,7 +110,7 @@ function lockup(ctx, logo, x, y, alpha = 1) {
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
   ctx.fillText('Ethereal Rejuvenation Clinic', x + 96, y + 36)
-  ctx.font = `400 15px ${SANS}`
+  ctx.font = `400 15px ${SERIF}`
   ctx.letterSpacing = '4px'
   ctx.fillText('KIRKLAND  |  MERCER ISLAND', x + 97, y + 62)
   ctx.letterSpacing = '0px'
@@ -140,16 +140,16 @@ function endCard(ctx, logo, w, h, a) {
   ctx.fillStyle = COPPER
   ctx.fillRect(cx - 50, 890, 100, 3)
   ctx.fillStyle = BROWN
-  ctx.font = `400 64px ${SERIF}`
+  ctx.font = `500 64px ${SANS}`
   ctx.fillText('Book your consultation', cx, 1010)
   PHONES.forEach(([place, phone], i) => {
     const y = 1120 + i * 96
-    ctx.font = `400 24px ${SANS}`
+    ctx.font = `400 24px ${SERIF}`
     ctx.letterSpacing = '5px'
     ctx.fillStyle = '#8c5a42'
     ctx.fillText(place.toUpperCase(), cx, y)
     ctx.letterSpacing = '0px'
-    ctx.font = `600 44px ${SANS}`
+    ctx.font = `400 44px ${SERIF}`
     ctx.fillStyle = BROWN
     ctx.fillText(phone, cx, y + 50)
   })
@@ -207,7 +207,7 @@ export function drawReel(ctx, state, { t, seconds, beats, starts, w = 1080, h = 
     const last = b === beats.length - 1
     const out = last && !card ? 1 : 1 - ease((local - (span - 0.4)) / 0.4)
     ctx.save()
-    ctx.font = `400 92px ${SERIF}`
+    ctx.font = `500 92px ${SANS}`
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
     const lines = wrap(ctx, beats[b], 900)
@@ -239,7 +239,7 @@ export function drawReel(ctx, state, { t, seconds, beats, starts, w = 1080, h = 
       ctx.globalAlpha = a
       ctx.shadowBlur = 16
       ctx.textAlign = 'center'
-      ctx.font = `600 26px ${SANS}`
+      ctx.font = `400 26px ${SERIF}`
       ctx.letterSpacing = '6px'
       ctx.fillText('ETHEREALREJUVENATION.COM', w / 2, top + (lines.length - 1) * lh + 110)
       ctx.letterSpacing = '0px'
