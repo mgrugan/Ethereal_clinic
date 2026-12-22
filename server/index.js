@@ -2,6 +2,7 @@
 import 'dotenv/config'
 import express from 'express'
 import { fal } from '@fal-ai/client'
+import sharp from 'sharp'
 import { fileURLToPath } from 'node:url'
 import { Readable } from 'node:stream'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs'
@@ -15,6 +16,8 @@ const PORT = process.env.PORT || 8787
 const KEY = (process.env.FAL_KEY || '').replace(/\s+/g, '').replace(/^["']|["']$/g, '')
 const IMAGE_MODEL = process.env.IMAGE_MODEL || 'fal-ai/flux-pro/v1.1-ultra'
 const VIDEO_MODEL = process.env.VIDEO_MODEL || 'fal-ai/kling-video/v2.5-turbo/pro/image-to-video'
+// One very wide photo for a whole carousel, made at the strip's exact size.
+const PANORAMA_MODEL = process.env.PANORAMA_MODEL || 'fal-ai/bytedance/seedream/v4/text-to-image'
 // Cuts the subject out of a photo (transparent PNG) so headlines can sit behind people.
 const CUTOUT_MODEL = process.env.CUTOUT_MODEL || 'fal-ai/bria/background/remove'
 
@@ -30,6 +33,7 @@ const COST = {
   image: Number(process.env.IMAGE_COST || 0.06), // FLUX 1.1 Pro Ultra, per image
   clip: Number(process.env.VIDEO_CLIP_COST || 0.35), // Kling 2.5 Turbo Pro, per 5 s clip
   cutout: Number(process.env.CUTOUT_COST || 0.018), // Bria RMBG 2.0, per image
+  panorama: Number(process.env.PANORAMA_COST || 0.03), // Seedream 4, per image
 }
 const USAGE_FILE = process.env.USAGE_FILE || 'data/usage.json'
 const thisMonth = () => new Date().toISOString().slice(0, 7)
@@ -200,7 +204,18 @@ async function paid(cost, fn) {
   }
 }
 
-async function runJob(e, { prompts, aspect, layered, motions }) {
+// The cover's part of a carousel panorama (the first slide), uploaded so the
+// cutout model only has to handle that part at full detail.
+async function coverCrop(url, slides) {
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`download failed ${r.status}`)
+  const img = sharp(Buffer.from(await r.arrayBuffer()))
+  const { width, height } = await img.metadata()
+  const png = await img.extract({ left: 0, top: 0, width: Math.round(width / slides), height }).png().toBuffer()
+  return fal.storage.upload(new Blob([png], { type: 'image/png' }))
+}
+
+async function runJob(e, { prompts, aspect, layered, motions, panorama }) {
   const set = (patch) => {
     Object.assign(e, patch)
     saveLibrary()
@@ -211,8 +226,12 @@ async function runJob(e, { prompts, aspect, layered, motions }) {
     let made = 0
     const shots = await Promise.all(
       prompts.map((prompt, i) =>
-        paid(COST.image, async () => {
-          const r = await fal.subscribe(IMAGE_MODEL, { input: imageInput(prompt, aspect) })
+        paid(panorama ? COST.panorama : COST.image, async () => {
+          const r = panorama
+            ? await fal.subscribe(PANORAMA_MODEL, {
+                input: { prompt, image_size: { width: panorama.width, height: panorama.height }, num_images: 1, enable_safety_checker: true },
+              })
+            : await fal.subscribe(IMAGE_MODEL, { input: imageInput(prompt, aspect) })
           const url = r.data?.images?.[0]?.url
           if (!url) throw new Error('No image returned')
           const src = await keep(url, `${e.id}-p${i}`)
@@ -227,7 +246,8 @@ async function runJob(e, { prompts, aspect, layered, motions }) {
       set({ progress: 'Layering the headline…' })
       try {
         await paid(COST.cutout, async () => {
-          const r = await fal.subscribe(CUTOUT_MODEL, { input: { image_url: shots[0] } })
+          const source = panorama ? await coverCrop(shots[0], panorama.slides) : shots[0]
+          const r = await fal.subscribe(CUTOUT_MODEL, { input: { image_url: source } })
           const url = r.data?.image?.url
           if (!url) throw new Error('No cutout returned')
           set({ cutout: await keep(url, `${e.id}-cut`) })
@@ -284,8 +304,11 @@ app.post('/api/jobs', (req, res) => {
   const prompts = textList(b.prompts, 8)
   if (!prompts.length) return res.status(400).json({ error: 'Nothing to generate.' })
   const motions = b.format === 'video' && b.aiVideo ? textList(b.motions, 8) : []
+  // A carousel is one panorama: slides x 1080 wide, 1350 tall.
+  const slides = Math.min(8, Math.max(2, Number(b.slides) || 0))
+  const panorama = b.format === 'carousel' && b.slides ? { slides, width: slides * 1080, height: 1350 } : null
   // Check the whole job fits the budget before starting any of it.
-  const total = prompts.length * COST.image + (b.layered ? COST.cutout : 0) + motions.length * COST.clip
+  const total = prompts.length * (panorama ? COST.panorama : COST.image) + (b.layered ? COST.cutout : 0) + motions.length * COST.clip
   if (current().spent + total > BUDGET + 1e-9) return overBudget(res)
 
   const e = {
@@ -308,11 +331,12 @@ app.post('/api/jobs', (req, res) => {
     photos: [],
     cutout: null,
     clips: [],
+    panorama: Boolean(panorama),
   }
   library.unshift(e)
   prune()
   saveLibrary()
-  runJob(e, { prompts, aspect: text(b.aspect, 8) || '4:5', layered: Boolean(b.layered), motions })
+  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: Boolean(b.layered), motions, panorama })
   res.json(e)
 })
 

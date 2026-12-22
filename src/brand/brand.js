@@ -17,8 +17,8 @@ export const BRAND = {
 
 export const SIZES = {
   post: { w: 1080, h: 1350, aspect: '4:5' },
-  // the carousel photo spans slide 1 and part of slide 2, so it is wide
-  carousel: { w: 1080, h: 1350, aspect: '4:5', photoAspect: '16:9' },
+  // the carousel is one panorama made at the full strip size
+  carousel: { w: 1080, h: 1350, aspect: '4:5' },
   video: { w: 1080, h: 1920, aspect: '9:16' },
 }
 
@@ -64,12 +64,16 @@ export function cleanBrief(text) {
 // with room above, so the word can sit behind their head and shoulders.
 export const DEPTH_FRAMING = 'subject centered in the frame, head and shoulders in the middle third, clear space above the head'
 
-// Each carousel slide gets its own photo from the same story, so the set feels
-// like one shoot: a different shot per slide, same light and palette.
-export const CAROUSEL_SHOTS = [
-  'close-up detail of skin texture and hands, same setting and light',
-  'skincare textures and products on soft linen, same palette',
-  'calm treatment room detail, same soft daylight',
-  'soft profile portrait looking away, same setting',
-]
-export const CAROUSEL_CTA_SCENE = 'serene minimalist med spa reception with fresh white flowers and soft daylight, no people'
+// A carousel is one continuous photo the width of every slide together, so
+// swiping moves through a single scene. The person stands at the far left
+// (the cover), and the rest of the room carries on to the right.
+export function panoramaPrompt(subject, slides) {
+  return [
+    `ultra wide seamless panoramic photograph, one continuous scene about ${slides} times wider than it is tall`,
+    subject,
+    `the person is only at the far left of the frame, filling the left ${Math.round(100 / slides)} percent, head and shoulders, clear space above the head`,
+    'the rest of the frame continues the same calm room to the right: soft daylight, linen, plants, a treatment bed, skincare on a shelf, spread evenly with quiet plain areas between them',
+    'lower third of the whole frame calm and uncluttered, one consistent eye level and light direction across the whole width',
+    PHOTO_STYLE,
+  ].join(', ')
+}

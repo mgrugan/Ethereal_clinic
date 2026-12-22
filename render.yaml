@@ -23,6 +23,8 @@ services:
         value: "0.35"
       - key: CUTOUT_COST
         value: "0.018"
+      - key: PANORAMA_COST
+        value: "0.03"
       - key: USAGE_FILE
         value: /var/data/usage.json # on the disk, so the monthly total survives redeploys
     disk:

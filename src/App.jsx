@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BRIEF_MAX, CAROUSEL_CTA_SCENE, CAROUSEL_SHOTS, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, photoPrompt } from './brand/brand.js'
+import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, panoramaPrompt, photoPrompt } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption } from './content/ideas.js'
 import { deleteEntry, getEntry, getHealth, getLibrary, getUsage, saveEntryText, setPassword, startJob } from './lib/api.js'
 import Library from './components/Library.jsx'
@@ -127,14 +127,14 @@ export default function App() {
   // What one click of Generate will cost, from the server's price list.
   const costs = health?.usage?.costs
   const clipsPerReel = seconds / CLIP_SECONDS
-  // Carousels can have up to 6 slides, each with its own photo, plus a cutout.
+  // A carousel is one panorama plus a cutout of the cover.
   const cut = costs?.cutout || 0
   const estimate = !costs
     ? 0
     : format === 'video'
       ? count * clipsPerReel * (costs.image + (aiVideo ? costs.clip : 0))
       : format === 'carousel'
-        ? count * (6 * costs.image + cut)
+        ? count * ((costs.panorama || costs.image) + cut)
         : count * (costs.image + cut)
   const left = health?.usage ? health.usage.budget - health.usage.spent : 0
   const overBudget = live && estimate > left + 1e-9
@@ -142,16 +142,8 @@ export default function App() {
   // The photo prompts for one result: one per photo it needs.
   function photoPrompts(r, fmt) {
     const subject = r.brief || r.idea.scene
-    if (fmt === 'carousel') {
-      const slides = carouselSlides(r.idea)
-      return slides.map((sl, i) =>
-        sl.kind === 'cover'
-          ? photoPrompt(subject, DEPTH_FRAMING)
-          : sl.kind === 'cta'
-            ? photoPrompt(CAROUSEL_CTA_SCENE)
-            : photoPrompt(subject, CAROUSEL_SHOTS[(i - 1) % CAROUSEL_SHOTS.length]),
-      )
-    }
+    // carousel: one panorama for the whole strip
+    if (fmt === 'carousel') return [panoramaPrompt(subject, carouselSlides(r.idea).length)]
     if (fmt === 'video') {
       return Array.from({ length: r.seconds / CLIP_SECONDS }, (_, i) => {
         const nth = i + (r.brief ? r.n : 0)
@@ -179,7 +171,8 @@ export default function App() {
         prompts,
         motions,
         aiVideo: r.aiVideo,
-        aspect: fmt === 'carousel' ? '4:5' : SIZES[fmt].photoAspect || SIZES[fmt].aspect,
+        aspect: SIZES[fmt].photoAspect || SIZES[fmt].aspect,
+        slides: fmt === 'carousel' ? carouselSlides(r.idea).length : 0,
         layered: fmt === 'carousel' || (fmt === 'post' && r.variant !== 'arch'),
         ideaId: r.idea.id,
         variant: r.variant,

@@ -42,16 +42,17 @@ The app uses [fal.ai](https://fal.ai), which serves many image and video models 
 |---|---|---|
 | Photos | `fal-ai/flux-pro/v1.1-ultra` (raw mode) | $0.06 per image |
 | Video | `fal-ai/kling-video/v2.5-turbo/pro/image-to-video` | $0.35 per 5 second clip |
+| Carousel panorama | `fal-ai/bytedance/seedream/v4/text-to-image` | $0.03 per image |
 | Subject cutout | `fal-ai/bria/background/remove` | $0.018 per image |
 
-Prices change often. Check https://fal.ai/pricing and update `IMAGE_COST`, `VIDEO_CLIP_COST` and `CUTOUT_COST` in `.env` if they move.
+Prices change often. Check https://fal.ai/pricing and update `IMAGE_COST`, `VIDEO_CLIP_COST`, `PANORAMA_COST` and `CUTOUT_COST` in `.env` if they move.
 
 **Cost per option**
 
 | Format | What it makes | Cost |
 |---|---|---|
 | Post | 1 photo, plus a cutout for the layered layouts | $0.078 (arch layout $0.06) |
-| Carousel | 1 photo per slide (up to 6), plus a cutout for the cover | up to $0.378 |
+| Carousel | 1 panorama for all slides, plus a cutout for the cover | $0.048 |
 | Reel, AI motion | 1 photo + 1 clip per 5 seconds | $0.41 per 5 s, so $1.64 for 20 s |
 | Reel, photo zoom | 1 photo per 5 seconds | $0.06 per 5 s, so $0.24 for 20 s |
 
@@ -59,7 +60,7 @@ Each Generate click makes 1 to 4 options. If a click would go over the monthly c
 
 ## Layered designs
 
-Posts and carousel covers set a huge word (GLOW, RENEW, SCULPT...) behind the person, like a magazine cover. The server cuts the subject out of the photo, and the design stacks photo, word, then the cut-out subject on top. The word for each service is in `src/content/ideas.js` (`DISPLAY_WORD`). Carousel covers end with an arrow instead of the word "Swipe".
+Posts and carousel covers set a huge word (GLOW, RENEW, SCULPT...) behind the person, like a magazine cover. The server cuts the subject out of the photo, and the design stacks photo, word, then the cut-out subject on top. The word for each service is in `src/content/ideas.js` (`DISPLAY_WORD`). Carousel slides have a thin arrow on the right edge instead of the word "Swipe".
 
 ## Library
 
@@ -67,7 +68,7 @@ Generating runs on the server, not in the browser, so it finishes even if the pa
 
 ## Seamless carousels
 
-A carousel is drawn as one wide image and cut into 1080 x 1350 slides on download, so shapes that cross a cut continue on the next slide when someone swipes. Every slide has its own photo from the same shoot in an arch window, blush circles sit across the cuts, and a gold line runs through all of them. Text always stays inside its own slide. The layout is in `src/components/templates/SlideTemplate.jsx`.
+A carousel is one photo, generated at the width of every slide together (for 5 slides, 5400 x 1350), then cut into 1080 x 1350 slides on download. Swiping moves through one continuous scene. The person stands at the far left for the cover, and the room carries on to the right. The shading behind the text also runs across the cuts. The layout is in `src/components/templates/SlideTemplate.jsx` and the photo prompt is `panoramaPrompt` in `src/brand/brand.js`.
 
 ## Reel length
 

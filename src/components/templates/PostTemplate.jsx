@@ -29,9 +29,7 @@ export default function PostTemplate({ variant = 'cover', photo, cutout, word, e
           <Lockup tone="light" />
         </div>
         <div className={`absolute bottom-[90px] left-[84px] right-[84px] ${center ? 'text-center' : ''}`}>
-          <Eyebrow className="text-blush">{eyebrow}</Eyebrow>
-          <Rule className={`mt-6 ${center ? 'mx-auto' : ''}`} />
-          <Headline text={headline} className="mt-7 text-[78px] text-cream" />
+          <Headline text={headline} className="text-[78px] text-cream" />
           <p className={`mt-5 font-sans text-[30px] text-cream/90 ${center ? 'mx-auto max-w-[780px]' : 'max-w-[820px]'}`}>{sub}</p>
         </div>
       </div>
