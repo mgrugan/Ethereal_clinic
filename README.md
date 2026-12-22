@@ -98,7 +98,7 @@ Each idea also has its own few big words (`words`) for posts and carousels, and 
 
 ## Reel length
 
-5 to 20 seconds, in 5 second steps, chosen with a slider. Cost is one photo plus $0.35 per 5 seconds of AI motion.
+Every reel is 15 seconds: AI motion video started from a photo, filmed as one 10 second part and one 5 second part. Cost is one photo plus $1.05 of video (Kling at $0.35 per 5 seconds).
 
 ## Monthly spending cap
 

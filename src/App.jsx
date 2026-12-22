@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, coverPrompt, panoramaPrompt, photoPrompt } from './brand/brand.js'
+import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_SHOTS, MOTION_STYLE, SIZES, cleanBrief, coverPrompt, panoramaPrompt, photoPrompt } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption, displayWord } from './content/ideas.js'
 import { pickWord, reelPlan } from './content/stories.js'
 import { PRODUCTS, productPrompt } from './content/products.js'
@@ -19,7 +19,7 @@ const card = (name) => `${import.meta.env.BASE_URL}cards/${name}.webp`
 const FORMATS = [
   { id: 'post', label: 'Post', hint: 'Single image', detail: '4:5', image: card('post') },
   { id: 'carousel', label: 'Carousel', hint: 'Swipeable', detail: 'up to 6 slides', image: card('carousel') },
-  { id: 'video', label: 'Video', hint: 'Reel', detail: '5 to 20 s', image: card('video') },
+  { id: 'video', label: 'Video', hint: 'Reel', detail: '15 seconds', image: card('video') },
   { id: 'library', label: 'Library', hint: 'Everything made', detail: 'download any time', image: card('library') },
 ]
 
@@ -52,10 +52,10 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const [service, setService] = useState('all')
   const [count, setCount] = useState(3)
-  const [aiVideo, setAiVideo] = useState(true)
-  // off: the video model makes the scene itself (text to video)
-  const [fromPhoto, setFromPhoto] = useState(false)
-  const [seconds, setSeconds] = useState(10)
+  // reels are always AI motion video, started from a photo, 15 seconds long
+  const aiVideo = true
+  const fromPhoto = true
+  const seconds = 15
   const [brief, setBrief] = useState('')
   const [results, setResults] = useState([])
   const [batchFormat, setBatchFormat] = useState('post')
@@ -335,7 +335,7 @@ export default function App() {
               {FORMATS.find((f) => f.id === format).label} options
             </h2>
             <p className="mt-2 text-sm text-stone sm:text-base">
-              Choose a focus and how many options you want. Tap another card above to switch the post type.
+              Choose a focus and how many options you want.{format === 'video' && ' Each reel is 15 seconds.'} Tap another card above to switch the post type.
             </p>
 
             <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-6 sm:gap-y-4">
@@ -364,49 +364,6 @@ export default function App() {
                   </Select>
                 </label>
               </div>
-              {format === 'video' && (
-                <>
-                  <label className="block sm:w-56 lg:w-64 xl:w-80">
-                    <span className={`${label} flex justify-between`}>
-                      <span>Reel length</span>
-                      <span className="text-espresso">{seconds} seconds</span>
-                    </span>
-                    <input
-                      type="range"
-                      min={CLIP_SECONDS}
-                      max={MAX_REEL_SECONDS}
-                      step={CLIP_SECONDS}
-                      value={seconds}
-                      onChange={(e) => setSeconds(Number(e.target.value))}
-                      className="h-11 w-full accent-gold"
-                    />
-                    <span className="flex justify-between text-xs text-stone">
-                      {Array.from({ length: MAX_REEL_SECONDS / CLIP_SECONDS }, (_, i) => (
-                        <span key={i}>{(i + 1) * CLIP_SECONDS}s</span>
-                      ))}
-                    </span>
-                  </label>
-                  {/* sm:mt-6 lines the checkboxes up with the controls, below their labels */}
-                  <div className="sm:mt-6">
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                      <input type="checkbox" checked={aiVideo} onChange={(e) => setAiVideo(e.target.checked)} className="h-5 w-5 shrink-0 accent-gold" />
-                      <span className="leading-snug">
-                        AI motion video
-                        <span className="block text-xs text-stone">Off makes a cheaper photo-zoom reel</span>
-                      </span>
-                    </label>
-                    {aiVideo && (
-                      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                        <input type="checkbox" checked={fromPhoto} onChange={(e) => setFromPhoto(e.target.checked)} className="h-5 w-5 shrink-0 accent-gold" />
-                        <span className="leading-snug">
-                          Start from a photo
-                          <span className="block text-xs text-stone">Off lets the video model make the scene itself</span>
-                        </span>
-                      </label>
-                    )}
-                  </div>
-                </>
-              )}
             </div>
 
             <label className="mt-6 block">
