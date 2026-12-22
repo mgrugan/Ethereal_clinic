@@ -62,3 +62,39 @@ export function Photo({ src, className = '', style }) {
     </div>
   )
 }
+
+// The subject cut out of the photo (transparent PNG), laid exactly over the
+// same photo so anything between the two layers sits behind the person.
+export function Cutout({ src, className = '', style }) {
+  if (!src) return null
+  return <img src={src} alt="" crossOrigin="anonymous" className={`pointer-events-none object-cover ${className}`} style={style} />
+}
+
+// A word stretched to an exact width, for the big type behind the subject.
+export function BigWord({ text, width, size = 300, className = '', style, fill = 'currentColor', weight = 500, tracking = 0.04 }) {
+  const h = Math.round(size * 0.78)
+  return (
+    <svg className={className} style={style} width={width} height={h} viewBox={`0 0 ${width} ${h}`} aria-hidden>
+      <text
+        x="0"
+        y={Math.round(size * 0.74)}
+        fontSize={size}
+        textLength={width}
+        lengthAdjust="spacingAndGlyphs"
+        fill={fill}
+        style={{ fontFamily: 'var(--font-display)', fontWeight: weight, letterSpacing: `${tracking}em` }}
+      >
+        {text}
+      </text>
+    </svg>
+  )
+}
+
+// A long thin arrow, used on carousel covers in place of the word "Swipe".
+export function SwipeArrow({ className = '', width = 150 }) {
+  return (
+    <svg className={className} width={width} height="28" viewBox={`0 0 ${width} 28`} aria-hidden>
+      <path d={`M0 14 H${width - 4} M${width - 22} 3 L${width - 3} 14 L${width - 22} 25`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}

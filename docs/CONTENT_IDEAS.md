@@ -44,6 +44,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Tight, flaky, a little dull? That is your skin barrier asking for help, not a sign you need a stronger product. Our hydrating facials focus on calming and rebuilding moisture so your skin stays comfortable through the gray months.
 
+**Hashtags:** #MedSpa #Skincare #WinterSkincare #KirklandMedSpa #EtherealRejuvenation
+
 ## Bring back your glow
 
 - **Service:** Facials
@@ -58,6 +60,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 3. **One hour, one reset:** Cleanse, exfoliate, hydrate, protect. You leave looking rested.
 
 **Caption:** Months of gray can leave skin looking as tired as the sky. A glow facial clears away dullness and floods skin with hydration, so you look rested even when the forecast is not.
+
+**Hashtags:** #MedSpa #Skincare #GlowFacial #KirklandMedSpa #EtherealRejuvenation
 
 ## Your first facial
 
@@ -75,6 +79,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Booking your first facial should feel exciting, not intimidating. Here is what a visit with us looks like, from the first conversation to the last layer of SPF.
 
+**Hashtags:** #MedSpa #Skincare #FirstFacial #KirklandMedSpa #EtherealRejuvenation
+
 ## The 3-step routine
 
 - **Service:** Medical-grade skincare
@@ -91,6 +97,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** A crowded bathroom shelf is not a routine. We carry Epionce medical-grade skincare and will help you build a simple routine around what your skin actually needs.
 
+**Hashtags:** #MedSpa #Skincare #Epionce #KirklandMedSpa #EtherealRejuvenation
+
 ## Clouds are not SPF
 
 - **Service:** Medical-grade skincare
@@ -105,6 +113,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 3. **The habit:** SPF every morning, as the last step of your routine. Every day.
 
 **Caption:** The easiest anti-aging step costs the least and takes ten seconds. Clouds do not block UV, so daily SPF belongs in your routine all year, even here.
+
+**Hashtags:** #MedSpa #Skincare #SPFEveryDay #KirklandMedSpa #EtherealRejuvenation
 
 ## Look as rested as you feel
 
@@ -122,6 +132,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Being told you look tired when you feel great is frustrating. The cause is usually skin quality and small volume changes, and there are gentle ways to address both. It starts with an honest conversation.
 
+**Hashtags:** #MedSpa #AntiAging #NaturalResults #KirklandMedSpa #EtherealRejuvenation
+
 ## Filler, done quietly
 
 - **Service:** Dermal fillers
@@ -137,6 +149,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 4. **Curious?:** Book a consultation. No pressure, just a plan.
 
 **Caption:** The filler results you notice are the ones that went too far. The ones you do not notice are everywhere. Our approach is conservative and tailored, so you look refreshed and still entirely like yourself.
+
+**Hashtags:** #MedSpa #Injectables #DermalFiller #KirklandMedSpa #EtherealRejuvenation
 
 ## First-time filler guide
 
@@ -154,6 +168,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Your first injectable appointment should come with answers, not pressure. Here are the questions we think every first-timer should ask, and we are happy to answer every one of them.
 
+**Hashtags:** #MedSpa #Injectables #FillerFirstTimer #KirklandMedSpa #EtherealRejuvenation
+
 ## Smoother skin, from within
 
 - **Service:** RF microneedling
@@ -169,6 +185,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 4. **Is it right for you?:** Book a consultation and we will tell you honestly.
 
 **Caption:** When foundation settles into every pore and scar, more coverage is not the answer. RF microneedling works below the surface to encourage new collagen, which can gradually smooth texture.
+
+**Hashtags:** #MedSpa #SkinTreatment #RFMicroneedling #KirklandMedSpa #EtherealRejuvenation
 
 ## Even tone, less concealer
 
@@ -186,6 +204,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Winter is the best time to treat sun spots and redness, because you are spending less time in the sun while your skin recovers. Ask us whether BBL is a good fit for your skin.
 
+**Hashtags:** #MedSpa #SkinTreatment #BBL #KirklandMedSpa #EtherealRejuvenation
+
 ## Melasma, honestly
 
 - **Service:** Medical-grade skincare
@@ -201,6 +221,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 4. **Your plan:** Built after a consultation, adjusted as your skin responds.
 
 **Caption:** Melasma is one of the most frustrating skin concerns because it does not follow simple rules. We do not promise overnight results. We build a careful plan with you and adjust it as your skin responds.
+
+**Hashtags:** #MedSpa #Skincare #Melasma #KirklandMedSpa #EtherealRejuvenation
 
 ## For the area that won't budge
 
@@ -218,6 +240,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Doing everything right and still seeing that one stubborn spot? It is not a willpower problem. SculpSure is a non-surgical option for targeting specific areas. It is not a weight-loss treatment, and a consultation will tell you if it is right for you.
 
+**Hashtags:** #MedSpa #BodyContouring #SculpSure #KirklandMedSpa #EtherealRejuvenation
+
 ## Define your jawline
 
 - **Service:** Body contouring
@@ -234,6 +258,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** If you angle every photo to hide your side profile, you are not alone. Fullness under the chin is common and often has more to do with genetics than weight. Ask us about non-surgical options.
 
+**Hashtags:** #MedSpa #BodyContouring #JawlineContouring #KirklandMedSpa #EtherealRejuvenation
+
 ## One hour, only yours
 
 - **Service:** Massage therapy
@@ -248,6 +274,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 3. **Book the hour:** You do not need a reason. This is the reason.
 
 **Caption:** Between work, family and everything else, an hour that belongs only to you can feel impossible. Consider this your permission slip. Our massage therapy is designed to help you fully switch off.
+
+**Hashtags:** #MedSpa #Wellness #MassageTherapy #KirklandMedSpa #EtherealRejuvenation
 
 ## Camera-ready for the holidays
 
@@ -264,6 +292,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** The holiday party photos will be around for years. A little planning goes a long way: bigger treatments early, a hydrating facial the week of, and nothing new on the day.
 
+**Hashtags:** #MedSpa #Skincare #HolidayGlow #KirklandMedSpa #EtherealRejuvenation
+
 ## Same you. Better skin.
 
 - **Service:** Medical-grade skincare
@@ -279,6 +309,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Big resolutions fade by February. Small skin habits last. Choose one, stick with it, and let us help you figure out which one will make the biggest difference.
 
+**Hashtags:** #MedSpa #Skincare #NewYearSkin #KirklandMedSpa #EtherealRejuvenation
+
 ## Give an hour of calm
 
 - **Service:** Gift cards
@@ -293,6 +325,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 3. **Easy:** Ask at either clinic or call us to arrange one.
 
 **Caption:** Still searching for the right gift? Give a facial, a massage, or a treatment of their choice. Ask us about gift cards at either location.
+
+**Hashtags:** #MedSpa #SelfCare #GiftIdeas #KirklandMedSpa #EtherealRejuvenation
 
 ## Honest advice first
 
@@ -310,6 +344,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Not every concern needs a treatment, and not every treatment suits every person. Our consultations are about honest advice first. If something will not help you, we will tell you.
 
+**Hashtags:** #MedSpa #Skincare #HonestSkincare #KirklandMedSpa #EtherealRejuvenation
+
 ## Clinical results, calm space
 
 - **Service:** Clinic
@@ -324,6 +360,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 3. **Two locations:** Kirkland and Mercer Island, close to home on the Eastside.
 
 **Caption:** Our goal is simple: real results in a space that feels calm. Visit us in Kirkland or on Mercer Island.
+
+**Hashtags:** #MedSpa #Skincare #KirklandWA #KirklandMedSpa #EtherealRejuvenation
 
 ## Dry or dehydrated?
 
@@ -341,6 +379,8 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 
 **Caption:** Oily by afternoon but tight after cleansing? That is often dehydration, not oiliness. Dry and dehydrated skin need different care, and we can tell you which one you are dealing with.
 
+**Hashtags:** #MedSpa #Skincare #DehydratedSkin #KirklandMedSpa #EtherealRejuvenation
+
 ## Don't stop at your jaw
 
 - **Service:** Anti-aging treatments
@@ -356,3 +396,5 @@ Treatment captions end with: "Results vary. Every treatment starts with a consul
 4. **Want more?:** Ask which treatments can include these areas.
 
 **Caption:** Most routines stop at the jawline. Your neck, chest and hands see just as much sun and usually get far less care. Two small habits make a real difference.
+
+**Hashtags:** #MedSpa #AntiAging #NeckCare #KirklandMedSpa #EtherealRejuvenation

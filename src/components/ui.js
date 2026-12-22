@@ -1,4 +1,5 @@
-// Corners: 10px on buttons and fields, 6px on small labels, 16px on panels.
+// Buttons are raised 3D pills (see .btn-3d in index.css). Fields have 10px
+// corners, small labels 6px, panels 16px.
 // Only true circles (logo, dots) are fully round.
 
 // Shared UI classes so every button, field and panel uses the same size and
@@ -7,12 +8,12 @@
 // 8 to 12 (32 to 48px) between page sections.
 
 const btnBase =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
+  'inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
 
 export const btn = {
-  primary: `${btnBase} bg-espresso text-cream hover:bg-espresso/90`,
-  secondary: `${btnBase} border border-espresso/20 bg-white text-espresso hover:bg-cream`,
-  accent: `${btnBase} bg-gold px-8 text-white shadow-sm hover:brightness-95`,
+  primary: `${btnBase} btn-3d btn-3d-dark`,
+  secondary: `${btnBase} btn-3d btn-3d-light`,
+  accent: `${btnBase} btn-3d btn-3d-dark px-8`,
 }
 
 export const field =

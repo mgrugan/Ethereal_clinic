@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CLIP_SECONDS, SIZES } from '../brand/brand.js'
-import { PILLARS } from '../content/ideas.js'
+import { PILLARS, displayWord } from '../content/ideas.js'
 import { composeReel, downloadUrl, downloadZip, nodeToPng, sliceStrip } from '../lib/exporters.js'
 import Frame from './Frame.jsx'
 import { btn, textField } from './ui.js'
@@ -8,16 +8,25 @@ import PostTemplate from './templates/PostTemplate.jsx'
 import ReelOverlay from './templates/ReelOverlay.jsx'
 import CarouselStrip, { carouselSlides } from './templates/SlideTemplate.jsx'
 
-export default function ResultCard({ result, format, onRegenerate }) {
+export default function ResultCard({ result, format, onRegenerate, onSaveText, onDelete, label }) {
   const { idea } = result
-  const [headline, setHeadline] = useState(idea.headline)
-  const [sub, setSub] = useState(idea.sub)
+  const [headline, setHeadline] = useState(result.headline || idea.headline)
+  const [sub, setSub] = useState(result.sub || idea.sub)
   const [caption, setCaption] = useState(result.caption)
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
   const size = SIZES[format]
   const slug = `ethereal-${idea.id}`
   const loading = result.status === 'working'
+
+  // Text edits are saved to the library a moment after typing stops.
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) return void (first.current = false)
+    if (!onSaveText) return
+    const t = setTimeout(() => onSaveText({ headline, sub, caption }), 800)
+    return () => clearTimeout(t)
+  }, [headline, sub, caption])
 
   // Previews size themselves to the card, so they fit any screen width.
   const boxRef = useRef(null)
@@ -27,6 +36,23 @@ export default function ResultCard({ result, format, onRegenerate }) {
     ro.observe(boxRef.current)
     return () => ro.disconnect()
   }, [])
+
+  // On wide screens the card is side by side (preview | text and buttons), and
+  // the preview column is sized so the whole card fits the screen's height.
+  const [screen, setScreen] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }))
+  useEffect(() => {
+    const on = () => setScreen({ w: window.innerWidth, h: window.innerHeight })
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  const wide = screen.w >= 1024
+  // Wide: the label row and card padding. Narrow (phones): the buttons too,
+  // since they sit under the preview.
+  const maxPreviewH = Math.max(300, screen.h - (wide ? 190 : 250))
+  // On phones the text fields fold away so the card fits one screen.
+  const [editing, setEditing] = useState(false)
+  const share = format === 'carousel' ? 0.82 : 1 // the carousel preview shows 82% of its column
+  const colW = Math.round(Math.min(560, (maxPreviewH * size.w) / size.h / share))
 
   const postRef = useRef(null)
   const stripRef = useRef(null)
@@ -65,23 +91,27 @@ export default function ResultCard({ result, format, onRegenerate }) {
   }
 
   return (
-    <article className="flex min-w-0 flex-col rounded-2xl bg-white p-4 shadow-[0_1px_0_rgba(58,46,42,0.06),0_12px_40px_-20px_rgba(58,46,42,0.25)] sm:p-5">
+    <article className="flex min-w-0 flex-col rounded-2xl bg-white p-4 shadow-[0_1px_0_rgba(58,46,42,0.06),0_12px_40px_-20px_rgba(58,46,42,0.25)] sm:p-5 lg:flex-row lg:gap-6">
+      <div className="min-w-0 shrink-0" style={wide ? { width: colW } : undefined}>
       <div className="mb-4 flex items-center justify-between gap-3 text-xs uppercase tracking-[0.2em] text-stone">
-        <span className="truncate">{idea.service}</span>
-        <span className="shrink-0">{PILLARS[idea.pillar]}</span>
+        <span className="min-w-0 truncate">{idea.service}</span>
+        <span className="shrink-0">{label || PILLARS[idea.pillar]}</span>
       </div>
 
-      <div ref={boxRef} className="relative">
+      <div ref={boxRef} className="relative mx-auto" style={wide ? undefined : { maxWidth: colW }}>
         {format === 'post' && (
           <Frame ref={postRef} w={size.w} h={size.h} display={boxW} className="rounded-lg">
-            <PostTemplate variant={result.variant} photo={result.photo} eyebrow={idea.service} headline={headline} sub={sub} />
+            <PostTemplate variant={result.variant} photo={result.photo} cutout={result.cutout} word={displayWord(idea)} eyebrow={idea.service} headline={headline} sub={sub} />
           </Frame>
         )}
 
-        {format === 'carousel' && <Carousel idea={idea} photo={result.photo} headline={headline} size={size} stripRef={stripRef} display={Math.round(boxW * 0.82)} />}
+        {format === 'carousel' && <Carousel idea={idea} photos={result.photos} cutout={result.cutout} headline={headline} size={size} stripRef={stripRef} display={Math.round(boxW * 0.82)} />}
 
         {format === 'video' && <Reel result={result} size={size} beatRefs={beatRefs} display={boxW} />}
 
+        {loading && result.id && (
+          <p className="sr-only">Saving to your library as it finishes.</p>
+        )}
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-cream/70 backdrop-blur-[2px]">
             <div className="flex items-center gap-3 rounded-[10px] bg-white px-4 py-2 text-sm text-espresso shadow">
@@ -95,7 +125,10 @@ export default function ResultCard({ result, format, onRegenerate }) {
         )}
       </div>
 
-      <div className="mt-4 space-y-3">
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={`mt-4 flex-1 flex-col gap-3 lg:mt-9 ${wide || editing ? 'flex' : 'hidden'}`}>
         <input
           value={headline}
           onChange={(e) => setHeadline(e.target.value)}
@@ -113,13 +146,23 @@ export default function ResultCard({ result, format, onRegenerate }) {
         <textarea
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
-          rows={6}
-          className={`${textField} resize-y text-sm leading-relaxed`}
+          rows={4}
+          className={`${textField} min-h-28 flex-1 resize-y text-sm leading-relaxed`}
           aria-label="Caption"
         />
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
+        {!wide && (
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            aria-expanded={editing}
+            className="col-span-2 -mt-1 h-8 text-sm text-stone underline decoration-espresso/20 underline-offset-4"
+          >
+            {editing ? 'Hide text and caption' : 'Edit text and caption'}
+          </button>
+        )}
         <button onClick={download} disabled={busy || loading} className={`${btn.primary} col-span-2`}>
           {busy ? (format === 'video' ? `Rendering (${result.seconds}s)…` : 'Preparing…') : format === 'carousel' ? 'Download slides' : 'Download'}
         </button>
@@ -128,9 +171,15 @@ export default function ResultCard({ result, format, onRegenerate }) {
         </button>
         {onRegenerate && (
           <button onClick={onRegenerate} disabled={loading} className={btn.secondary}>
-            New photo
+            New photos
           </button>
         )}
+        {onDelete && (
+          <button onClick={onDelete} disabled={loading} className={btn.secondary}>
+            Delete
+          </button>
+        )}
+      </div>
       </div>
     </article>
   )
@@ -138,14 +187,14 @@ export default function ResultCard({ result, format, onRegenerate }) {
 
 // Preview of the seamless strip. It scrolls and snaps one slide at a time,
 // like Instagram, and the marks underneath show where each slide is cut.
-function Carousel({ idea, photo, headline, size, stripRef, display }) {
+function Carousel({ idea, photos, cutout, headline, size, stripRef, display }) {
   const n = carouselSlides(idea).length
   return (
     <div>
       <div className="snap-x snap-mandatory overflow-x-auto rounded-lg pb-3">
         <div className="relative" style={{ width: n * display }}>
           <Frame ref={stripRef} w={size.w * n} h={size.h} display={n * display}>
-            <CarouselStrip idea={idea} photo={photo} headline={headline} w={size.w} h={size.h} />
+            <CarouselStrip idea={idea} photos={photos} cutout={cutout} word={displayWord(idea)} headline={headline} w={size.w} h={size.h} />
           </Frame>
           {Array.from({ length: n }, (_, i) => (
             <div key={i} className="absolute top-0 h-full snap-start" style={{ left: i * display, width: display }} />

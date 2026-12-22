@@ -1,10 +1,43 @@
-import { Eyebrow, Headline, Lockup, Photo, Rule } from './parts.jsx'
+import { BigWord, Cutout, Eyebrow, Headline, Lockup, Photo, Rule } from './parts.jsx'
 
-// Three layouts that share one type system. Each idea is assigned one, so a
-// grid of posts has variety but still reads as one brand.
-export const POST_VARIANTS = ['editorial', 'split', 'arch']
+// Layouts that share one type system. Each option gets one, so a set of
+// posts has variety but still reads as one brand. The two "cover" layouts
+// put a huge word behind the person (photo, then word, then the cut-out
+// subject on top), like a magazine cover.
+export const POST_VARIANTS = ['cover', 'coverCenter', 'arch']
 
-export default function PostTemplate({ variant = 'editorial', photo, eyebrow, headline, sub, w = 1080, h = 1350 }) {
+export default function PostTemplate({ variant = 'cover', photo, cutout, word, eyebrow, headline, sub, w = 1080, h = 1350 }) {
+  if (variant === 'cover' || variant === 'coverCenter') {
+    const center = variant === 'coverCenter'
+    return (
+      <div className="relative overflow-hidden bg-espresso" style={{ width: w, height: h }}>
+        <Photo src={photo} className="absolute inset-0" />
+        {/* soft shade so the big word and headline stay readable */}
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/40 to-transparent to-45%" />
+        {/* the word sits high, behind the head, so its outer letters stay readable */}
+        <BigWord
+          text={word}
+          width={center ? w - 80 : w - 120}
+          size={center ? 400 : 330}
+          className="absolute text-cream"
+          style={{ left: center ? 40 : 60, top: center ? 110 : 150, opacity: 0.94 }}
+        />
+        <Cutout src={cutout} className="absolute inset-0 h-full w-full" />
+        {/* bottom shade goes over the subject too, so the small type always reads */}
+        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-espresso/95 via-espresso/60 to-transparent" />
+        <div className="absolute left-[72px] top-[56px]">
+          <Lockup tone="light" />
+        </div>
+        <div className={`absolute bottom-[90px] left-[84px] right-[84px] ${center ? 'text-center' : ''}`}>
+          <Eyebrow className="text-blush">{eyebrow}</Eyebrow>
+          <Rule className={`mt-6 ${center ? 'mx-auto' : ''}`} />
+          <Headline text={headline} className="mt-7 text-[78px] text-cream" />
+          <p className={`mt-5 font-sans text-[30px] text-cream/90 ${center ? 'mx-auto max-w-[780px]' : 'max-w-[820px]'}`}>{sub}</p>
+        </div>
+      </div>
+    )
+  }
+
   if (variant === 'split') {
     return (
       <div className="relative flex flex-col bg-cream" style={{ width: w, height: h }}>

@@ -4,9 +4,10 @@ import express from 'express'
 import { fal } from '@fal-ai/client'
 import { fileURLToPath } from 'node:url'
 import { Readable } from 'node:stream'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
-import { timingSafeEqual, createHash } from 'node:crypto'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { timingSafeEqual, createHash, randomUUID } from 'node:crypto'
 
 const PORT = process.env.PORT || 8787
 // Strip spaces, line breaks and stray quotes that sneak in when a key is
@@ -14,6 +15,8 @@ const PORT = process.env.PORT || 8787
 const KEY = (process.env.FAL_KEY || '').replace(/\s+/g, '').replace(/^["']|["']$/g, '')
 const IMAGE_MODEL = process.env.IMAGE_MODEL || 'fal-ai/flux-pro/v1.1-ultra'
 const VIDEO_MODEL = process.env.VIDEO_MODEL || 'fal-ai/kling-video/v2.5-turbo/pro/image-to-video'
+// Cuts the subject out of a photo (transparent PNG) so headlines can sit behind people.
+const CUTOUT_MODEL = process.env.CUTOUT_MODEL || 'fal-ai/bria/background/remove'
 
 if (KEY) fal.config({ credentials: KEY })
 
@@ -26,6 +29,7 @@ const BUDGET = Number(process.env.BUDGET_USD || 50)
 const COST = {
   image: Number(process.env.IMAGE_COST || 0.06), // FLUX 1.1 Pro Ultra, per image
   clip: Number(process.env.VIDEO_CLIP_COST || 0.35), // Kling 2.5 Turbo Pro, per 5 s clip
+  cutout: Number(process.env.CUTOUT_COST || 0.018), // Bria RMBG 2.0, per image
 }
 const USAGE_FILE = process.env.USAGE_FILE || 'data/usage.json'
 const thisMonth = () => new Date().toISOString().slice(0, 7)
@@ -64,7 +68,6 @@ function overBudget(res) {
     usage: usageInfo(),
   })
 }
-const pendingVideos = new Map() // request id -> reserved cost, refunded if the job fails
 
 // ---------- Errors ----------
 // The browser never sees a raw error from fal or Node: those can contain the
@@ -103,7 +106,9 @@ const PASSWORD = process.env.APP_PASSWORD || ''
 const digest = (v) => createHash('sha256').update(String(v)).digest()
 const failures = new Map() // ip -> { count, until }
 app.use('/api', (req, res, next) => {
-  if (!PASSWORD || req.path === '/health' || req.path === '/media') return next()
+  // /files serves saved library media to <img> and <video> tags, which can't
+  // send the password; the file names are random and can't be guessed.
+  if (!PASSWORD || req.path === '/health' || req.path === '/media' || req.path.startsWith('/files/')) return next()
   const ip = req.ip
   const f = failures.get(ip)
   if (f && f.until > Date.now()) return res.status(429).json({ error: 'Too many wrong passwords. Try again in 15 minutes.' })
@@ -140,60 +145,201 @@ function imageInput(prompt, aspect) {
   return { prompt, image_size: sizes[aspect] || sizes['4:5'], output_format: 'jpeg', num_images: 1 }
 }
 
-app.post('/api/image', async (req, res) => {
-  if (!requireKey(res)) return
-  if (!reserve(COST.image)) return overBudget(res)
-  try {
-    const { prompt, aspect = '4:5' } = req.body
-    const result = await fal.subscribe(IMAGE_MODEL, { input: imageInput(prompt, aspect) })
-    const url = result.data?.images?.[0]?.url
-    if (!url) throw new Error('No image returned')
-    res.json({ url, src: `/api/media?u=${encodeURIComponent(url)}`, usage: usageInfo() })
-  } catch (err) {
-    logError('image', err)
-    refund(COST.image)
-    res.status(500).json({ error: publicError(err) })
-  }
-})
+// ---------- Library and jobs ----------
+// Each Generate click becomes one job per option. Jobs run here on the server,
+// so they finish even if the page is closed, and every result is saved to the
+// library (media files on disk, details in index.json) to download later.
+const LIB_DIR = process.env.LIBRARY_DIR || join(dirname(USAGE_FILE), 'library')
+const LIB_INDEX = join(LIB_DIR, 'index.json')
+const LIB_MAX = Number(process.env.LIBRARY_MAX || 40) // oldest are removed past this
+mkdirSync(LIB_DIR, { recursive: true })
 
-// Video takes a minute or more, so submit to the queue and let the app poll.
-app.post('/api/video', async (req, res) => {
-  if (!requireKey(res)) return
-  if (!reserve(COST.clip)) return overBudget(res)
-  try {
-    const { prompt, imageUrl } = req.body
-    const { request_id } = await fal.queue.submit(VIDEO_MODEL, {
-      input: { prompt, image_url: imageUrl, duration: '5', negative_prompt: 'text, letters, watermark, blur, distortion, morphing face' },
-    })
-    pendingVideos.set(request_id, COST.clip)
-    res.json({ id: request_id, usage: usageInfo() })
-  } catch (err) {
-    logError('video', err)
-    refund(COST.clip)
-    res.status(500).json({ error: publicError(err) })
-  }
-})
+let library = []
+try {
+  library = JSON.parse(readFileSync(LIB_INDEX, 'utf8'))
+} catch {}
+// Jobs that were running when the server stopped can't resume.
+for (const e of library) {
+  if (e.status === 'working') Object.assign(e, { status: 'ready', progress: '', error: 'Interrupted by a server restart. The photos that finished are kept.' })
+}
+const saveLibrary = () => writeFileSync(LIB_INDEX, JSON.stringify(library))
+saveLibrary()
 
-app.get('/api/video/:id', async (req, res) => {
-  if (!requireKey(res)) return
+const fileOf = (src) => src?.startsWith('/api/files/') && join(LIB_DIR, src.slice('/api/files/'.length))
+function removeEntry(e) {
+  for (const src of [...(e.photos || []), e.cutout, ...(e.clips || [])]) {
+    const f = fileOf(src)
+    if (f && existsSync(f)) rmSync(f)
+  }
+  library = library.filter((x) => x !== e)
+}
+function prune() {
+  const done = library.filter((e) => e.status !== 'working')
+  while (library.length > LIB_MAX && done.length) removeEntry(done.pop()) // library is newest first
+}
+
+// Copy a generated file from fal to the disk, so it outlives fal's links.
+async function keep(url, name) {
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`download failed ${r.status}`)
+  const type = r.headers.get('content-type') || ''
+  const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : type.includes('mp4') || type.includes('video') ? 'mp4' : 'jpg'
+  const file = `${name}.${ext}`
+  await writeFile(join(LIB_DIR, file), Buffer.from(await r.arrayBuffer()))
+  return `/api/files/${file}`
+}
+
+class OverBudget extends Error {}
+async function paid(cost, fn) {
+  if (!reserve(cost)) throw new OverBudget()
   try {
-    const { id } = req.params
-    const status = await fal.queue.status(VIDEO_MODEL, { requestId: id })
-    if (status.status !== 'COMPLETED') return res.json({ status: status.status })
-    const result = await fal.queue.result(VIDEO_MODEL, { requestId: id })
-    const url = result.data?.video?.url
-    if (!url) throw new Error('No video returned')
-    pendingVideos.delete(id)
-    res.json({ status: 'COMPLETED', url, src: `/api/media?u=${encodeURIComponent(url)}` })
+    return await fn()
   } catch (err) {
-    logError('video', err)
-    const cost = pendingVideos.get(req.params.id)
-    if (cost) {
-      pendingVideos.delete(req.params.id)
-      refund(cost)
+    refund(cost) // fal doesn't charge for failed calls
+    throw err
+  }
+}
+
+async function runJob(e, { prompts, aspect, layered, motions }) {
+  const set = (patch) => {
+    Object.assign(e, patch)
+    saveLibrary()
+  }
+  const n = prompts.length
+  try {
+    set({ progress: n > 1 ? `Creating photos (0 of ${n})…` : 'Creating photo…' })
+    let made = 0
+    const shots = await Promise.all(
+      prompts.map((prompt, i) =>
+        paid(COST.image, async () => {
+          const r = await fal.subscribe(IMAGE_MODEL, { input: imageInput(prompt, aspect) })
+          const url = r.data?.images?.[0]?.url
+          if (!url) throw new Error('No image returned')
+          const src = await keep(url, `${e.id}-p${i}`)
+          e.photos[i] = src
+          set({ photo: e.photos[0] || null, progress: n > 1 ? `Creating photos (${++made} of ${n})…` : 'Creating photo…' })
+          return url
+        }),
+      ),
+    )
+
+    if (layered) {
+      set({ progress: 'Layering the headline…' })
+      try {
+        await paid(COST.cutout, async () => {
+          const r = await fal.subscribe(CUTOUT_MODEL, { input: { image_url: shots[0] } })
+          const url = r.data?.image?.url
+          if (!url) throw new Error('No cutout returned')
+          set({ cutout: await keep(url, `${e.id}-cut`) })
+        })
+      } catch (err) {
+        if (err instanceof OverBudget) throw err
+        logError('cutout', err) // the design still works without it
+      }
     }
-    res.status(500).json({ error: publicError(err) })
+
+    if (motions?.length) {
+      let animated = 0
+      set({ progress: `Animating clips (0 of ${n}), 1 to 3 min…` })
+      const clips = await Promise.all(
+        shots.map((imageUrl, i) =>
+          paid(COST.clip, async () => {
+            const r = await fal.subscribe(VIDEO_MODEL, {
+              input: { prompt: motions[i] || motions[0], image_url: imageUrl, duration: '5', negative_prompt: 'text, letters, watermark, blur, distortion, morphing face' },
+            })
+            const url = r.data?.video?.url
+            if (!url) throw new Error('No video returned')
+            const src = await keep(url, `${e.id}-c${i}`)
+            set({ progress: `Animating clips (${++animated} of ${n}), 1 to 3 min…` })
+            return src
+          }),
+        ),
+      )
+      set({ clips })
+    }
+    set({ status: 'ready', progress: '', error: null })
+  } catch (err) {
+    if (!(err instanceof OverBudget)) logError('job', err)
+    set({
+      status: 'ready',
+      progress: '',
+      error:
+        err instanceof OverBudget
+          ? 'Monthly budget reached. It resets on the 1st. The photos that finished are kept.'
+          : e.photos.some(Boolean)
+            ? 'Some of this could not be made. What finished is kept, and only that was charged.'
+            : publicError(err),
+    })
   }
+}
+
+const FORMATS = new Set(['post', 'carousel', 'video'])
+const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '')
+const textList = (v, maxItems) => (Array.isArray(v) ? v.slice(0, maxItems).map((x) => text(x, 1500)).filter(Boolean) : [])
+
+app.post('/api/jobs', (req, res) => {
+  if (!requireKey(res)) return
+  const b = req.body || {}
+  if (!FORMATS.has(b.format)) return res.status(400).json({ error: 'Unknown format.' })
+  const prompts = textList(b.prompts, 8)
+  if (!prompts.length) return res.status(400).json({ error: 'Nothing to generate.' })
+  const motions = b.format === 'video' && b.aiVideo ? textList(b.motions, 8) : []
+  // Check the whole job fits the budget before starting any of it.
+  const total = prompts.length * COST.image + (b.layered ? COST.cutout : 0) + motions.length * COST.clip
+  if (current().spent + total > BUDGET + 1e-9) return overBudget(res)
+
+  const e = {
+    id: randomUUID(),
+    createdAt: new Date().toISOString(),
+    status: 'working',
+    progress: 'Starting…',
+    error: null,
+    format: b.format,
+    ideaId: text(b.ideaId, 80),
+    variant: text(b.variant, 40),
+    brief: text(b.brief, 300),
+    n: Number(b.n) || 0,
+    seconds: Number(b.seconds) || 0,
+    aiVideo: Boolean(b.aiVideo),
+    headline: text(b.headline, 200),
+    sub: text(b.sub, 300),
+    caption: text(b.caption, 4000),
+    photo: null,
+    photos: [],
+    cutout: null,
+    clips: [],
+  }
+  library.unshift(e)
+  prune()
+  saveLibrary()
+  runJob(e, { prompts, aspect: text(b.aspect, 8) || '4:5', layered: Boolean(b.layered), motions })
+  res.json(e)
+})
+
+app.get('/api/library', (_req, res) => res.json({ items: library, usage: usageInfo() }))
+app.get('/api/library/:id', (req, res) => {
+  const e = library.find((x) => x.id === req.params.id)
+  e ? res.json(e) : res.status(404).json({ error: 'Not found.' })
+})
+// Save text edits (headline, subheading, caption) so they're there next time.
+app.patch('/api/library/:id', (req, res) => {
+  const e = library.find((x) => x.id === req.params.id)
+  if (!e) return res.status(404).json({ error: 'Not found.' })
+  for (const [k, max] of [['headline', 200], ['sub', 300], ['caption', 4000]]) if (typeof req.body?.[k] === 'string') e[k] = req.body[k].slice(0, max)
+  saveLibrary()
+  res.json(e)
+})
+app.delete('/api/library/:id', (req, res) => {
+  const e = library.find((x) => x.id === req.params.id)
+  if (e && e.status !== 'working') {
+    removeEntry(e)
+    saveLibrary()
+  }
+  res.json({ ok: true })
+})
+app.get('/api/files/:name', (req, res) => {
+  if (!/^[a-f0-9-]{36}-(p\d|cut|c\d)\.(jpg|png|webp|mp4)$/.test(req.params.name)) return res.status(404).end()
+  res.sendFile(req.params.name, { root: LIB_DIR, maxAge: '30d', immutable: true }, (err) => err && !res.headersSent && res.status(404).end())
 })
 
 // Same-origin proxy for generated media, so the browser can draw it to a

@@ -15,8 +15,10 @@ const CSS =
   '.wch-root{position:relative;width:100%;overflow:hidden;container-type:size;background:var(--wch-field);color:#3a2e2a;isolation:isolate}' +
   '.wch-root *{box-sizing:border-box}' +
     '.wch-mark{position:absolute;left:0;right:0;top:clamp(14px,3cqh,36px);z-index:1;display:flex;flex-direction:column;gap:0;margin:0}' +
-  '.wch-line{display:block;width:100%;height:auto;overflow:visible;clip-path:inset(0 0 0 0)}' +
+  '.wch-line{display:block;width:100%;height:auto;overflow:visible;clip-path:inset(-2px -2px -2px -2px)}' +
   '.wch-line text{font-family:var(--font-display);font-weight:500;fill:var(--wch-type)}' +
+  // thin dark outline that traces only the outside of each letter (a stroke would also draw the font's inner overlaps)
+  '.wch-line{filter:drop-shadow(1px 0 0 #2b211e) drop-shadow(-1px 0 0 #2b211e) drop-shadow(0 1px 0 #2b211e) drop-shadow(0 -1px 0 #2b211e)}' +
   '.wch-slam{animation:wch-slam .8s cubic-bezier(.16,.84,.3,1) both;animation-delay:var(--d,0s)}' +
   '.wch-narrow{display:none}' +
   '.wch-stage{pointer-events:none;position:absolute;left:0;right:0;top:var(--wch-ct);height:var(--wch-ch);z-index:3;perspective:1200px;perspective-origin:50% 30%}' +
@@ -44,36 +46,47 @@ const CSS =
   '.wch-role{position:absolute;left:8%;right:8%;bottom:6%;font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .05);line-height:1.35;color:rgba(251,246,241,.78)}' +
   '.wch-role b{font-weight:500;color:#fbf6f1}' +
   '.wch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:linear-gradient(150deg,#fbf6f1,#f7d4c7 60%,#e9b8a6)}' +
-  '.wch-idx{position:absolute;right:7%;top:5%;padding:.35em .7em;border-radius:6px;background:rgba(251,246,241,.82);font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .045);color:#3a2e2a;font-variant-numeric:tabular-nums}' +
   '.wch-foot{position:absolute;left:var(--wch-g);right:var(--wch-g);bottom:clamp(18px,4cqh,44px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;text-align:center}' +
   '.wch-note{margin:0;font-size:13px;line-height:1.4;color:#8a7b72}' +
-  // Outlined pill. Fills in on hover (mouse), on press (touch) and on keyboard focus.
-  '.wch-cta{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 10px 0 24px;border:1.5px solid #3a2e2a;border-radius:10px;background:transparent;color:#3a2e2a;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,color .25s,transform .25s cubic-bezier(.2,.7,.2,1)}' +
-  '.wch-cta i{display:grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:6px;font-style:normal;opacity:.7;transition:transform .25s}' +
-  '@media (hover:hover){.wch-cta:hover{background:#3a2e2a;color:#fbf6f1;transform:translateY(-2px)}.wch-cta:hover i{transform:translateY(2px)}}' +
-  '.wch-cta:active{background:#3a2e2a;color:#fbf6f1}' +
-  '.wch-cta:focus-visible{outline:2px solid #c6a15b;outline-offset:3px;background:#3a2e2a;color:#fbf6f1}' +
+  // Raised 3D pill sitting in a sunken tray, with a small raised circle for
+  // the arrow. Light at rest; turns espresso on hover, press and keyboard focus.
+  '.wch-tray{display:inline-flex;padding:6px;border-radius:999px;background:linear-gradient(180deg,rgba(58,46,42,.07),rgba(58,46,42,.02));box-shadow:inset 0 1px 2px rgba(58,46,42,.16),inset 0 0 0 1px rgba(58,46,42,.06),0 1px 0 rgba(255,255,255,.9)}' +
+  '.wch-cta{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 7px 0 24px;border:0;border-radius:999px;color:#3a2e2a;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;' +
+    'background:linear-gradient(180deg,#fff 0%,#f8f3ee 60%,#efe7e0 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(58,46,42,.08),0 0 0 1px rgba(58,46,42,.1),0 1px 1px rgba(58,46,42,.12),0 8px 18px -8px rgba(58,46,42,.45);transition:background .25s,color .25s,box-shadow .25s,transform .15s}' +
+  '.wch-cta i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;background:linear-gradient(180deg,#fff,#efe7e0);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(58,46,42,.1),0 3px 6px -2px rgba(58,46,42,.35);transition:transform .25s,background .25s,box-shadow .25s}' +
+  '.wch-cta:is(:hover,:focus-visible,:active){color:#fbf6f1;background:linear-gradient(180deg,#4b3d37 0%,#3a2e2a 55%,#30251f 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 1px rgba(43,33,30,.3),0 8px 18px -6px rgba(43,33,30,.55)}' +
+  '.wch-cta:is(:hover,:focus-visible,:active) i{background:linear-gradient(180deg,#56463f,#332823);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 6px -2px rgba(0,0,0,.5)}' +
+  '@media (hover:hover){.wch-cta:hover i{transform:translateY(2px)}}' +
+  '.wch-cta:active{transform:translateY(1px)}' +
+  '.wch-cta:focus-visible{outline:2px solid #c6a15b;outline-offset:4px}' +
   '.wch-in{animation:wch-rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}' +
-  '@keyframes wch-slam{0%{opacity:0;transform:translateY(34%) scaleY(1.18);clip-path:inset(100% 0 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}' +
+  '@keyframes wch-slam{0%{opacity:0;transform:translateY(34%) scaleY(1.18);clip-path:inset(100% 0 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(-2px -2px -2px -2px)}}' +
   '@keyframes wch-fly{0%{opacity:0;transform:translate3d(0,60%,-500px) rotateZ(-30deg);filter:blur(10px)}45%{opacity:.35;filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}' +
   '@keyframes wch-fly-s{0%{opacity:0;transform:translate3d(0,60%,-500px) rotateZ(-30deg)}100%{opacity:1;transform:none}}' +
   '@keyframes wch-bob{0%,100%{transform:translate3d(0,0,0) rotateZ(0)}50%{transform:translate3d(0,-2.2%,18px) rotateZ(.8deg)}}' +
   '@keyframes wch-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
-  '@container (max-aspect-ratio:1/1){.wch-wide{display:none}.wch-narrow{display:block}.wch-stage{--wch-cw:min(35cqw,29cqh);--wch-spread:.8;top:24cqh!important;height:60cqh}}' +
+  '@container (max-aspect-ratio:1/1){.wch-wide{display:none}.wch-narrow{display:block}.wch-stage{--wch-cw:min(35cqw,29cqh);--wch-spread:.8;top:24cqh!important;height:60cqh}.wch-four .wch-stage{--wch-cw:min(24cqw,24cqh);--wch-spread:.8;top:21cqh!important}}' +
   // small screens: the fine print is too small to read on a tilted card, so show just the name and photo
-  '@container (max-width:640px){.wch-role,.wch-idx{display:none}.wch-name{bottom:8%;font-size:calc(var(--wch-cw) * .17)}}' +
+  '@container (max-width:640px){.wch-role{display:none}.wch-name{bottom:8%;font-size:calc(var(--wch-cw) * .17)}}' +
   '@media (prefers-reduced-motion:reduce){.wch-slam,.wch-ghost,.wch-bob,.wch-in{animation:none}.wch-lift{transition:none}}'
 
 // how each card sits in the fan: x/y offset (in card widths), turn, tilt, curl per strip (deg)
-const POSE = [
-  { x: -1.08, y: 0.1, z: -60, rz: -16, ry: 22, curl: 7 },
-  { x: 0, y: -0.02, z: 0, rz: -4, ry: 4, curl: -6 },
-  { x: 1.02, y: -0.16, z: 60, rz: 12, ry: -20, curl: 8 },
-]
+const POSES = {
+  3: [
+    { x: -1.08, y: 0.1, z: -60, rz: -16, ry: 22, curl: 7 },
+    { x: 0, y: -0.02, z: 0, rz: -4, ry: 4, curl: -6 },
+    { x: 1.02, y: -0.16, z: 60, rz: 12, ry: -20, curl: 8 },
+  ],
+  4: [
+    { x: -1.58, y: 0.12, z: -70, rz: -17, ry: 24, curl: 7 },
+    { x: -0.53, y: -0.01, z: -20, rz: -6, ry: 8, curl: -6 },
+    { x: 0.53, y: -0.05, z: 20, rz: 5, ry: -6, curl: 6 },
+    { x: 1.56, y: -0.17, z: 70, rz: 15, ry: -22, curl: 8 },
+  ],
+}
 
-function Card({ c, i, total }) {
+function Card({ c, pose }) {
   const sw = 'calc(var(--wch-cw) / ' + STRIPS + ')'
-  const pose = POSE[i % POSE.length]
   // a chain of strips: each one is the next slice of the same card, hinged on the last
   let inner = null
   for (let s = STRIPS - 1; s >= 0; s--) {
@@ -90,9 +103,6 @@ function Card({ c, i, total }) {
             <div className="wch-role">
               <b>{c.hint}</b> · {c.detail}
             </div>
-            <div className="wch-idx">
-              {String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </div>
           </div>
         </div>
         {inner}
@@ -106,7 +116,7 @@ function Fan({ cards, delay, value, onChange, interactive }) {
   return (
     <div className="wch-fan">
       {cards.map((c, i) => {
-        const p = POSE[i % POSE.length]
+        const p = (POSES[cards.length] || POSES[3])[i]
         const Tag = interactive ? 'button' : 'div'
         return (
           <Tag
@@ -123,7 +133,7 @@ function Fan({ cards, delay, value, onChange, interactive }) {
             <div className="wch-ghost" style={{ '--d': delay + i * 0.12 + 's' }}>
               <div className="wch-lift">
                 <div className="wch-bob" style={{ '--b': -i * 2.1 + 's' }}>
-                  <Card c={c} i={i} total={cards.length} />
+                  <Card c={c} pose={p} />
                 </div>
               </div>
             </div>
@@ -210,7 +220,7 @@ export default function FormatHero({
     '--wch-field': field,
     '--wch-type': type,
     '--wch-g': 'clamp(16px, 2.6cqw, 40px)',
-    '--wch-cw': 'clamp(130px, min(21cqw, 36cqh), 360px)',
+    '--wch-cw': formats.length > 3 ? 'clamp(120px, min(17.5cqw, 34cqh), 330px)' : 'clamp(130px, min(21cqw, 36cqh), 360px)',
     '--wch-spread': '1',
     '--wch-ct': '22cqh',
     '--wch-ch': '58cqh',
@@ -220,7 +230,7 @@ export default function FormatHero({
   }
 
   return (
-    <section ref={rootRef} className="wch-root" style={vars} aria-label="Choose a post type">
+    <section ref={rootRef} className={`wch-root ${formats.length > 3 ? "wch-four" : ""}`} style={vars} aria-label="Choose a post type or open the library">
       <style>{CSS}</style>
 
       <h1 className="wch-mark">
@@ -244,10 +254,12 @@ export default function FormatHero({
       </div>
 
       <div className="wch-foot">
-        <button type="button" className="wch-cta wch-in" style={{ '--d': '1.45s' }} onClick={onCta}>
-          {ctaLabel}
-          <i aria-hidden>↓</i>
-        </button>
+        <span className="wch-tray wch-in" style={{ '--d': '1.45s' }}>
+          <button type="button" className="wch-cta" onClick={onCta}>
+            {ctaLabel}
+            <i aria-hidden>↓</i>
+          </button>
+        </span>
         <p className="wch-note wch-in" style={{ '--d': '1.3s' }}>
           {note}
         </p>

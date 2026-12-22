@@ -59,3 +59,17 @@ export function photoPrompt(subject, shot = '') {
 export function cleanBrief(text) {
   return String(text || '').replace(/\s+/g, ' ').trim().slice(0, BRIEF_MAX)
 }
+
+// For layered designs (big word behind the subject): keep the subject central
+// with room above, so the word can sit behind their head and shoulders.
+export const DEPTH_FRAMING = 'subject centered in the frame, head and shoulders in the middle third, clear space above the head'
+
+// Each carousel slide gets its own photo from the same story, so the set feels
+// like one shoot: a different shot per slide, same light and palette.
+export const CAROUSEL_SHOTS = [
+  'close-up detail of skin texture and hands, same setting and light',
+  'skincare textures and products on soft linen, same palette',
+  'calm treatment room detail, same soft daylight',
+  'soft profile portrait looking away, same setting',
+]
+export const CAROUSEL_CTA_SCENE = 'serene minimalist med spa reception with fresh white flowers and soft daylight, no people'

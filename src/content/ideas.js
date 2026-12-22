@@ -18,7 +18,53 @@ export const DISCLAIMER = 'Results vary. Every treatment starts with a consultat
 const CTA =
   'Book at etherealrejuvenation.com or call Kirkland 425 223 9641 | Mercer Island 206 375 9553.'
 
-const TAGS_BASE = ['#KirklandMedSpa', '#MercerIsland', '#EtherealRejuvenation', '#EastsideWA']
+// Instagram allows at most 5 hashtags. Every caption uses exactly 5, from
+// broad to niche: the industry, the category, the specific treatment or
+// topic (from the idea), the town, then the clinic itself.
+export const MAX_TAGS = 5
+const BROAD_TAG = '#MedSpa'
+const LOCAL_TAG = '#KirklandMedSpa'
+const BRAND_TAG = '#EtherealRejuvenation'
+const CATEGORY_TAG = {
+  Facials: '#Skincare',
+  'Medical-grade skincare': '#Skincare',
+  'Anti-aging treatments': '#AntiAging',
+  'Dermal fillers': '#Injectables',
+  'RF microneedling': '#SkinTreatment',
+  'BBL photofacial': '#SkinTreatment',
+  'Body contouring': '#BodyContouring',
+  'SculpSure body contouring': '#BodyContouring',
+  'Massage therapy': '#Wellness',
+  'Gift cards': '#SelfCare',
+  Consultations: '#Skincare',
+  Clinic: '#Skincare',
+}
+const TAGS_BASE = [BROAD_TAG, LOCAL_TAG, BRAND_TAG]
+
+// One short, strong word per service, set huge behind the subject on the
+// layered designs. Short words keep the letters big.
+const DISPLAY_WORD = {
+  Facials: 'GLOW',
+  'Medical-grade skincare': 'SKIN',
+  'Anti-aging treatments': 'RENEW',
+  'Dermal fillers': 'SUBTLE',
+  'RF microneedling': 'RENEW',
+  'BBL photofacial': 'CLEAR',
+  'Body contouring': 'SCULPT',
+  'SculpSure body contouring': 'SCULPT',
+  'Massage therapy': 'REST',
+  'Gift cards': 'GIFT',
+  Consultations: 'TRUST',
+  Clinic: 'CALM',
+}
+export const displayWord = (idea) => idea.word || DISPLAY_WORD[idea.service] || 'GLOW'
+
+export function captionTags(idea) {
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase()
+  const used = [BROAD_TAG, CATEGORY_TAG[idea.service] || '#Skincare', LOCAL_TAG, BRAND_TAG]
+  const specific = idea.tags.find((t) => !used.some((u) => same(u, t))) || '#SkincareTips'
+  return [BROAD_TAG, CATEGORY_TAG[idea.service] || '#Skincare', specific, LOCAL_TAG, BRAND_TAG].slice(0, MAX_TAGS)
+}
 
 export const PILLARS = {
   educate: 'Educate',
@@ -485,7 +531,7 @@ export function buildCaption(idea) {
   const isTreatment = !['Gift cards', 'Clinic'].includes(idea.service)
   const parts = [idea.hook, '', idea.caption]
   if (isTreatment) parts.push('', DISCLAIMER)
-  parts.push('', CTA, '', [...idea.tags, ...TAGS_BASE].join(' '))
+  parts.push('', CTA, '', captionTags(idea).join(' '))
   return parts.join('\n')
 }
 

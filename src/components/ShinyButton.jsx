@@ -4,7 +4,7 @@ import { useId } from 'react'
  * Shiny button: a glowing edge sweeps around the border, and on hover or
  * keyboard focus it widens, brightens and the inside glows. Adapted from the
  * Shiny Button component, in the brand colors (espresso fill, cream label,
- * warm gold-brown glow) with the app's 10px corners and a disabled state.
+ * warm gold-brown glow) as a raised 3D pill with a disabled state.
  */
 export default function ShinyButton({
   label = 'Generate',
@@ -19,7 +19,7 @@ export default function ShinyButton({
   sweepDuration = 3,
   easeDuration = 0.8,
   arcWidth = 5,
-  cornerRadius = 10,
+  cornerRadius = 999,
   speckleOpacity = 0.35,
 }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
@@ -42,7 +42,7 @@ export default function ShinyButton({
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 44px;
+      min-height: 48px;
       padding: 0 2.25rem;
       font: inherit;
       font-size: 0.9375rem;
@@ -63,7 +63,13 @@ export default function ShinyButton({
           ${accentColor} calc(var(--gp-${id}) * 3),
           transparent calc(var(--gp-${id}) * 4)
         ) border-box;
-      box-shadow: inset 0 0 0 1px ${insetColor};
+      /* raised 3D: top highlight, dark bottom edge, drop shadow */
+      box-shadow:
+        inset 0 0 0 1px ${insetColor},
+        inset 0 2px 0 -1px rgba(255, 255, 255, 0.18),
+        inset 0 -2px 0 -1px rgba(0, 0, 0, 0.35),
+        0 1px 1px rgba(43, 33, 30, 0.3),
+        0 10px 22px -8px rgba(43, 33, 30, 0.6);
       transition: var(--transition);
       transition-property: --gao-${id}, --gp-${id}, --gs-${id};
     }
@@ -76,7 +82,7 @@ export default function ShinyButton({
       translate: -50% -50%;
       z-index: -1;
     }
-    .${s}:active { translate: 0 1px; }
+    .${s}:active:not(:disabled) { translate: 0 1px; box-shadow: inset 0 0 0 1px ${insetColor}, inset 0 2px 5px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(43, 33, 30, 0.25); }
     .${s}::before {
       --size: calc(100% - 6px);
       width: var(--size);

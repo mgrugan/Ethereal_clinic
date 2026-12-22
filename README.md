@@ -42,23 +42,32 @@ The app uses [fal.ai](https://fal.ai), which serves many image and video models 
 |---|---|---|
 | Photos | `fal-ai/flux-pro/v1.1-ultra` (raw mode) | $0.06 per image |
 | Video | `fal-ai/kling-video/v2.5-turbo/pro/image-to-video` | $0.35 per 5 second clip |
+| Subject cutout | `fal-ai/bria/background/remove` | $0.018 per image |
 
-Prices change often. Check https://fal.ai/pricing and update `IMAGE_COST` and `VIDEO_CLIP_COST` in `.env` if they move.
+Prices change often. Check https://fal.ai/pricing and update `IMAGE_COST`, `VIDEO_CLIP_COST` and `CUTOUT_COST` in `.env` if they move.
 
 **Cost per option**
 
 | Format | What it makes | Cost |
 |---|---|---|
-| Post | 1 photo | $0.06 |
-| Carousel | 1 wide photo that runs across slides 1 and 2 (text slides are free) | $0.06 |
+| Post | 1 photo, plus a cutout for the layered layouts | $0.078 (arch layout $0.06) |
+| Carousel | 1 photo per slide (up to 6), plus a cutout for the cover | up to $0.378 |
 | Reel, AI motion | 1 photo + 1 clip per 5 seconds | $0.41 per 5 s, so $1.64 for 20 s |
 | Reel, photo zoom | 1 photo per 5 seconds | $0.06 per 5 s, so $0.24 for 20 s |
 
-Each Generate click makes 1 to 4 options. The app shows the estimated cost before you click.
+Each Generate click makes 1 to 4 options. If a click would go over the monthly cap, the app says so and won't start.
+
+## Layered designs
+
+Posts and carousel covers set a huge word (GLOW, RENEW, SCULPT...) behind the person, like a magazine cover. The server cuts the subject out of the photo, and the design stacks photo, word, then the cut-out subject on top. The word for each service is in `src/content/ideas.js` (`DISPLAY_WORD`). Carousel covers end with an arrow instead of the word "Swipe".
+
+## Library
+
+Generating runs on the server, not in the browser, so it finishes even if the page is closed or the phone locks. Every result is saved to the Library (the fourth card): photos and clips on disk next to `USAGE_FILE` (`/var/data/library` on Render), with the headline, caption and any text edits. Downloads are made from the library copy, so nothing has to be paid for twice. The newest 40 are kept (`LIBRARY_MAX`); older ones are removed to keep the 1 GB disk from filling.
 
 ## Seamless carousels
 
-A carousel is drawn as one wide image and cut into 1080 x 1350 slides on download, so shapes that cross a cut continue on the next slide when someone swipes. The cover photo runs onto slide 2, blush circles sit across the later cuts, and a gold line runs through all of them. Text always stays inside its own slide. The layout is in `src/components/templates/SlideTemplate.jsx`.
+A carousel is drawn as one wide image and cut into 1080 x 1350 slides on download, so shapes that cross a cut continue on the next slide when someone swipes. Every slide has its own photo from the same shoot in an arch window, blush circles sit across the cuts, and a gold line runs through all of them. Text always stays inside its own slide. The layout is in `src/components/templates/SlideTemplate.jsx`.
 
 ## Reel length
 
@@ -95,7 +104,7 @@ The total is stored in `USAGE_FILE` (default `data/usage.json`). On a host, put 
 
 1. In Render: **New > Blueprint**, connect GitHub, pick this repo.
 2. When asked, enter `FAL_KEY` (your fal.ai key) and `APP_PASSWORD` (the password she will type).
-3. Create. Render builds with `npm ci && npm run build`, starts with `npm start`, and mounts a 1 GB disk at `/var/data` for the monthly spend total.
+3. Create. Render builds with `npm ci && npm run build`, starts with `npm start`, and mounts a 1 GB disk at `/var/data` for the monthly spend total and the library.
 
 Cost on Render: the cheapest paid instance ($7/month) plus the disk ($0.25 per GB per month). The free instance can't keep a disk, so the $50 cap would reset whenever it restarts.
 

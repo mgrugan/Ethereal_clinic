@@ -1,20 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { BRIEF_MAX, CLIP_SECONDS, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, photoPrompt } from './brand/brand.js'
+import { BRIEF_MAX, CAROUSEL_CTA_SCENE, CAROUSEL_SHOTS, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, photoPrompt } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption } from './content/ideas.js'
-import { generateImage, generateVideo, getHealth, getUsage, setPassword } from './lib/api.js'
+import { deleteEntry, getEntry, getHealth, getLibrary, getUsage, saveEntryText, setPassword, startJob } from './lib/api.js'
+import Library from './components/Library.jsx'
 import ResultCard from './components/ResultCard.jsx'
 import { btn, field, label, panel, textField } from './components/ui.js'
 import Select from './components/Select.jsx'
 import FormatHero from './components/FormatHero.jsx'
 import ShinyButton from './components/ShinyButton.jsx'
 import { POST_VARIANTS } from './components/templates/PostTemplate.jsx'
+import { carouselSlides } from './components/templates/SlideTemplate.jsx'
 
 const card = (name) => `${import.meta.env.BASE_URL}cards/${name}.webp`
 const FORMATS = [
   { id: 'post', label: 'Post', hint: 'Single image', detail: '4:5', image: card('post') },
   { id: 'carousel', label: 'Carousel', hint: 'Swipeable', detail: 'up to 6 slides', image: card('carousel') },
   { id: 'video', label: 'Video', hint: 'Reel', detail: '5 to 20 s', image: card('video') },
+  { id: 'library', label: 'Library', hint: 'Everything made', detail: 'download any time', image: card('library') },
 ]
+
+// A saved library entry back into the shape the result cards use.
+export const fromEntry = (e) => ({ ...e, key: e.id, idea: IDEAS.find((i) => i.id === e.ideaId) || IDEAS[0] })
 
 // Ideas whose words overlap her description come first, so the headline
 // and caption match what she asked for. Ties keep their shuffled order.
@@ -47,6 +53,9 @@ export default function App() {
   const [brief, setBrief] = useState('')
   const [results, setResults] = useState([])
   const [batchFormat, setBatchFormat] = useState('post')
+  // 'options' (the generator) or 'library' (everything made so far)
+  const [view, setView] = useState('options')
+  const [library, setLibrary] = useState([])
   const recent = useRef([])
 
   const [pass, setPass] = useState('')
@@ -79,6 +88,36 @@ export default function App() {
   }
   const update = (key, patch) => setResults((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
+  const loadLibrary = () =>
+    getLibrary().then(
+      (l) => {
+        setLibrary(l.items.map(fromEntry))
+        setHealth((h) => ({ ...h, usage: l.usage }))
+      },
+      () => {},
+    )
+  useEffect(() => {
+    if (live) loadLibrary()
+  }, [live])
+
+  // While anything is still being made, check on it every few seconds.
+  const working = [...results, ...library].some((r) => r.status === 'working' && r.id)
+  useEffect(() => {
+    if (!working) return
+    const t = setInterval(async () => {
+      const ids = new Set([...results, ...library].filter((r) => r.status === 'working' && r.id).map((r) => r.id))
+      for (const id of ids) {
+        try {
+          const e = fromEntry(await getEntry(id))
+          setResults((rs) => rs.map((r) => (r.id === id ? { ...r, ...e, key: r.key, caption: r.caption } : r)))
+          setLibrary((ls) => ls.map((r) => (r.id === id ? e : r)))
+          if (e.status !== 'working') refreshUsage()
+        } catch {}
+      }
+    }, 4000)
+    return () => clearInterval(t)
+  }, [working, results, library])
+
   const refreshUsage = () =>
     getUsage().then(
       (u) => setHealth((h) => ({ ...h, usage: u })),
@@ -88,49 +127,71 @@ export default function App() {
   // What one click of Generate will cost, from the server's price list.
   const costs = health?.usage?.costs
   const clipsPerReel = seconds / CLIP_SECONDS
+  // Carousels can have up to 6 slides, each with its own photo, plus a cutout.
+  const cut = costs?.cutout || 0
   const estimate = !costs
     ? 0
     : format === 'video'
       ? count * clipsPerReel * (costs.image + (aiVideo ? costs.clip : 0))
-      : count * costs.image
+      : format === 'carousel'
+        ? count * (6 * costs.image + cut)
+        : count * (costs.image + cut)
   const left = health?.usage ? health.usage.budget - health.usage.spent : 0
   const overBudget = live && estimate > left + 1e-9
 
+  // The photo prompts for one result: one per photo it needs.
+  function photoPrompts(r, fmt) {
+    const subject = r.brief || r.idea.scene
+    if (fmt === 'carousel') {
+      const slides = carouselSlides(r.idea)
+      return slides.map((sl, i) =>
+        sl.kind === 'cover'
+          ? photoPrompt(subject, DEPTH_FRAMING)
+          : sl.kind === 'cta'
+            ? photoPrompt(CAROUSEL_CTA_SCENE)
+            : photoPrompt(subject, CAROUSEL_SHOTS[(i - 1) % CAROUSEL_SHOTS.length]),
+      )
+    }
+    if (fmt === 'video') {
+      return Array.from({ length: r.seconds / CLIP_SECONDS }, (_, i) => {
+        const nth = i + (r.brief ? r.n : 0)
+        return photoPrompt(subject, nth ? EXTRA_SHOTS[(nth - 1) % EXTRA_SHOTS.length] : '')
+      })
+    }
+    // post: the two layered layouts want the subject central
+    const layered = r.variant !== 'arch'
+    const shot = r.brief && r.n ? EXTRA_SHOTS[(r.n - 1) % EXTRA_SHOTS.length] : ''
+    return [photoPrompt(subject, [layered ? DEPTH_FRAMING : '', shot].filter(Boolean).join(', '))]
+  }
+
+  // Send one option to the server as a job. It keeps going if she leaves.
   async function produce(r, fmt) {
     if (!live) return update(r.key, { status: 'ready' })
-    const n = fmt === 'video' ? r.seconds / CLIP_SECONDS : 1
-    const progress = (text) => update(r.key, { progress: text })
+    const prompts = photoPrompts(r, fmt)
+    const motions =
+      fmt === 'video' && r.aiVideo
+        ? prompts.map((_, i) => `${i ? `${EXTRA_MOTIONS[(i - 1) % EXTRA_MOTIONS.length]}, natural subtle movement` : r.idea.motion}, ${MOTION_STYLE}`)
+        : []
+    update(r.key, { status: 'working', error: null, progress: 'Starting…', photos: [], clips: [], photo: null, cutout: null })
     try {
-      update(r.key, { status: 'working', error: null, photos: [], clips: [], photo: null })
-      progress(n > 1 ? `Creating photos (0 of ${n})…` : 'Creating photo…')
-      let made = 0
-      const photos = await Promise.all(
-        Array.from({ length: n }, async (_, i) => {
-          // Her description (if any) is the subject; otherwise the idea's own scene.
-          // Option 2, 3... of the same description get a different framing.
-          const nth = i + (r.brief ? r.n : 0)
-          const shot = nth ? EXTRA_SHOTS[(nth - 1) % EXTRA_SHOTS.length] : ''
-          const img = await generateImage(photoPrompt(r.brief || r.idea.scene, shot), SIZES[fmt].photoAspect || SIZES[fmt].aspect)
-          if (n > 1) progress(`Creating photos (${++made} of ${n})…`)
-          return img
-        }),
-      )
-      update(r.key, { photos: photos.map((p) => p.src), photo: photos[0].src })
-
-      if (fmt === 'video' && r.aiVideo) {
-        let animated = 0
-        progress(`Animating clips (0 of ${n}), 1 to 3 min…`)
-        const clips = await Promise.all(
-          photos.map(async (img, i) => {
-            const motion = i ? `${EXTRA_MOTIONS[(i - 1) % EXTRA_MOTIONS.length]}, natural subtle movement` : r.idea.motion
-            const v = await generateVideo(`${motion}, ${MOTION_STYLE}`, img.url)
-            progress(`Animating clips (${++animated} of ${n}), 1 to 3 min…`)
-            return v.src
-          }),
-        )
-        update(r.key, { clips })
-      }
-      update(r.key, { status: 'ready' })
+      const e = await startJob({
+        format: fmt,
+        prompts,
+        motions,
+        aiVideo: r.aiVideo,
+        aspect: fmt === 'carousel' ? '4:5' : SIZES[fmt].photoAspect || SIZES[fmt].aspect,
+        layered: fmt === 'carousel' || (fmt === 'post' && r.variant !== 'arch'),
+        ideaId: r.idea.id,
+        variant: r.variant,
+        brief: r.brief,
+        n: r.n,
+        seconds: r.seconds,
+        headline: r.idea.headline,
+        sub: r.idea.sub,
+        caption: r.caption,
+      })
+      update(r.key, { id: e.id, createdAt: e.createdAt, progress: e.progress })
+      setLibrary((ls) => [fromEntry(e), ...ls])
     } catch (e) {
       update(r.key, { status: 'ready', error: e.message })
     } finally {
@@ -164,21 +225,42 @@ export default function App() {
     setBatchFormat(format)
     setResults(batch)
     batch.forEach((r) => produce(r, format))
+    // bring the first result into view
+    setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
   }
 
   // Open the options panel, then scroll it into view once it has rendered.
   function openOptions(f) {
-    if (f) setFormat(f)
+    if (f === 'library') {
+      setView('library')
+      if (live) loadLibrary()
+    } else {
+      if (f) setFormat(f)
+      setView('options')
+    }
     setOpen(true)
     setTimeout(() => document.getElementById('options')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), f ? 380 : 60)
   }
 
   return (
     <div className="min-h-screen">
-      <FormatHero formats={FORMATS} value={open ? format : null} onChange={openOptions} onCta={() => openOptions()} />
+      <FormatHero formats={FORMATS} value={open ? (view === 'library' ? 'library' : format) : null} onChange={openOptions} onCta={() => openOptions()} />
 
       {open && (
       <main className="mx-auto min-h-svh max-w-6xl px-4 pb-32 pt-6 sm:px-6 sm:pb-40 sm:pt-10">
+        {view === 'library' && !locked ? (
+          <Library
+            items={library}
+            live={live}
+            onSaveText={(id, text) => saveEntryText(id, text).catch(() => {})}
+            onDelete={async (id) => {
+              await deleteEntry(id).catch(() => {})
+              setLibrary((ls) => ls.filter((e) => e.id !== id))
+            }}
+            onNew={() => openOptions(format)}
+          />
+        ) : (
+        <>
         <section id="options" className={`${panel} animate-rise scroll-mt-6 p-5 sm:p-8`}>
           {locked ? (
             <form onSubmit={unlock} className="max-w-md">
@@ -280,31 +362,42 @@ export default function App() {
               </span>
             </label>
 
-            <div className="mt-6 flex flex-col gap-4 border-t border-espresso/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className={`text-sm ${overBudget ? 'text-red-700' : 'text-stone'}`}>
-                {!live
-                  ? 'Preview mode: nothing is charged.'
-                  : overBudget
-                    ? `This would cost about $${estimate.toFixed(2)}, but only $${left.toFixed(2)} of this month's $${health.usage.budget} is left. Try fewer options or a shorter reel.`
-                    : `Estimated cost: $${estimate.toFixed(2)}. $${left.toFixed(2)} of $${health.usage.budget} left this month.`}
-              </p>
+            <div className="mt-6 flex flex-col gap-4 border-t border-espresso/10 pt-6 sm:flex-row sm:items-center sm:justify-end">
+              {/* Only shown when the monthly cap would be exceeded, so the disabled button makes sense. */}
+              {overBudget && (
+                <p className="text-sm text-red-700 sm:mr-auto">
+                  This month's ${health.usage.budget} limit is almost used up. Try fewer options or a shorter reel.
+                </p>
+              )}
               <ShinyButton label="Generate" onClick={generate} disabled={overBudget} className="w-full shrink-0 sm:w-auto" />
             </div>
             </>
           )}
         </section>
 
+        {results.length > 0 && live && (
+          <p className="mt-8 text-center text-sm text-stone sm:mt-12">
+            Everything is saved to your{' '}
+            <button type="button" onClick={() => openOptions('library')} className="underline decoration-espresso/30 underline-offset-4 hover:text-espresso">
+              library
+            </button>{' '}
+            as it finishes, so you can close this page and come back.
+          </p>
+        )}
         {results.length > 0 && (
-          <section className="mt-8 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:grid-cols-3">
+          <section id="results" className="mt-6 grid scroll-mt-6 grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:grid-cols-1">
             {results.map((r) => (
               <ResultCard
                 key={r.key}
                 result={r}
                 format={batchFormat}
                 onRegenerate={live ? () => produce(r, batchFormat) : null}
+                onSaveText={r.id ? (text) => saveEntryText(r.id, text).catch(() => {}) : null}
               />
             ))}
           </section>
+        )}
+        </>
         )}
       </main>
       )}

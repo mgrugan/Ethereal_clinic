@@ -1,5 +1,5 @@
 import { BRAND } from '../../brand/brand.js'
-import { Eyebrow, Headline, Lockup, Photo, Rule } from './parts.jsx'
+import { BigWord, Cutout, Eyebrow, Headline, Lockup, Photo, Rule, SwipeArrow } from './parts.jsx'
 
 // Seamless carousel.
 //
@@ -33,7 +33,9 @@ function wavePath(from, to, y, amp) {
   return d
 }
 
-export default function CarouselStrip({ idea, photo, headline, w = 1080, h = 1350 }) {
+// photos: one per slide (cover, each content slide, the closing slide).
+// cutout: the cover subject cut out, so the big word sits behind them.
+export default function CarouselStrip({ idea, photos = [], cutout, word, headline, w = 1080, h = 1350 }) {
   const slides = carouselSlides(idea)
   const n = slides.length
   const total = n * w
@@ -68,8 +70,14 @@ export default function CarouselStrip({ idea, photo, headline, w = 1080, h = 135
 
       {/* 4. Cover photo panel: fills slide 1 and continues onto slide 2 */}
       <div className="absolute left-0 top-0 h-full" style={{ width: panel }}>
-        <Photo src={photo} className="absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso/85 via-espresso/25 to-transparent" />
+        <Photo src={photos[0]} className="absolute inset-0" />
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/40 to-transparent to-45%" />
+        {/* big word behind the subject, running across the cut onto slide 2 so
+            the swipe carries it, then the cut-out subject on top */}
+        <BigWord text={word} width={panel - 120} size={360} className="absolute left-[60px] top-[130px] text-cream" style={{ opacity: 0.94 }} />
+        <Cutout src={cutout} className="absolute inset-0 h-full w-full" />
+        {/* bottom shade goes over the subject too, so the small type always reads */}
+        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-espresso/95 via-espresso/60 to-transparent" />
         <div className="absolute inset-y-0 right-0 w-[3px] bg-gold" />
       </div>
 
@@ -82,45 +90,46 @@ export default function CarouselStrip({ idea, photo, headline, w = 1080, h = 135
                 <Lockup tone="light" />
               </div>
               <div className="absolute bottom-[96px] left-[84px] right-[84px]">
-                <Eyebrow className="text-blush">Swipe</Eyebrow>
-                <Rule className="mt-7" />
-                <Headline text={headline || idea.headline} className="mt-8 text-[100px] text-cream" />
-                <p className="mt-7 max-w-[820px] font-sans text-[32px] text-cream/90">{idea.hook}</p>
+                <Eyebrow className="text-blush">{idea.service}</Eyebrow>
+                <Rule className="mt-6" />
+                <Headline text={headline || idea.headline} className="mt-7 text-[84px] text-cream" />
+                <div className="mt-6 flex items-end justify-between gap-10">
+                  <p className="max-w-[720px] font-sans text-[30px] text-cream/90">{idea.hook}</p>
+                  <SwipeArrow className="mb-3 shrink-0 text-cream" width={140} />
+                </div>
               </div>
             </>
           )}
 
           {slide.kind === 'content' && (
             <div
-              className="flex h-full flex-col py-[96px]"
+              className="flex h-full flex-col pb-[110px] pt-[84px]"
               style={{ paddingLeft: i === 1 ? PHOTO_BLEED + 80 : PAD, paddingRight: PAD }}
             >
-              <div className="flex items-baseline justify-between gap-6">
-                <div className="font-display text-[130px] leading-none text-gold">{String(slide.n).padStart(2, '0')}</div>
+              <div className="flex items-center justify-between gap-6">
+                <span className="font-display text-[34px] text-gold">{String(slide.n).padStart(2, '0')}</span>
                 <Eyebrow className="text-right text-stone">{idea.service}</Eyebrow>
               </div>
-              <div className="my-auto">
-                <Headline text={slide.title} className={`${i === 1 ? 'text-[78px]' : 'text-[92px]'} text-espresso`} />
-                <Rule className="mt-10" />
-                <p className={`mt-10 font-sans leading-[1.45] text-espresso/85 ${i === 1 ? 'text-[34px]' : 'text-[40px]'}`}>
-                  {slide.body}
-                </p>
-              </div>
-              <div className="flex items-center justify-between font-sans text-[22px] uppercase tracking-[0.3em] text-stone">
-                <span>Ethereal Rejuvenation</span>
-                <span>
-                  {i + 1} / {n}
-                </span>
+              {/* this slide's own photo, in an arch window over the shared background */}
+              <Photo
+                src={photos[i]}
+                className="mt-10 w-full shrink-0 rounded-b-[28px] rounded-t-[999px] shadow-[0_30px_60px_-30px_rgba(58,46,42,0.55)]"
+                style={{ height: i === 1 ? 500 : 540 }}
+              />
+              <div className="mt-12">
+                <Headline text={slide.title} className={`${i === 1 ? 'text-[64px]' : 'text-[72px]'} text-espresso`} />
+                <Rule className="mt-7" />
+                <p className={`mt-7 font-sans leading-[1.45] text-espresso/85 ${i === 1 ? 'text-[30px]' : 'text-[34px]'}`}>{slide.body}</p>
               </div>
             </div>
           )}
 
           {slide.kind === 'cta' && (
             <div className="flex h-full flex-col items-center justify-center px-[100px] text-center">
-              <Lockup tone="dark" size="lg" />
-              <Rule className="mt-16" />
-              <Headline text="Book your consultation" className="mt-12 text-[84px] text-espresso" />
-              <div className="mt-14 grid grid-cols-2 gap-16 font-sans text-espresso">
+              <Photo src={photos[i]} className="h-[440px] w-[360px] shrink-0 rounded-b-[24px] rounded-t-[999px] shadow-[0_30px_60px_-30px_rgba(58,46,42,0.55)]" />
+              <Headline text="Book your consultation" className="mt-14 text-[78px] text-espresso" />
+              <Rule className="mx-auto mt-8" />
+              <div className="mt-10 grid grid-cols-2 gap-16 font-sans text-espresso">
                 <div>
                   <Eyebrow className="text-[20px] text-stone">Kirkland</Eyebrow>
                   <div className="mt-3 text-[44px] font-medium">{BRAND.phones.kirkland}</div>
@@ -130,7 +139,10 @@ export default function CarouselStrip({ idea, photo, headline, w = 1080, h = 135
                   <div className="mt-3 text-[44px] font-medium">{BRAND.phones.mercer}</div>
                 </div>
               </div>
-              <div className="mt-14 font-sans text-[30px] tracking-[0.15em] text-espresso/80">{BRAND.site}</div>
+              <div className="mt-12 font-sans text-[30px] tracking-[0.15em] text-espresso/80">{BRAND.site}</div>
+              <div className="mt-12">
+                <Lockup tone="dark" />
+              </div>
             </div>
           )}
         </div>

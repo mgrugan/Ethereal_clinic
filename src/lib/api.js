@@ -18,14 +18,11 @@ export const getHealth = () =>
     ? Promise.resolve({ fal: false, static: true })
     : call('/api/health').catch(() => ({ fal: false, offline: true }))
 export const getUsage = () => call('/api/usage')
-export const generateImage = (prompt, aspect) => post('/api/image', { prompt, aspect })
-
-export async function generateVideo(prompt, imageUrl, onStatus) {
-  const { id } = await post('/api/video', { prompt, imageUrl })
-  for (;;) {
-    await new Promise((r) => setTimeout(r, 5000))
-    const s = await call(`/api/video/${id}`)
-    onStatus?.(s.status)
-    if (s.status === 'COMPLETED') return s
-  }
-}
+// Generation runs on the server as a job, so it finishes even if this page
+// is closed. Every job is saved in the library.
+export const startJob = (body) => post('/api/jobs', body)
+export const getLibrary = () => call('/api/library')
+export const getEntry = (id) => call(`/api/library/${id}`)
+export const saveEntryText = (id, text) =>
+  call(`/api/library/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(text) })
+export const deleteEntry = (id) => call(`/api/library/${id}`, { method: 'DELETE' })
