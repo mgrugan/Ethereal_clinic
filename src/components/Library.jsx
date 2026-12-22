@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ResultCard from './ResultCard.jsx'
+import ResultsNav from './ResultsNav.jsx'
 import { btn, panel } from './ui.js'
 
 const FORMAT_NAME = { post: 'Post', carousel: 'Carousel', video: 'Reel' }
@@ -63,7 +64,7 @@ export default function Library({ items, live, onSaveText, onDelete, onNew }) {
         <p className="mt-8 text-center text-stone">Nothing here yet. Pick Post, Carousel or Video to make the first one.</p>
       )}
 
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:grid-cols-1">
+      <div id="library-list" className="mt-8 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:grid-cols-1">
         {list.slice(0, shown).map((e) => (
           <ResultCard
             key={e.id}
@@ -75,6 +76,7 @@ export default function Library({ items, live, onSaveText, onDelete, onNew }) {
           />
         ))}
       </div>
+      <ResultsNav count={Math.min(shown, list.length)} listId="library-list" />
       {list.length > shown && (
         <div className="mt-8 text-center">
           <button type="button" onClick={() => setShown((n) => n + PAGE)} className={btn.secondary}>

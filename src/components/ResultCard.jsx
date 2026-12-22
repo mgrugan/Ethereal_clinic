@@ -10,6 +10,8 @@ import CarouselStrip, { carouselSlides } from './templates/SlideTemplate.jsx'
 
 export default function ResultCard({ result, format, onRegenerate, onSaveText, onDelete, label }) {
   const { idea } = result
+  const word = result.word || displayWord(idea)
+  const beats = result.beats?.length ? result.beats : idea.beats
   const [headline, setHeadline] = useState(result.headline || idea.headline)
   const [sub, setSub] = useState(result.sub || idea.sub)
   const [caption, setCaption] = useState(result.caption)
@@ -57,6 +59,7 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
   const postRef = useRef(null)
   const stripRef = useRef(null)
   const beatRefs = useRef([])
+  const frontRefs = useRef([])
 
   async function download() {
     setBusy(true)
@@ -73,8 +76,10 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
         )
       } else {
         const overlays = []
-        for (const node of beatRefs.current) overlays.push(await nodeToPng(node, size.w, size.h))
-        const { url, ext } = await composeReel({ segments: reelSegments(result), seconds: result.seconds, overlays })
+        const fronts = []
+        for (const node of beatRefs.current.slice(0, beats.length)) overlays.push(await nodeToPng(node, size.w, size.h))
+        for (const node of frontRefs.current.slice(0, beats.length)) fronts.push(await nodeToPng(node, size.w, size.h))
+        const { url, ext } = await composeReel({ segments: reelSegments(result), seconds: result.seconds, overlays, fronts })
         downloadUrl(url, `${slug}.${ext}`)
       }
     } catch (e) {
@@ -101,13 +106,13 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
       <div ref={boxRef} className="relative mx-auto" style={wide ? undefined : { maxWidth: colW }}>
         {format === 'post' && (
           <Frame ref={postRef} w={size.w} h={size.h} display={boxW} className="rounded-lg">
-            <PostTemplate variant={result.variant} photo={result.photo} cutout={result.cutout} fill={result.fill} word={displayWord(idea)} eyebrow={idea.service} headline={headline} sub={sub} />
+            <PostTemplate variant={result.variant} photo={result.photo} cutout={result.cutout} fill={result.fill} word={word} eyebrow={idea.service} headline={headline} sub={sub} />
           </Frame>
         )}
 
-        {format === 'carousel' && <Carousel idea={idea} photos={result.photos} cutout={result.cutout} headline={headline} size={size} stripRef={stripRef} display={Math.round(boxW * 0.82)} />}
+        {format === 'carousel' && <Carousel idea={idea} photos={result.photos} cutout={result.cutout} word={word} headline={headline} size={size} stripRef={stripRef} display={Math.round(boxW * 0.82)} />}
 
-        {format === 'video' && <Reel result={result} size={size} beatRefs={beatRefs} display={boxW} />}
+        {format === 'video' && <Reel result={result} beats={beats} size={size} beatRefs={beatRefs} frontRefs={frontRefs} display={boxW} />}
 
         {loading && result.id && (
           <p className="sr-only">Saving to your library as it finishes.</p>
@@ -186,34 +191,68 @@ export default function ResultCard({ result, format, onRegenerate, onSaveText, o
 }
 
 // Preview of the seamless strip. It scrolls and snaps one slide at a time,
-// like Instagram, and the marks underneath show where each slide is cut.
-function Carousel({ idea, photos, cutout, headline, size, stripRef, display }) {
+// like Instagram. Arrow buttons, the slide numbers and the keyboard's arrow
+// keys move one slide at a time too.
+function Carousel({ idea, photos, cutout, word, headline, size, stripRef, display }) {
   const n = carouselSlides(idea).length
+  const scroller = useRef(null)
+  const [at, setAt] = useState(0)
+  const go = (i) => {
+    const k = Math.max(0, Math.min(n - 1, i))
+    scroller.current?.scrollTo({ left: k * display, behavior: 'smooth' })
+  }
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') (e.preventDefault(), go(at + 1))
+    if (e.key === 'ArrowLeft') (e.preventDefault(), go(at - 1))
+  }
+  const arrow = 'btn-3d btn-3d-light absolute! top-1/2 z-10 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full text-espresso disabled:opacity-0 transition-opacity'
   return (
     <div>
-      <div className="snap-x snap-mandatory overflow-x-auto rounded-lg pb-3">
-        <div className="relative" style={{ width: n * display }}>
-          <Frame ref={stripRef} w={size.w * n} h={size.h} display={n * display}>
-            <CarouselStrip idea={idea} photos={photos} cutout={cutout} word={displayWord(idea)} headline={headline} w={size.w} h={size.h} />
-          </Frame>
-          {Array.from({ length: n }, (_, i) => (
-            <div key={i} className="absolute top-0 h-full snap-start" style={{ left: i * display, width: display }} />
-          ))}
-          <div className="relative mt-2 h-4">
+      <div className="relative">
+        <div
+          ref={scroller}
+          tabIndex={0}
+          onKeyDown={onKey}
+          onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / display))}
+          aria-label={`Carousel preview, slide ${at + 1} of ${n}. Use the arrow keys to move.`}
+          className="snap-x snap-mandatory overflow-x-auto rounded-lg [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold [&::-webkit-scrollbar]:hidden"
+        >
+          <div className="relative" style={{ width: n * display }}>
+            <Frame ref={stripRef} w={size.w * n} h={size.h} display={n * display}>
+              <CarouselStrip idea={idea} photos={photos} cutout={cutout} word={word} headline={headline} w={size.w} h={size.h} />
+            </Frame>
             {Array.from({ length: n }, (_, i) => (
-              <span
-                key={i}
-                className="absolute top-0 text-[10px] uppercase tracking-wider text-stone"
-                style={{ left: i * display + 4 }}
-              >
-                {i > 0 && <span className="mr-1 inline-block h-2 w-px bg-stone/60 align-middle" />}
-                {i + 1}
-              </span>
+              <div key={i} className="absolute top-0 h-full snap-start" style={{ left: i * display, width: display }} />
             ))}
           </div>
         </div>
+        <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous slide" className={`${arrow} left-2`}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => go(at + 1)}
+          disabled={at === n - 1}
+          aria-label="Next slide"
+          className={`${arrow} right-2`}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><path d="m7 3 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
       </div>
-      <p className="mt-1 text-xs text-stone">Swipe to preview. One continuous image, cut into {n} slides.</p>
+      <div className="mt-3 flex items-center justify-center gap-1.5" role="group" aria-label="Slides">
+        {Array.from({ length: n }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`Slide ${i + 1}`}
+            aria-current={at === i}
+            className={`grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs transition ${at === i ? 'bg-espresso text-cream' : 'text-stone hover:bg-espresso/10'}`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -222,11 +261,10 @@ function Carousel({ idea, photos, cutout, headline, size, stripRef, display }) {
 // photos (shown with a slow zoom), otherwise nothing (brand gradient).
 function reelSegments(result) {
   if (result.clips?.length) return result.clips.map((src) => ({ type: 'video', src }))
-  return (result.photos || []).map((src) => ({ type: 'image', src }))
+  return (result.photos || []).map((src, i) => ({ type: 'image', src, cutout: result.cutouts?.[i] }))
 }
 
-function Reel({ result, size, beatRefs, display }) {
-  const beats = result.idea.beats
+function Reel({ result, beats, size, beatRefs, frontRefs, display }) {
   const total = result.seconds || CLIP_SECONDS
   const segments = reelSegments(result)
   const [t, setT] = useState(0)
@@ -255,8 +293,15 @@ function Reel({ result, size, beatRefs, display }) {
         ) : (
           <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg,#fbf6f1,#f7d4c7 55%,#e9b8a6)' }} />
         )}
+        {/* text behind the person: solid text, the cut-out person, then a thin outline */}
         <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
-          <ReelOverlay beat={beats[beat]} beatIndex={beat} total={beats.length} />
+          <ReelOverlay beat={beats[beat]} beatIndex={beat} total={beats.length} layer="back" />
+        </div>
+        {current?.type === 'image' && current.cutout && (
+          <img src={current.cutout} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ transform: `scale(${zoom})` }} />
+        )}
+        <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
+          <ReelOverlay beat={beats[beat]} beatIndex={beat} total={beats.length} layer="front" />
         </div>
         <span className="absolute bottom-3 right-3 rounded-md bg-espresso/70 px-3 py-1 text-[10px] uppercase tracking-wider text-cream">
           {total}s{current?.type === 'image' ? ' · photo motion' : ''}
@@ -267,7 +312,12 @@ function Reel({ result, size, beatRefs, display }) {
       <div aria-hidden className="pointer-events-none fixed -left-[99999px] top-0">
         {beats.map((b, i) => (
           <div key={i} ref={(el) => (beatRefs.current[i] = el)}>
-            <ReelOverlay beat={b} beatIndex={i} total={beats.length} />
+            <ReelOverlay beat={b} beatIndex={i} total={beats.length} layer="back" />
+          </div>
+        ))}
+        {beats.map((b, i) => (
+          <div key={`f${i}`} ref={(el) => (frontRefs.current[i] = el)}>
+            <ReelOverlay beat={b} beatIndex={i} total={beats.length} layer="front" />
           </div>
         ))}
       </div>

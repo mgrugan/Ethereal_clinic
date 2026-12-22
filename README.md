@@ -70,6 +70,14 @@ Generating runs on the server, not in the browser, so it finishes even if the pa
 
 A carousel is one photo, generated at the width of every slide together (for 5 slides, 5400 x 1350), then cut into 1080 x 1350 slides on download. Swiping moves through one continuous scene. The person stands at the far left for the cover, and the room carries on to the right. The shading behind the text also runs across the cuts. The layout is in `src/components/templates/SlideTemplate.jsx` and the photo prompt is `panoramaPrompt` in `src/brand/brand.js`.
 
+## Reels: story and camera
+
+Each idea has a short shot list in `src/content/stories.js` that follows a hook, problem, solution and result arc. The solution shot always shows the treatment or product. Shorter reels use fewer beats: 5 s shows the solution with the hook as the opening line, 10 s is problem then solution, 15 s adds the hook, 20 s adds the result.
+
+AI-motion reels of 10 s and longer are directed as one continuous take: each clip starts on one shot and ends on the next (Kling's end-frame option), with camera moves such as a glide forward through the room, a push in, an arc around the detail and a final pull back to reveal. Photo-motion reels put the text behind the person in every shot (one cutout per shot).
+
+Each idea also has its own few big words (`words`), and the app skips ones used recently, so posts don't repeat the same word.
+
 ## Reel length
 
 Reels run 5 to 20 seconds, chosen with a slider in 5 second steps. Each 5 seconds is its own photo and clip (different shots of the same scene), joined in the browser with the text beats spread across the full length.

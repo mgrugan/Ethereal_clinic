@@ -38,7 +38,7 @@ export const PHOTO_STYLE = [
 ].join(', ')
 
 export const MOTION_STYLE =
-  'slow, subtle handheld camera drift, natural movement, soft light, no morphing, no text appearing'
+  'realistic live-action footage, natural movement, soft light, no morphing, no warping faces or hands, no text appearing'
 
 // Reels are built from 5 second clips, one per photo, so a 20 second reel is
 // 4 photos and 4 clips. Each extra clip gets a different shot so the reel

@@ -171,7 +171,7 @@ saveLibrary()
 
 const fileOf = (src) => src?.startsWith('/api/files/') && join(LIB_DIR, src.slice('/api/files/'.length))
 function removeEntry(e) {
-  for (const src of [...(e.photos || []), e.cutout, ...(e.clips || [])]) {
+  for (const src of [...(e.photos || []), e.cutout, ...(e.cutouts || []), ...(e.clips || [])]) {
     const f = fileOf(src)
     if (f && existsSync(f)) rmSync(f)
   }
@@ -215,7 +215,7 @@ async function coverCrop(url, slides) {
   return fal.storage.upload(new Blob([png], { type: 'image/png' }))
 }
 
-async function runJob(e, { prompts, aspect, layered, motions, panorama }) {
+async function runJob(e, { prompts, aspect, layered, motions, panorama, directed }) {
   const set = (patch) => {
     Object.assign(e, patch)
     saveLibrary()
@@ -242,28 +242,39 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama }) {
       ),
     )
 
+    // Cut the person out so text can sit behind them: the first photo for
+    // posts and carousels, every shot for photo-motion reels.
     if (layered) {
-      set({ progress: 'Layering the headline…' })
-      try {
-        await paid(COST.cutout, async () => {
-          const source = panorama ? await coverCrop(shots[0], panorama.slides) : shots[0]
-          const r = await fal.subscribe(CUTOUT_MODEL, { input: { image_url: source } })
-          const url = r.data?.image?.url
-          if (!url) throw new Error('No cutout returned')
-          const cut = await keep(url, `${e.id}-cut`)
-          // How much of the frame the person takes up (share of solid pixels),
-          // so the design can step back if the photo came out too close.
-          let fill = null
+      set({ progress: 'Layering the text…' })
+      const which = layered === 'all' ? shots.map((_, i) => i) : [0]
+      e.cutouts = []
+      await Promise.all(
+        which.map(async (i) => {
           try {
-            const { channels } = await sharp(fileOf(cut)).ensureAlpha().extractChannel(3).stats()
-            fill = Math.round((channels[0].mean / 255) * 100) / 100
-          } catch {}
-          set({ cutout: cut, fill })
-        })
-      } catch (err) {
-        if (err instanceof OverBudget) throw err
-        logError('cutout', err) // the design still works without it
-      }
+            await paid(COST.cutout, async () => {
+              const source = panorama ? await coverCrop(shots[0], panorama.slides) : shots[i]
+              const r = await fal.subscribe(CUTOUT_MODEL, { input: { image_url: source } })
+              const url = r.data?.image?.url
+              if (!url) throw new Error('No cutout returned')
+              const cut = await keep(url, i ? `${e.id}-cut${i}` : `${e.id}-cut`)
+              e.cutouts[i] = cut
+              if (i === 0) {
+                // How much of the frame the person takes up (share of solid
+                // pixels), so a post can step back if the photo came out too close.
+                let fill = null
+                try {
+                  const { channels } = await sharp(fileOf(cut)).ensureAlpha().extractChannel(3).stats()
+                  fill = Math.round((channels[0].mean / 255) * 100) / 100
+                } catch {}
+                set({ cutout: cut, fill })
+              } else set({})
+            })
+          } catch (err) {
+            if (err instanceof OverBudget) throw err
+            logError('cutout', err) // the design still works without it
+          }
+        }),
+      )
     }
 
     if (motions?.length) {
@@ -273,7 +284,14 @@ async function runJob(e, { prompts, aspect, layered, motions, panorama }) {
         shots.map((imageUrl, i) =>
           paid(COST.clip, async () => {
             const r = await fal.subscribe(VIDEO_MODEL, {
-              input: { prompt: motions[i] || motions[0], image_url: imageUrl, duration: '5', negative_prompt: 'text, letters, watermark, blur, distortion, morphing face' },
+              input: {
+                prompt: motions[i] || motions[0],
+                image_url: imageUrl,
+                // directed reels: end on the next shot so the clips join into one take
+                ...(directed && shots[i + 1] ? { tail_image_url: shots[i + 1] } : {}),
+                duration: '5',
+                negative_prompt: 'text, letters, watermark, blur, distortion, morphing face, warped hands, hard cut, jump cut',
+              },
             })
             const url = r.data?.video?.url
             if (!url) throw new Error('No video returned')
@@ -316,7 +334,7 @@ app.post('/api/jobs', (req, res) => {
   const slides = Math.min(8, Math.max(2, Number(b.slides) || 0))
   const panorama = b.format === 'carousel' && b.slides ? { slides, width: slides * 1080, height: 1350 } : null
   // Check the whole job fits the budget before starting any of it.
-  const total = prompts.length * (panorama ? COST.panorama : COST.image) + (b.layered ? COST.cutout : 0) + motions.length * COST.clip
+  const total = prompts.length * (panorama ? COST.panorama : COST.image) + (b.layered === 'all' ? prompts.length * COST.cutout : b.layered ? COST.cutout : 0) + motions.length * COST.clip
   if (current().spent + total > BUDGET + 1e-9) return overBudget(res)
 
   const e = {
@@ -335,6 +353,9 @@ app.post('/api/jobs', (req, res) => {
     headline: text(b.headline, 200),
     sub: text(b.sub, 300),
     caption: text(b.caption, 4000),
+    word: text(b.word, 20),
+    beats: textList(b.beats, 6).map((x) => x.slice(0, 120)),
+    cutouts: [],
     photo: null,
     photos: [],
     cutout: null,
@@ -344,7 +365,7 @@ app.post('/api/jobs', (req, res) => {
   library.unshift(e)
   prune()
   saveLibrary()
-  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: Boolean(b.layered), motions, panorama })
+  runJob(e, { prompts: panorama ? prompts.slice(0, 1) : prompts, aspect: text(b.aspect, 8) || '4:5', layered: b.layered === 'all' ? 'all' : Boolean(b.layered), motions, panorama, directed: Boolean(b.directed) && motions.length > 1 })
   res.json(e)
 })
 
@@ -370,7 +391,7 @@ app.delete('/api/library/:id', (req, res) => {
   res.json({ ok: true })
 })
 app.get('/api/files/:name', (req, res) => {
-  if (!/^[a-f0-9-]{36}-(p\d|cut|c\d)\.(jpg|png|webp|mp4)$/.test(req.params.name)) return res.status(404).end()
+  if (!/^[a-f0-9-]{36}-(p\d|cut\d?|c\d)\.(jpg|png|webp|mp4)$/.test(req.params.name)) return res.status(404).end()
   res.sendFile(req.params.name, { root: LIB_DIR, maxAge: '30d', immutable: true }, (err) => err && !res.headersSent && res.status(404).end())
 })
 

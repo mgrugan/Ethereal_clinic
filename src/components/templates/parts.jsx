@@ -111,3 +111,23 @@ export function SwipeArrow({ className = '', width = 150 }) {
     </svg>
   )
 }
+
+// Draws only a thin outline around whatever is inside (text included),
+// tracing the outside of each letter. Used on top of a cut-out person so
+// text behind them still reads.
+export function Hollow({ children, radius = 3, className = '', style }) {
+  const id = 'hl' + useId().replace(/:/g, '')
+  return (
+    <div className={className} style={{ ...style, filter: `url(#${id})` }}>
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+        <filter id={id} x="-5%" y="-10%" width="110%" height="120%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius={radius} result="grown" />
+          <feComposite in="grown" in2="SourceAlpha" operator="out" result="ring" />
+          <feFlood floodColor="#fbf6f1" />
+          <feComposite in2="ring" operator="in" />
+        </filter>
+      </svg>
+      {children}
+    </div>
+  )
+}

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, panoramaPrompt, photoPrompt } from './brand/brand.js'
-import { IDEAS, SERVICES, buildCaption } from './content/ideas.js'
+import { IDEAS, SERVICES, buildCaption, displayWord } from './content/ideas.js'
+import { pickWord, reelPlan } from './content/stories.js'
 import { deleteEntry, getEntry, getHealth, getLibrary, getUsage, saveEntryText, setPassword, startJob } from './lib/api.js'
 import Library from './components/Library.jsx'
+import ResultsNav from './components/ResultsNav.jsx'
 import ResultCard from './components/ResultCard.jsx'
 import { btn, field, label, panel, textField } from './components/ui.js'
 import Select from './components/Select.jsx'
@@ -132,7 +134,7 @@ export default function App() {
   const estimate = !costs
     ? 0
     : format === 'video'
-      ? count * clipsPerReel * (costs.image + (aiVideo ? costs.clip : 0))
+      ? count * clipsPerReel * (costs.image + (aiVideo ? costs.clip : cut))
       : format === 'carousel'
         ? count * ((costs.panorama || costs.image) + cut)
         : count * (costs.image + cut)
@@ -144,11 +146,10 @@ export default function App() {
     const subject = r.brief || r.idea.scene
     // carousel: one panorama for the whole strip
     if (fmt === 'carousel') return [panoramaPrompt(subject, carouselSlides(r.idea).length)]
+    // reel: one shot per 5 seconds, following hook, problem, solution, result
     if (fmt === 'video') {
-      return Array.from({ length: r.seconds / CLIP_SECONDS }, (_, i) => {
-        const nth = i + (r.brief ? r.n : 0)
-        return photoPrompt(subject, nth ? EXTRA_SHOTS[(nth - 1) % EXTRA_SHOTS.length] : '')
-      })
+      const { shots } = reelPlan(r.idea, r.seconds)
+      return shots.map((shot) => photoPrompt(r.brief ? `${shot}, ${r.brief}` : shot))
     }
     // post: the two layered layouts want the subject central
     const layered = r.variant !== 'arch'
@@ -162,7 +163,7 @@ export default function App() {
     const prompts = photoPrompts(r, fmt)
     const motions =
       fmt === 'video' && r.aiVideo
-        ? prompts.map((_, i) => `${i ? `${EXTRA_MOTIONS[(i - 1) % EXTRA_MOTIONS.length]}, natural subtle movement` : r.idea.motion}, ${MOTION_STYLE}`)
+        ? reelPlan(r.idea, r.seconds).moves.map((m) => `${m}, ${MOTION_STYLE}`)
         : []
     update(r.key, { status: 'working', error: null, progress: 'Starting…', photos: [], clips: [], photo: null, cutout: null })
     try {
@@ -173,7 +174,13 @@ export default function App() {
         aiVideo: r.aiVideo,
         aspect: SIZES[fmt].photoAspect || SIZES[fmt].aspect,
         slides: fmt === 'carousel' ? carouselSlides(r.idea).length : 0,
-        layered: fmt === 'carousel' || (fmt === 'post' && r.variant !== 'arch'),
+        // photo-motion reels get text behind the person in every shot; AI
+        // clips move, so a still cutout would not line up
+        layered: fmt === 'video' ? (r.aiVideo ? false : 'all') : fmt === 'carousel' || (fmt === 'post' && r.variant !== 'arch'),
+        word: r.word,
+        // 10 s and longer: each clip ends on the next shot, one continuous take
+        directed: fmt === 'video' && r.aiVideo && r.seconds >= 10,
+        beats: r.beats,
         ideaId: r.idea.id,
         variant: r.variant,
         brief: r.brief,
@@ -207,6 +214,8 @@ export default function App() {
       n,
       variant: POST_VARIANTS[n % POST_VARIANTS.length],
       caption: buildCaption(idea),
+      word: format === 'video' ? '' : pickWord(idea, displayWord(idea)),
+      beats: format === 'video' ? reelPlan(idea, seconds).beats : [],
       status: live ? 'working' : 'ready',
       progress: 'Starting…',
       seconds,
@@ -377,11 +386,17 @@ export default function App() {
             as it finishes, so you can close this page and come back.
           </p>
         )}
+        {results.length > 1 && (
+          <p className="mt-2 text-center text-sm font-medium text-espresso">
+            {results.length} options below. Scroll down or use the arrows at the bottom to see them all.
+          </p>
+        )}
         {results.length > 0 && (
           <section id="results" className="mt-6 grid scroll-mt-6 grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:grid-cols-1">
-            {results.map((r) => (
+            {results.map((r, i) => (
               <ResultCard
                 key={r.key}
+                label={results.length > 1 ? `Option ${i + 1} of ${results.length}` : undefined}
                 result={r}
                 format={batchFormat}
                 onRegenerate={live ? () => produce(r, batchFormat) : null}
@@ -390,6 +405,7 @@ export default function App() {
             ))}
           </section>
         )}
+        <ResultsNav count={results.length} />
         </>
         )}
       </main>

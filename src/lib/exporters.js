@@ -66,9 +66,14 @@ const loadVideo = (src) =>
 // photos ({type:'image'}, shown with a slow zoom). With no segments the
 // brand gradient is used. Text beats are spread evenly over `seconds`.
 // Runs in real time, so a 20 second reel takes about 20 seconds.
-export async function composeReel({ segments = [], seconds = 5, overlays, w = 1080, h = 1920, clip = 5 }) {
+// overlays: one image per text beat. fronts (optional): the outline layer per
+// beat, drawn over each segment's cut-out person (segment.cutout), so the
+// text sits behind them.
+export async function composeReel({ segments = [], seconds = 5, overlays, fronts = [], w = 1080, h = 1920, clip = 5 }) {
   const media = await Promise.all(segments.map((s) => (s.type === 'video' ? loadVideo(s.src) : loadImage(s.src))))
+  const cuts = await Promise.all(segments.map((s) => (s.cutout ? loadImage(s.cutout).catch(() => null) : null)))
   const layers = await Promise.all(overlays.map(loadImage))
+  const frontLayers = await Promise.all(fronts.map(loadImage))
 
   const canvas = document.createElement('canvas')
   canvas.width = w
@@ -123,9 +128,25 @@ export async function composeReel({ segments = [], seconds = 5, overlays, w = 10
     }
     const pos = t * layers.length
     const b = Math.min(layers.length - 1, Math.floor(pos))
-    ctx.globalAlpha = Math.min(1, (pos - b) * 6 * (seconds / 5)) // quick fade in per beat
+    const alpha = Math.min(1, (pos - b) * 6 * (seconds / 5)) // quick fade in per beat
+    ctx.globalAlpha = alpha
     ctx.drawImage(layers[b], 0, 0, w, h)
     ctx.globalAlpha = 1
+    // the person, cut out and zoomed exactly like their photo, then the outline
+    const i = media.length ? Math.min(media.length - 1, Math.floor(elapsed / clip)) : -1
+    const cut = i >= 0 && !(media[i] instanceof HTMLVideoElement) ? cuts[i] : null
+    if (cut) {
+      const m = media[i]
+      const scale = Math.max(w / m.naturalWidth, h / m.naturalHeight) * (1 + 0.08 * ((elapsed % clip) / clip))
+      const dw = m.naturalWidth * scale
+      const dh = m.naturalHeight * scale
+      ctx.drawImage(cut, (w - dw) / 2, (h - dh) / 2, dw, dh)
+    }
+    if (frontLayers[b]) {
+      ctx.globalAlpha = alpha
+      ctx.drawImage(frontLayers[b], 0, 0, w, h)
+      ctx.globalAlpha = 1
+    }
     if (elapsed >= seconds && !finished) {
       finished = true
       recorder.stop()
