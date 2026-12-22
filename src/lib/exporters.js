@@ -96,9 +96,9 @@ export async function composeReel({ segments = [], seconds = 5, overlays, fronts
   }
   const gradient = () => {
     const g = ctx.createLinearGradient(0, 0, w, h)
-    g.addColorStop(0, '#fbf6f1')
-    g.addColorStop(0.55, '#f7d4c7')
-    g.addColorStop(1, '#e9b8a6')
+    g.addColorStop(0, '#fffaf6')
+    g.addColorStop(0.55, '#fcd1bf')
+    g.addColorStop(1, '#f4b597')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, w, h)
   }

@@ -11,9 +11,9 @@ export default function ShinyButton({
   onClick,
   disabled = false,
   className = '',
-  fillColor = '#3a2e2a',
-  insetColor = '#2b211e',
-  labelColor = '#fbf6f1',
+  fillColor = '#4a2314',
+  insetColor = '#331810',
+  labelColor = '#fffaf6',
   accentColor = '#b8864b',
   accentSoftColor = '#e6c28a',
   sweepDuration = 3,
@@ -29,7 +29,7 @@ export default function ShinyButton({
     @property --ga-${id} { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
     @property --gao-${id} { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
     @property --gp-${id} { syntax: "<percentage>"; initial-value: ${arcWidth}%; inherits: false; }
-    @property --gs-${id} { syntax: "<color>"; initial-value: #fbf6f1; inherits: false; }
+    @property --gs-${id} { syntax: "<color>"; initial-value: #fffaf6; inherits: false; }
 
     .${s} {
       --animation: ga-${id} linear infinite;
@@ -68,8 +68,8 @@ export default function ShinyButton({
         inset 0 0 0 1px ${insetColor},
         inset 0 2px 0 -1px rgba(255, 255, 255, 0.18),
         inset 0 -2px 0 -1px rgba(0, 0, 0, 0.35),
-        0 1px 1px rgba(43, 33, 30, 0.3),
-        0 10px 22px -8px rgba(43, 33, 30, 0.6);
+        0 1px 1px rgba(51, 24, 16, 0.3),
+        0 10px 22px -8px rgba(51, 24, 16, 0.6);
       transition: var(--transition);
       transition-property: --gao-${id}, --gp-${id}, --gs-${id};
     }
@@ -82,12 +82,12 @@ export default function ShinyButton({
       translate: -50% -50%;
       z-index: -1;
     }
-    .${s}:active:not(:disabled) { translate: 0 1px; box-shadow: inset 0 0 0 1px ${insetColor}, inset 0 2px 5px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(43, 33, 30, 0.25); }
+    .${s}:active:not(:disabled) { translate: 0 1px; box-shadow: inset 0 0 0 1px ${insetColor}, inset 0 2px 5px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(51, 24, 16, 0.25); }
     .${s}::before {
       --size: calc(100% - 6px);
       width: var(--size);
       height: var(--size);
-      background: radial-gradient(circle at 2px 2px, #fbf6f1 0.5px, transparent 0) padding-box;
+      background: radial-gradient(circle at 2px 2px, #fffaf6 0.5px, transparent 0) padding-box;
       background-size: 4px 4px;
       background-repeat: space;
       mask-image: conic-gradient(from calc(var(--ga-${id}) + 45deg), black, transparent 10% 90%, black);

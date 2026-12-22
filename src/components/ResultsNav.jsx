@@ -40,7 +40,7 @@ export default function ResultsNav({ count, listId = 'results' }) {
   return (
     <nav
       aria-label="Options"
-      className={`fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center lg:left-auto lg:right-6 lg:translate-x-0 gap-3 rounded-full bg-white/90 py-1.5 pl-4 pr-1.5 shadow-[0_10px_30px_-10px_rgba(58,46,42,0.45)] ring-1 ring-espresso/10 backdrop-blur transition duration-300 sm:bottom-6 ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
+      className={`fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center lg:left-auto lg:right-6 lg:translate-x-0 gap-3 rounded-full bg-white/90 py-1.5 pl-4 pr-1.5 shadow-[0_10px_30px_-10px_rgba(74,35,20,0.45)] ring-1 ring-espresso/10 backdrop-blur transition duration-300 sm:bottom-6 ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
       <span className="whitespace-nowrap text-sm text-espresso" aria-live="polite">
         Option {at + 1} of {count}

@@ -70,6 +70,15 @@ Generating runs on the server, not in the browser, so it finishes even if the pa
 
 A carousel is one photo, generated at the width of every slide together (for 5 slides, 5400 x 1350), then cut into 1080 x 1350 slides on download. Swiping moves through one continuous scene. The person stands at the far left for the cover, and the room carries on to the right. The shading behind the text also runs across the cuts. The layout is in `src/components/templates/SlideTemplate.jsx` and the photo prompt is `panoramaPrompt` in `src/brand/brand.js`.
 
+## Real products, testimonials and results
+
+- **Epionce products.** The 12 products from the clinic's shop are in `public/products` (the shop's own photos, background and award badges removed) and `src/content/products.js`. When an idea features a product, its photo goes to the image model as a reference (Seedream 4 edit, $0.03 an image), so the bottle, tube or jar in the picture is the real one with its label.
+- **Ideas from the clinic's site.** `src/content/ideas.js` is written from etherealrejuvenation.com: HydraFacial tiers, Botox timing, Juvéderm areas, the ICON laser, SculpSure, TempSure, the Epionce routine, Dr. Bhogal, the two locations. Facts are the clinic's own wording. Re-check them before posting.
+- **Client testimonials** (Focus: Client testimonials). The real reviews from the site, word for word, in `src/content/testimonials.js`. Posts and carousels, ready at once, no cost. Ask the client's OK before posting a review.
+- **Before & after** (Focus: Before & after). The clinic's own result photos, cropped out of the site's result slides into `public/results`, with the clinic's captions in `src/content/results.js`. Posts and carousels, ready at once, no cost.
+- **Text placement.** After each photo is made, the server looks at it (and at the cut-out person) and picks the calmest corner for the text, top or bottom, left or right, and whether the text should be dark or light there. The big word and the logo follow the same check, so text stays readable on bright photos.
+- **Colors.** The clinic's own palette from their site and logo: peach `#FCD1BF`, copper `#CC7947`, deep brown and white.
+
 ## Reels: story and camera
 
 Each idea has a short shot list in `src/content/stories.js` that follows a hook, problem, solution and result arc. The solution shot always shows the treatment or product. Shorter reels use fewer beats: 5 s shows the solution with the hook as the opening line, 10 s is problem then solution, 15 s adds the hook, 20 s adds the result.

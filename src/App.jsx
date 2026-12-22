@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_MOTIONS, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, panoramaPrompt, photoPrompt } from './brand/brand.js'
+import { BRIEF_MAX, CLIP_SECONDS, DEPTH_FRAMING, EXTRA_SHOTS, MAX_REEL_SECONDS, MOTION_STYLE, SIZES, cleanBrief, panoramaPrompt, photoPrompt } from './brand/brand.js'
 import { IDEAS, SERVICES, buildCaption, displayWord } from './content/ideas.js'
 import { pickWord, reelPlan } from './content/stories.js'
+import { productPrompt } from './content/products.js'
+import { REAL_FOCUS, realIdeas } from './content/real.js'
 import { deleteEntry, getEntry, getHealth, getLibrary, getUsage, saveEntryText, setPassword, startJob } from './lib/api.js'
 import Library from './components/Library.jsx'
 import ResultsNav from './components/ResultsNav.jsx'
@@ -131,7 +133,7 @@ export default function App() {
   const clipsPerReel = seconds / CLIP_SECONDS
   // A carousel is one panorama plus a cutout of the cover.
   const cut = costs?.cutout || 0
-  const estimate = !costs
+  const estimate = !costs || (REAL_FOCUS[service] && format !== 'video')
     ? 0
     : format === 'video'
       ? count * clipsPerReel * (costs.image + (aiVideo ? costs.clip : cut))
@@ -143,18 +145,21 @@ export default function App() {
 
   // The photo prompts for one result: one per photo it needs.
   function photoPrompts(r, fmt) {
-    const subject = r.brief || r.idea.scene
+    // with a product, the real product photo goes along and the prompt says
+    // to keep it exactly as it is
+    const product = r.idea.product ? productPrompt(r.idea.product) : ''
+    const subject = [r.brief || r.idea.scene, product].filter(Boolean).join(', ')
     // carousel: one panorama for the whole strip
-    if (fmt === 'carousel') return [panoramaPrompt(subject, carouselSlides(r.idea).length)]
+    if (fmt === 'carousel') return [panoramaPrompt(subject, carouselSlides(r.idea).length, Boolean(product))]
     // reel: one shot per 5 seconds, following hook, problem, solution, result
     if (fmt === 'video') {
-      const { shots } = reelPlan(r.idea, r.seconds)
-      return shots.map((shot) => photoPrompt(r.brief ? `${shot}, ${r.brief}` : shot))
+      const { shots, products } = reelPlan(r.idea, r.seconds)
+      return shots.map((shot, i) => photoPrompt([shot, r.brief, products[i] ? productPrompt(products[i]) : ''].filter(Boolean).join(', '), '', Boolean(products[i])))
     }
     // post: the two layered layouts want the subject central
     const layered = r.variant !== 'arch'
     const shot = r.brief && r.n ? EXTRA_SHOTS[(r.n - 1) % EXTRA_SHOTS.length] : ''
-    return [photoPrompt(subject, [layered ? DEPTH_FRAMING : '', shot].filter(Boolean).join(', '))]
+    return [photoPrompt(subject, [layered && !product ? DEPTH_FRAMING : '', shot].filter(Boolean).join(', '), Boolean(product))]
   }
 
   // Send one option to the server as a job. It keeps going if she leaves.
@@ -171,6 +176,8 @@ export default function App() {
         format: fmt,
         prompts,
         motions,
+        // the real product photo, for the shots that show the product
+        refs: fmt === 'video' ? reelPlan(r.idea, r.seconds).products : [r.idea.product || null],
         aiVideo: r.aiVideo,
         aspect: SIZES[fmt].photoAspect || SIZES[fmt].aspect,
         slides: fmt === 'carousel' ? carouselSlides(r.idea).length : 0,
@@ -201,6 +208,24 @@ export default function App() {
 
   function generate() {
     if (overBudget) return
+    // Client testimonials and before and afters use the clinic's own words
+    // and photos, so there is nothing to generate: they are ready at once.
+    if (REAL_FOCUS[service] && format !== 'video') {
+      const batch = realIdeas(service, format, count).map((idea, n) => ({
+        key: `${idea.id}-${Date.now()}-${n}`,
+        idea,
+        n,
+        variant: service,
+        caption: idea.fullCaption,
+        status: 'ready',
+        photos: [],
+        clips: [],
+      }))
+      setBatchFormat(format)
+      setResults(batch)
+      setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+      return
+    }
     const pool = IDEAS.filter((i) => service === 'all' || i.service === service)
     const fresh = pool.filter((i) => !recent.current.includes(i.id))
     const want = cleanBrief(brief)
@@ -238,6 +263,8 @@ export default function App() {
       if (live) loadLibrary()
     } else {
       if (f) setFormat(f)
+      // testimonials and before and afters are posts and carousels only
+      if (f === 'video' && REAL_FOCUS[service]) setService('all')
       setView('options')
     }
     setOpen(true)
@@ -302,6 +329,12 @@ export default function App() {
                     {SERVICES.map((s) => (
                       <option key={s}>{s}</option>
                     ))}
+                    {format !== 'video' &&
+                      Object.entries(REAL_FOCUS).map(([id, name]) => (
+                        <option key={id} value={id}>
+                          {name}
+                        </option>
+                      ))}
                   </Select>
                 </label>
                 <label className="w-24">
@@ -399,7 +432,7 @@ export default function App() {
                 label={results.length > 1 ? `Option ${i + 1} of ${results.length}` : undefined}
                 result={r}
                 format={batchFormat}
-                onRegenerate={live ? () => produce(r, batchFormat) : null}
+                onRegenerate={live && !r.idea.kind ? () => produce(r, batchFormat) : null}
                 onSaveText={r.id ? (text) => saveEntryText(r.id, text).catch(() => {}) : null}
               />
             ))}

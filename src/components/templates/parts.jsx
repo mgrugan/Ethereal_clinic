@@ -53,7 +53,7 @@ export function Photo({ src, className = '', style }) {
     return (
       <div
         className={`grain ${pos} overflow-hidden ${className}`}
-        style={{ background: 'radial-gradient(120% 90% at 30% 20%, #fbf6f1 0%, #f7d4c7 55%, #e9b8a6 100%)', ...style }}
+        style={{ background: 'radial-gradient(120% 90% at 30% 20%, #fffaf6 0%, #fcd1bf 55%, #f4b597 100%)', ...style }}
       />
     )
   }
@@ -72,7 +72,7 @@ export function Cutout({ src, className = '', style }) {
 }
 
 // A word stretched to an exact width, for the big type behind the subject.
-export function BigWord({ text, width, size = 300, className = '', style, fill = 'currentColor', weight = 500, tracking = 0.04, outline }) {
+export function BigWord({ text, width, size = 300, className = '', style, fill = 'currentColor', weight = 500, tracking = 0.04, outline, ring = '#fffaf6' }) {
   const h = Math.round(size * 0.78)
   const id = useId().replace(/:/g, '')
   return (
@@ -83,7 +83,7 @@ export function BigWord({ text, width, size = 300, className = '', style, fill =
         <filter id={`hollow-${id}`} x="-5%" y="-10%" width="110%" height="120%">
           <feMorphology in="SourceAlpha" operator="dilate" radius={outline} result="grown" />
           <feComposite in="grown" in2="SourceAlpha" operator="out" result="ring" />
-          <feFlood floodColor="#fbf6f1" />
+          <feFlood floodColor={ring} />
           <feComposite in2="ring" operator="in" />
         </filter>
       )}
@@ -115,7 +115,7 @@ export function SwipeArrow({ className = '', width = 150 }) {
 // Draws only a thin outline around whatever is inside (text included),
 // tracing the outside of each letter. Used on top of a cut-out person so
 // text behind them still reads.
-export function Hollow({ children, radius = 3, className = '', style }) {
+export function Hollow({ children, radius = 3, className = '', style, ring = '#fffaf6' }) {
   const id = 'hl' + useId().replace(/:/g, '')
   return (
     <div className={className} style={{ ...style, filter: `url(#${id})` }}>
@@ -123,11 +123,33 @@ export function Hollow({ children, radius = 3, className = '', style }) {
         <filter id={id} x="-5%" y="-10%" width="110%" height="120%">
           <feMorphology in="SourceAlpha" operator="dilate" radius={radius} result="grown" />
           <feComposite in="grown" in2="SourceAlpha" operator="out" result="ring" />
-          <feFlood floodColor="#fbf6f1" />
+          <feFlood floodColor={ring} />
           <feComposite in2="ring" operator="in" />
         </filter>
       </svg>
       {children}
     </div>
+  )
+}
+
+// Where the text goes and what color it is, worked out by the server from
+// each photo: the calmest corner, and whether it is light or dark there.
+export const DEFAULT_LAYOUT = { text: 'bottom-left', tone: 'light', word: 'top', wordTone: 'light', logoTone: 'light' }
+export const INK = { light: '#fffaf6', dark: '#4a2314' }
+export const inkClass = (tone) => (tone === 'dark' ? 'text-espresso' : 'text-cream')
+export const glow = (tone) =>
+  tone === 'dark' ? '0 2px 28px rgba(255,250,246,0.85), 0 0 2px rgba(255,250,246,0.5)' : '0 2px 30px rgba(51,24,16,0.6), 0 0 2px rgba(51,24,16,0.35)'
+
+// A soft pool of shade (or light, behind dark text) centred on the text, so
+// it reads on any photo without darkening the whole picture.
+export function Shade({ tone = 'light', x, y, rx, ry, strength = 0.7 }) {
+  const c = tone === 'dark' ? '255,250,246' : '51,24,16'
+  return (
+    <div
+      className="pointer-events-none absolute inset-0"
+      style={{
+        background: `radial-gradient(${rx}px ${ry}px at ${x}px ${y}px, rgba(${c},${strength}) 0%, rgba(${c},${strength * 0.62}) 50%, rgba(${c},${strength * 0.12}) 85%, rgba(${c},0) 100%)`,
+      }}
+    />
   )
 }

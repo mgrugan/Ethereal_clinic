@@ -3,12 +3,12 @@
 /* Brand tokens. Every template and the app UI read from these, so a change
    here changes every post. Colors are sampled from the ERj logo. */
 @theme {
-  --color-blush: #f7d4c7;
-  --color-blush-deep: #e9b8a6;
-  --color-gold: #c6a15b;
-  --color-espresso: #3a2e2a;
-  --color-cream: #fbf6f1;
-  --color-stone: #8a7b72;
+  --color-blush: #fcd1bf;
+  --color-blush-deep: #f4b597;
+  --color-gold: #cc7947;
+  --color-espresso: #4a2314;
+  --color-cream: #fffaf6;
+  --color-stone: #8c5a42;
 
   /* Seravek for headlines, Baskerville for everything else. Seravek is an
      Apple system font: Macs and iPhones use it directly, other devices get
@@ -54,7 +54,7 @@ body {
   height: clamp(90px, 18svh, 200px);
   pointer-events: none;
   z-index: 40;
-  background: linear-gradient(to top, rgba(58, 46, 42, 0.22), rgba(58, 46, 42, 0.08) 45%, rgba(58, 46, 42, 0));
+  background: linear-gradient(to top, rgba(74, 35, 20, 0.22), rgba(74, 35, 20, 0.08) 45%, rgba(74, 35, 20, 0));
 }
 
 /* Raised 3D buttons: a soft top-to-bottom shade, a thin highlight on the
@@ -70,36 +70,36 @@ body {
 
 .btn-3d-dark {
   color: var(--color-cream);
-  background: linear-gradient(180deg, #4b3d37 0%, #3a2e2a 55%, #30251f 100%);
+  background: linear-gradient(180deg, #5c2e1b 0%, #4a2314 55%, #3c1c10 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-    0 1px 1px rgba(43, 33, 30, 0.3),
-    0 8px 18px -6px rgba(43, 33, 30, 0.55);
+    0 1px 1px rgba(51, 24, 16, 0.3),
+    0 8px 18px -6px rgba(51, 24, 16, 0.55);
 }
-.btn-3d-dark:hover:not(:disabled) { background: linear-gradient(180deg, #56463f 0%, #43352f 55%, #362a24 100%); }
+.btn-3d-dark:hover:not(:disabled) { background: linear-gradient(180deg, #6a3822 0%, #552a18 55%, #43200f 100%); }
 .btn-3d-dark:active:not(:disabled) {
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(43, 33, 30, 0.25);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(51, 24, 16, 0.25);
 }
 
 .btn-3d-light {
   color: var(--color-espresso);
-  background: linear-gradient(180deg, #ffffff 0%, #f8f3ee 60%, #f0e8e1 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fff8f4 60%, #fbece4 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(58, 46, 42, 0.08),
-    0 0 0 1px rgba(58, 46, 42, 0.1),
-    0 1px 1px rgba(58, 46, 42, 0.12),
-    0 8px 18px -8px rgba(58, 46, 42, 0.4);
+    inset 0 -1px 0 rgba(74, 35, 20, 0.08),
+    0 0 0 1px rgba(74, 35, 20, 0.1),
+    0 1px 1px rgba(74, 35, 20, 0.12),
+    0 8px 18px -8px rgba(74, 35, 20, 0.4);
 }
-.btn-3d-light:hover:not(:disabled) { background: linear-gradient(180deg, #ffffff 0%, #fbf7f3 60%, #f4ede6 100%); }
+.btn-3d-light:hover:not(:disabled) { background: linear-gradient(180deg, #ffffff 0%, #fff9f5 60%, #fae6dc 100%); }
 .btn-3d-light:active:not(:disabled) {
-  box-shadow: inset 0 2px 4px rgba(58, 46, 42, 0.15), 0 0 0 1px rgba(58, 46, 42, 0.1);
+  box-shadow: inset 0 2px 4px rgba(74, 35, 20, 0.15), 0 0 0 1px rgba(74, 35, 20, 0.1);
 }
 
 /* A tray the buttons sit in, like the reference: slightly sunk into the page. */
 .tray-3d {
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(58, 46, 42, 0.06), rgba(58, 46, 42, 0.02));
-  box-shadow: inset 0 1px 2px rgba(58, 46, 42, 0.14), inset 0 0 0 1px rgba(58, 46, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, rgba(74, 35, 20, 0.06), rgba(74, 35, 20, 0.02));
+  box-shadow: inset 0 1px 2px rgba(74, 35, 20, 0.14), inset 0 0 0 1px rgba(74, 35, 20, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9);
 }

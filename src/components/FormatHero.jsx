@@ -12,13 +12,13 @@ import { useEffect, useRef } from 'react'
 const STRIPS = 7
 
 const CSS =
-  '.wch-root{position:relative;width:100%;overflow:hidden;container-type:size;background:var(--wch-field);color:#3a2e2a;isolation:isolate}' +
+  '.wch-root{position:relative;width:100%;overflow:hidden;container-type:size;background:var(--wch-field);color:#4a2314;isolation:isolate}' +
   '.wch-root *{box-sizing:border-box}' +
     '.wch-mark{position:absolute;left:0;right:0;top:clamp(14px,3cqh,36px);z-index:1;display:flex;flex-direction:column;gap:0;margin:0}' +
   '.wch-line{display:block;width:100%;height:auto;overflow:visible;clip-path:inset(-2px -2px -2px -2px)}' +
   '.wch-line text{font-family:var(--font-display);font-weight:500;fill:var(--wch-type)}' +
   // thin dark outline that traces only the outside of each letter (a stroke would also draw the font's inner overlaps)
-  '.wch-line{filter:drop-shadow(1px 0 0 #2b211e) drop-shadow(-1px 0 0 #2b211e) drop-shadow(0 1px 0 #2b211e) drop-shadow(0 -1px 0 #2b211e)}' +
+  '.wch-line{filter:drop-shadow(1px 0 0 #331810) drop-shadow(-1px 0 0 #331810) drop-shadow(0 1px 0 #331810) drop-shadow(0 -1px 0 #331810)}' +
   '.wch-slam{animation:wch-slam .8s cubic-bezier(.16,.84,.3,1) both;animation-delay:var(--d,0s)}' +
   '.wch-narrow{display:none}' +
   '.wch-stage{pointer-events:none;position:absolute;left:0;right:0;top:var(--wch-ct);height:var(--wch-ch);z-index:3;perspective:1200px;perspective-origin:50% 30%}' +
@@ -27,7 +27,7 @@ const CSS =
   '.wch-shadows .wch-fan{transform:rotateX(18deg)}' +
   '.wch-slot{pointer-events:auto;position:absolute;left:50%;top:50%;width:var(--wch-cw);height:calc(var(--wch-cw) * 1.32);transform-style:preserve-3d;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;text-align:left}' +
   '.wch-slot:focus-visible{outline:none}' +
-  '.wch-slot:focus-visible .wch-face{box-shadow:inset 0 0 0 3px #f7d4c7}' +
+  '.wch-slot:focus-visible .wch-face{box-shadow:inset 0 0 0 3px #fcd1bf}' +
   '.wch-ghost{position:absolute;inset:0;transform-style:preserve-3d;animation:wch-fly 1.1s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--d,0s)}' +
   '.wch-shadows .wch-ghost{animation-name:wch-fly-s}' +
   '.wch-lift{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1)}' +
@@ -35,30 +35,30 @@ const CSS =
   '.wch-slot[aria-pressed=true] .wch-lift{transform:translate3d(0,-6%,60px)}' +
   '.wch-bob{position:absolute;inset:0;transform-style:preserve-3d;animation:wch-bob 7s ease-in-out infinite;animation-delay:var(--b,0s)}' +
   '.wch-strip{position:absolute;top:0;height:100%;width:calc(var(--wch-cw) / ' + STRIPS + ' + 2px);transform-style:preserve-3d;transform-origin:0 50%}' +
-  '.wch-face{position:absolute;top:0;height:100%;width:var(--wch-cw);background:#3a2e2a;color:#fbf6f1;overflow:hidden;backface-visibility:hidden;transition:box-shadow .3s}' +
-  '.wch-slot[aria-pressed=true] .wch-face{box-shadow:inset 0 0 0 calc(var(--wch-cw) * .018) #c6a15b}' +
+  '.wch-face{position:absolute;top:0;height:100%;width:var(--wch-cw);background:#4a2314;color:#fffaf6;overflow:hidden;backface-visibility:hidden;transition:box-shadow .3s}' +
+  '.wch-slot[aria-pressed=true] .wch-face{box-shadow:inset 0 0 0 calc(var(--wch-cw) * .018) #cc7947}' +
   '.wch-clip{position:absolute;inset:0;overflow:hidden}' +
   '.wch-shadows .wch-face{background:#3a1c0c;box-shadow:none!important}' +
   '.wch-shadows .wch-face>*{display:none}' +
-  '.wch-name{position:absolute;left:8%;right:8%;bottom:15%;font-family:var(--font-display);font-weight:500;font-size:calc(var(--wch-cw) * .14);line-height:1;letter-spacing:-.01em;color:#fbf6f1}' +
-  '.wch-slot[aria-pressed=true] .wch-name{color:#c6a15b}' +
-  '.wch-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(43,33,30,.88) 0%,rgba(43,33,30,.35) 38%,rgba(43,33,30,0) 60%)}' +
+  '.wch-name{position:absolute;left:8%;right:8%;bottom:15%;font-family:var(--font-display);font-weight:500;font-size:calc(var(--wch-cw) * .14);line-height:1;letter-spacing:-.01em;color:#fffaf6}' +
+  '.wch-slot[aria-pressed=true] .wch-name{color:#cc7947}' +
+  '.wch-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(51,24,16,.88) 0%,rgba(51,24,16,.35) 38%,rgba(51,24,16,0) 60%)}' +
   '.wch-role{position:absolute;left:8%;right:8%;bottom:6%;font-family:var(--font-sans);font-size:calc(var(--wch-cw) * .05);line-height:1.35;color:rgba(251,246,241,.78)}' +
-  '.wch-role b{font-weight:500;color:#fbf6f1}' +
-  '.wch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:linear-gradient(150deg,#fbf6f1,#f7d4c7 60%,#e9b8a6)}' +
+  '.wch-role b{font-weight:500;color:#fffaf6}' +
+  '.wch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:linear-gradient(150deg,#fffaf6,#fcd1bf 60%,#f4b597)}' +
   '.wch-foot{position:absolute;left:var(--wch-g);right:var(--wch-g);bottom:clamp(18px,4cqh,44px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;text-align:center}' +
-  '.wch-note{margin:0;font-size:13px;line-height:1.4;color:#8a7b72}' +
+  '.wch-note{margin:0;font-size:13px;line-height:1.4;color:#8c5a42}' +
   // Raised 3D pill sitting in a sunken tray, with a small raised circle for
   // the arrow. Light at rest; turns espresso on hover, press and keyboard focus.
-  '.wch-tray{display:inline-flex;padding:6px;border-radius:999px;background:linear-gradient(180deg,rgba(58,46,42,.07),rgba(58,46,42,.02));box-shadow:inset 0 1px 2px rgba(58,46,42,.16),inset 0 0 0 1px rgba(58,46,42,.06),0 1px 0 rgba(255,255,255,.9)}' +
-  '.wch-cta{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 7px 0 24px;border:0;border-radius:999px;color:#3a2e2a;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;' +
-    'background:linear-gradient(180deg,#fff 0%,#f8f3ee 60%,#efe7e0 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(58,46,42,.08),0 0 0 1px rgba(58,46,42,.1),0 1px 1px rgba(58,46,42,.12),0 8px 18px -8px rgba(58,46,42,.45);transition:background .25s,color .25s,box-shadow .25s,transform .15s}' +
-  '.wch-cta i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;background:linear-gradient(180deg,#fff,#efe7e0);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(58,46,42,.1),0 3px 6px -2px rgba(58,46,42,.35);transition:transform .25s,background .25s,box-shadow .25s}' +
-  '.wch-cta:is(:hover,:focus-visible,:active){color:#fbf6f1;background:linear-gradient(180deg,#4b3d37 0%,#3a2e2a 55%,#30251f 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 1px rgba(43,33,30,.3),0 8px 18px -6px rgba(43,33,30,.55)}' +
-  '.wch-cta:is(:hover,:focus-visible,:active) i{background:linear-gradient(180deg,#56463f,#332823);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 6px -2px rgba(0,0,0,.5)}' +
+  '.wch-tray{display:inline-flex;padding:6px;border-radius:999px;background:linear-gradient(180deg,rgba(74,35,20,.07),rgba(74,35,20,.02));box-shadow:inset 0 1px 2px rgba(74,35,20,.16),inset 0 0 0 1px rgba(74,35,20,.06),0 1px 0 rgba(255,255,255,.9)}' +
+  '.wch-cta{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 7px 0 24px;border:0;border-radius:999px;color:#4a2314;font:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;' +
+    'background:linear-gradient(180deg,#fff 0%,#fff8f4 60%,#efe7e0 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(74,35,20,.08),0 0 0 1px rgba(74,35,20,.1),0 1px 1px rgba(74,35,20,.12),0 8px 18px -8px rgba(74,35,20,.45);transition:background .25s,color .25s,box-shadow .25s,transform .15s}' +
+  '.wch-cta i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;background:linear-gradient(180deg,#fff,#efe7e0);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(74,35,20,.1),0 3px 6px -2px rgba(74,35,20,.35);transition:transform .25s,background .25s,box-shadow .25s}' +
+  '.wch-cta:is(:hover,:focus-visible,:active){color:#fffaf6;background:linear-gradient(180deg,#5c2e1b 0%,#4a2314 55%,#3c1c10 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 1px rgba(51,24,16,.3),0 8px 18px -6px rgba(51,24,16,.55)}' +
+  '.wch-cta:is(:hover,:focus-visible,:active) i{background:linear-gradient(180deg,#6a3822,#332823);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 6px -2px rgba(0,0,0,.5)}' +
   '@media (hover:hover){.wch-cta:hover i{transform:translateY(2px)}}' +
   '.wch-cta:active{transform:translateY(1px)}' +
-  '.wch-cta:focus-visible{outline:2px solid #c6a15b;outline-offset:4px}' +
+  '.wch-cta:focus-visible{outline:2px solid #cc7947;outline-offset:4px}' +
   '.wch-in{animation:wch-rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}' +
   '@keyframes wch-slam{0%{opacity:0;transform:translateY(34%) scaleY(1.18);clip-path:inset(100% 0 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(-2px -2px -2px -2px)}}' +
   '@keyframes wch-fly{0%{opacity:0;transform:translate3d(0,60%,-500px) rotateZ(-30deg);filter:blur(10px)}45%{opacity:.35;filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}' +
@@ -167,7 +167,7 @@ export default function FormatHero({
   note = 'Tap a card to start',
   ctaLabel = 'Set options',
   onCta,
-  field = '#fbf6f1',
+  field = '#fffaf6',
   type = '#efc7b8',
   height = '100svh',
 }) {

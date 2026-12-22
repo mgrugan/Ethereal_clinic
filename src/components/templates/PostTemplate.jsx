@@ -1,4 +1,5 @@
-import { BigWord, Cutout, Eyebrow, Headline, Lockup, Photo, Rule } from './parts.jsx'
+import { BigWord, Cutout, DEFAULT_LAYOUT, Eyebrow, Headline, INK, Lockup, Photo, Rule, Shade, glow, inkClass } from './parts.jsx'
+import { RealPost } from './RealTemplates.jsx'
 
 // Layouts that share one type system. Each option gets one, so a set of
 // posts has variety but still reads as one brand. The two "cover" layouts
@@ -6,19 +7,35 @@ import { BigWord, Cutout, Eyebrow, Headline, Lockup, Photo, Rule } from './parts
 // subject on top), like a magazine cover.
 export const POST_VARIANTS = ['cover', 'coverCenter', 'arch']
 
-export default function PostTemplate({ variant = 'cover', photo, cutout, fill, word, eyebrow, headline, sub, w = 1080, h = 1350 }) {
+export default function PostTemplate({ variant = 'cover', photo, cutout, fill, word, eyebrow, headline, sub, layout, idea, w = 1080, h = 1350 }) {
+  if (variant === 'testimonials' || variant === 'results') {
+    return <RealPost kind={variant} idea={idea} headline={headline} sub={sub} w={w} h={h} />
+  }
   if (variant === 'cover' || variant === 'coverCenter') {
     const center = variant === 'coverCenter'
     // fill: how much of the photo the cut-out subject covers (0 to 1). If the
     // photo came out too close, it is shown at 75% size over a blurred copy
     // of itself, so the subject never takes up more than 75% of the post.
     const inset = fill > 0.55
+    // the text goes where the photo is calmest, in the color that reads there
+    const L = { ...DEFAULT_LAYOUT, ...(layout || {}), ...(inset ? { logoTone: 'light' } : {}) }
+    const top = L.text.startsWith('top')
+    const right = L.text.endsWith('right')
+    const wordTop = L.word !== 'bottom'
     const word_ = { text: word, width: center ? w - 80 : w - 120, size: center ? 400 : 330 }
-    const wordPos = { left: center ? 40 : 60, top: center ? 110 : 150 }
+    const wordH = Math.round(word_.size * 0.78)
+    const wordPos = { left: center ? 40 : 60, top: wordTop ? (center ? 110 : 150) : h - wordH - 170 }
+    const wordInk = L.wordTone === 'dark' ? INK.dark : INK.light
     const scale = inset ? 0.75 : 1
     const frame = inset
       ? { left: (w * (1 - scale)) / 2, top: h * 0.07, width: w * scale, height: h * scale }
       : { left: 0, top: 0, width: w, height: h }
+    const block = center
+      ? { left: 84, right: 84, textAlign: 'center' }
+      : right
+        ? { left: 260, right: 84, textAlign: 'right' }
+        : { left: 84, right: 260 }
+    const blockY = top ? { top: 200 } : { bottom: 90 }
     return (
       <div className="relative overflow-hidden bg-espresso" style={{ width: w, height: h }}>
         {inset && (
@@ -33,25 +50,25 @@ export default function PostTemplate({ variant = 'cover', photo, cutout, fill, w
         >
           <Photo src={photo} className="absolute inset-0" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-espresso/40 to-transparent to-45%" />
+        {L.logoTone === 'light' && <div className="absolute inset-0 bg-gradient-to-b from-espresso/40 to-transparent to-30%" />}
         {/* the big word: solid behind the person, then the person, then the
             same word as a thin outline on top, so it still reads where the
             person covers it */}
-        <BigWord {...word_} className="absolute text-cream" style={{ ...wordPos, opacity: 0.94 }} />
+        <BigWord {...word_} className="absolute" style={{ ...wordPos, color: wordInk, opacity: 0.94 }} />
         {cutout && (
           <div className="absolute" style={frame}>
             <Cutout src={cutout} className="absolute inset-0 h-full w-full" />
           </div>
         )}
-        {cutout && <BigWord {...word_} outline={3} className="absolute" style={wordPos} />}
-        {/* bottom shade goes over the subject too, so the small type always reads */}
-        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-espresso/95 via-espresso/60 to-transparent" />
+        {cutout && <BigWord {...word_} outline={3} ring={wordInk} className="absolute" style={wordPos} />}
+        {/* a soft pool of shade (or light) under the text, over the person too */}
+        <Shade tone={L.tone} x={center ? w / 2 : right ? w * 0.62 : w * 0.38} y={top ? 330 : h - 230} rx={center ? 760 : 700} ry={330} />
         <div className="absolute left-[72px] top-[56px]">
-          <Lockup tone="light" />
+          <Lockup tone={L.logoTone} />
         </div>
-        <div className={`absolute bottom-[90px] left-[84px] right-[84px] ${center ? 'text-center' : ''}`}>
-          <Headline text={headline} className="text-[78px] text-cream" />
-          <p className={`mt-5 font-sans text-[30px] text-cream/90 ${center ? 'mx-auto max-w-[780px]' : 'max-w-[820px]'}`}>{sub}</p>
+        <div className={`absolute ${inkClass(L.tone)}`} style={{ ...block, ...blockY, textShadow: glow(L.tone) }}>
+          <Headline text={headline} className="text-[78px]" />
+          <p className={`mt-5 font-sans text-[30px] opacity-90 ${center ? 'mx-auto max-w-[780px]' : right ? 'ml-auto max-w-[740px]' : 'max-w-[740px]'}`}>{sub}</p>
         </div>
       </div>
     )

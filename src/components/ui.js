@@ -24,4 +24,4 @@ export const textField =
 
 export const label = 'mb-2 block text-xs uppercase tracking-[0.2em] text-stone'
 
-export const panel = 'rounded-2xl bg-white shadow-[0_12px_40px_-24px_rgba(58,46,42,0.35)]'
+export const panel = 'rounded-2xl bg-white shadow-[0_12px_40px_-24px_rgba(74,35,20,0.35)]'

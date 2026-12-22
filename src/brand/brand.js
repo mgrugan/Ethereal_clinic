@@ -6,12 +6,12 @@ export const BRAND = {
   site: 'etherealrejuvenation.com',
   phones: { kirkland: '425 223 9641', mercer: '206 375 9553' },
   colors: {
-    blush: '#f7d4c7',
-    blushDeep: '#e9b8a6',
-    gold: '#c6a15b',
-    espresso: '#3a2e2a',
-    cream: '#fbf6f1',
-    stone: '#8a7b72',
+    blush: '#fcd1bf',
+    blushDeep: '#f4b597',
+    gold: '#cc7947',
+    espresso: '#4a2314',
+    cream: '#fffaf6',
+    stone: '#8c5a42',
   },
 }
 
@@ -33,9 +33,13 @@ export const PHOTO_STYLE = [
   'candid and calm, shallow depth of field, generous empty space for text',
   'medium or wide framing, never a tight close-up: the person or object takes up at most two thirds of the frame, with the room visible around them',
   'any cream, serum or oil looks clean and refined: a neat smooth swirl in an open jar, a tidy dollop, a single drop, or already rubbed in, never messy blobs, puddles or smears',
-  'massage and treatments look calm and tidy: neatly folded towels, clean hands, products in plain unlabeled bottles',
-  'no text, no letters, no logos, no watermark, no product labels',
+  'massage and treatments look calm and tidy: neatly folded towels, clean hands',
 ].join(', ')
+// Without a real product: other bottles stay plain, and nothing has text.
+const NO_TEXT = 'any other bottles plain and unlabeled, no text, no letters, no logos, no watermark, no product labels'
+// With the real product photo: its own label stays, nothing else has text.
+const KEEP_LABEL = 'keep the product label and Epionce logo exactly as in the reference image, no other text, no captions, no watermark'
+export const photoStyle = (product) => `${PHOTO_STYLE}, ${product ? KEEP_LABEL : NO_TEXT}`
 
 export const MOTION_STYLE =
   'realistic live-action footage, natural movement, soft light, no morphing, no warping faces or hands, no text appearing'
@@ -55,8 +59,8 @@ export const EXTRA_MOTIONS = ['slow gentle push in', 'slow sideways drift', 'sub
 // Every photo prompt ends with PHOTO_STYLE, so a photo always keeps the
 // realistic film look and never has text in it, whatever the subject is.
 export const BRIEF_MAX = 300
-export function photoPrompt(subject, shot = '') {
-  return `${subject}${shot ? `, ${shot}` : ''}, ${PHOTO_STYLE}`
+export function photoPrompt(subject, shot = '', product = false) {
+  return `${subject}${shot ? `, ${shot}` : ''}, ${photoStyle(product)}`
 }
 // Her own description, tidied: one line, length capped.
 export function cleanBrief(text) {
@@ -70,13 +74,13 @@ export const DEPTH_FRAMING = 'medium shot, subject centered from the waist up, t
 // A carousel is one continuous photo the width of every slide together, so
 // swiping moves through a single scene. The person stands at the far left
 // (the cover), and the rest of the room carries on to the right.
-export function panoramaPrompt(subject, slides) {
+export function panoramaPrompt(subject, slides, product = false) {
   return [
     `ultra wide seamless panoramic photograph, one continuous scene about ${slides} times wider than it is tall`,
     subject,
     `the person is only at the far left of the frame, filling the left ${Math.round(100 / slides)} percent, head and shoulders, clear space above the head`,
     'the rest of the frame continues the same calm room to the right: soft daylight, linen, plants, a treatment bed, skincare on a shelf, spread evenly with quiet plain areas between them',
     'lower third of the whole frame calm and uncluttered, one consistent eye level and light direction across the whole width',
-    PHOTO_STYLE,
+    photoStyle(product),
   ].join(', ')
 }
